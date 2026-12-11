@@ -6,13 +6,15 @@ import {
   TriangleAlertIcon,
 } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { useTheme } from "@/context/theme-provider"
 
-// The stock component reads next-themes, which only exists in Next.js. This
-// admin has a single light theme, so the theme is fixed here.
+// The stock component reads next-themes, which only exists in Next.js; this
+// app's own ThemeProvider takes its place.
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { resolvedTheme } = useTheme()
   return (
     <Sonner
-      theme="light"
+      theme={resolvedTheme}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

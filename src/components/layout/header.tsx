@@ -2,13 +2,17 @@ import { useEffect, useState, type HTMLAttributes } from 'react';
 import { cn } from 'cn';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { ThemeSwitch } from '@/components/theme-switch';
 
 type HeaderProps = HTMLAttributes<HTMLElement> & {
   /** Sticks to the top and gains a shadow once the page scrolls. */
   fixed?: boolean;
 };
 
-/** Top bar of a page: the sidebar toggle, then whatever the page puts in it. */
+/**
+ * Top bar of a page: the sidebar toggle, whatever the page puts in it, and the
+ * theme switch on the far end.
+ */
 export function Header({ className, fixed, children, ...props }: HeaderProps) {
   const [offset, setOffset] = useState(0);
 
@@ -33,6 +37,9 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
         <SidebarTrigger variant="outline" className="max-md:scale-125" />
         <Separator orientation="vertical" className="h-6" />
         {children}
+        <div className="ms-auto flex items-center gap-2">
+          <ThemeSwitch />
+        </div>
       </div>
     </header>
   );
