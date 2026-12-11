@@ -209,6 +209,21 @@ export async function login(
   return saveSession(data);
 }
 
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
+/**
+ * Makes an account, then signs in with it: the API answers register with the
+ * user only, and the app wants a session.
+ */
+export async function register(input: RegisterInput): Promise<Session> {
+  await api('/auth/register', { method: 'POST', body: input, anonymous: true });
+  return login(input.email, input.password);
+}
+
 /** Ends this device's session on the server, then forgets it locally. */
 export async function logout(): Promise<void> {
   const session = loadSession();

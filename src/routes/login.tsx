@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
+import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ErrorBox } from '@/components/error-box';
@@ -96,6 +96,12 @@ function LoginPage() {
               </Button>
             </form>
           </Form>
+          <p className="text-muted-foreground mt-4 text-center text-sm">
+            Belum punya akun?{' '}
+            <Link to="/register" className="text-primary font-medium hover:underline">
+              Daftar
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </main>

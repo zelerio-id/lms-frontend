@@ -12,6 +12,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   REFRESH_TOKEN_REUSED: 'Sesi dicabut demi keamanan. Silakan masuk lagi.',
   TOKEN_EXPIRED: 'Sesi sudah berakhir. Silakan masuk lagi.',
   FORBIDDEN: 'Kamu tidak punya izin untuk ini.',
+  EMAIL_TAKEN: 'Email ini sudah terdaftar. Silakan masuk.',
+  REGISTRATION_DISABLED: 'Pendaftaran sedang ditutup.',
   TOO_MANY_REQUESTS: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
 
   // Generic

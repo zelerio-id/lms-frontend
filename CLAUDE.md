@@ -7,8 +7,9 @@ started from `../whitelabel-admin` and follows the same structure: read
 client, session refresh, errors). Brand theming, outlets, and permissions from
 that app are not here.
 
-What exists so far: `/login` (email + password), a signed-in layout with
-logout, and a home page that reads `GET /users/me`.
+What exists so far: `/login` (email + password), `/register` (name, email,
+password twice; signs in right after), a signed-in layout with logout, and a
+home page that reads `GET /users/me`.
 
 ## Rules
 

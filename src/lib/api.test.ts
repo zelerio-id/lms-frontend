@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api, login, logout } from './api';
+import { ApiError, api, login, logout, register } from './api';
 import {
   clearSession,
   loadSession,
@@ -236,6 +236,41 @@ describe('login and logout', () => {
 
     await logout();
 
+    expect(loadSession()).toBeNull();
+  });
+
+  it('registers, then signs in with the same credentials', async () => {
+    const calls = mockFetch({
+      '/auth/register': () => ok({ user }),
+      '/auth/login': () => ok(payload('access', 'refresh')),
+    });
+
+    const session = await register({
+      name: 'Siti',
+      email: 'me@example.com',
+      password: 'correct-horse-1',
+    });
+
+    expect(calls.map((c) => [c.path, c.auth])).toEqual([
+      ['/auth/register', null],
+      ['/auth/login', null],
+    ]);
+    expect(calls[0]?.body).toEqual({
+      name: 'Siti',
+      email: 'me@example.com',
+      password: 'correct-horse-1',
+    });
+    expect(session.accessToken).toBe('access');
+    expect(loadSession()?.refreshToken).toBe('refresh');
+  });
+
+  it('does not sign in when registration fails', async () => {
+    const calls = mockFetch({ '/auth/register': () => fail(409, 'EMAIL_TAKEN') });
+
+    await expect(
+      register({ name: 'Siti', email: 'me@example.com', password: 'correct-horse-1' }),
+    ).rejects.toMatchObject({ code: 'EMAIL_TAKEN', status: 409 });
+    expect(calls.map((c) => c.path)).toEqual(['/auth/register']);
     expect(loadSession()).toBeNull();
   });
 });
