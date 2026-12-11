@@ -42,3 +42,17 @@ the header's search box) that jumps to any sidebar page or changes the theme.
   `vite build`; never edit it.
 - `VITE_API_URL` (no trailing slash) points at the backend, port 3200 locally.
   This app runs on port 5174; the backend's `CORS_ORIGINS` must list it.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live as local markdown files under `.scratch/<feature>/` (no git remote). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See `docs/agents/domain.md`.
