@@ -1,15 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { canViewTenant, roleLabel } from '@/lib/access';
 import { api } from '@/lib/api';
 import type { User } from '@/lib/session';
-
-const ROLE_LABEL: Record<User['role'], string> = {
-  ADMIN: 'Admin',
-  USER: 'Pengguna',
-};
 
 /** Reads the profile from the API, which also proves the stored token works. */
 export function Dashboard() {
@@ -36,11 +33,43 @@ export function Dashboard() {
             <CardHeader>
               <CardTitle>Akun</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-1 text-sm">
+            <CardContent className="space-y-3 text-sm">
               <p>
                 Masuk sebagai <strong>{me.data.email}</strong>
               </p>
-              <p className="text-muted-foreground">Peran: {ROLE_LABEL[me.data.role]}</p>
+              {me.data.roles.length === 0 ? (
+                <p className="text-muted-foreground">
+                  Akun ini belum punya akses ke tenant mana pun. Minta admin platform atau admin tenant memberimu
+                  peran.
+                </p>
+              ) : (
+                <div>
+                  <p className="text-muted-foreground mb-1">Peran</p>
+                  <ul className="space-y-1">
+                    {me.data.roles.map((grant) => (
+                      <li key={grant.id}>
+                        <span className="font-medium">{roleLabel(grant.role)}</span>
+                        {grant.tenant && (
+                          <>
+                            {' · '}
+                            {canViewTenant(me.data, grant.tenant.id) ? (
+                              <Link
+                                to="/tenants/$tenantId"
+                                params={{ tenantId: grant.tenant.id }}
+                                className="underline-offset-4 hover:underline"
+                              >
+                                {grant.tenant.name}
+                              </Link>
+                            ) : (
+                              grant.tenant.name
+                            )}
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}

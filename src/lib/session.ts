@@ -1,10 +1,32 @@
+/** The backend's fixed role set; see `lib/access.ts` for checks and labels. */
+export type Role =
+  | 'PLATFORM_ADMIN'
+  | 'TENANT_ADMIN'
+  | 'APPROVER'
+  | 'CONTRACTOR_ADMIN'
+  | 'VERIFIER'
+  | 'AUDITOR';
+
+export type ScopeType = 'PLATFORM' | 'TENANT' | 'ORGANISATION' | 'SITE';
+
+/** One role the user holds and where (backend `UserRole`). */
+export interface UserRole {
+  id: string;
+  role: Role;
+  scopeType: ScopeType;
+  /** Null at PLATFORM scope. */
+  tenant: { id: string; name: string; slug: string } | null;
+  scopeId: string | null;
+}
+
 export interface User {
   id: string;
   email: string;
   name: string | null;
-  role: 'ADMIN' | 'USER';
   active: boolean;
   createdAt: string;
+  /** Empty for an account that has no access yet. */
+  roles: UserRole[];
 }
 
 export interface Session {
@@ -62,6 +84,8 @@ export function loadSession(): Session | null {
   } catch {
     session = null;
   }
+  // Stored before scoped roles (one global `role`): sign in again.
+  if (session && !Array.isArray(session.user?.roles)) session = null;
   cached = { raw, session };
   return session;
 }

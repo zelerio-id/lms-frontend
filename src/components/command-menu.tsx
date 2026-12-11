@@ -9,8 +9,7 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command';
-import { sidebarData } from '@/components/layout/data/sidebar-data';
-import { navTargets, visibleGroups } from '@/components/layout/nav-links';
+import { navGroupsFor, navTargets } from '@/components/layout/nav-links';
 import { useSearch } from '@/context/search-provider';
 import { useTheme } from '@/context/theme-provider';
 import { useSession } from '@/lib/use-session';
@@ -21,7 +20,7 @@ export function CommandMenu() {
   const { setTheme } = useTheme();
   const { open, setOpen } = useSearch();
   const session = useSession();
-  const groups = navTargets(visibleGroups(sidebarData.navGroups, session?.user.role));
+  const groups = navTargets(navGroupsFor(session?.user));
 
   function run(command: () => unknown) {
     setOpen(false);

@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { navTargets, visibleGroups } from './nav-links';
+import type { User, UserRole } from '@/lib/session';
+import { navTargets, tenantGroup, visibleGroups } from './nav-links';
+
+const userWith = (...roles: Omit<UserRole, 'id' | 'scopeId'>[]): User => ({
+  id: 'u',
+  email: 'u@example.com',
+  name: null,
+  active: true,
+  createdAt: '2026-12-11T00:00:00.000Z',
+  roles: roles.map((role, index) => ({ id: String(index), scopeId: null, ...role })),
+});
+const platformAdmin = userWith({ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM', tenant: null });
+const noRole = userWith();
+const tenantA = { id: 'a', name: 'PT A', slug: 'pt-a' };
 
 describe('navTargets', () => {
   it('keeps plain links and spreads a collapsible into its links', () => {
@@ -36,13 +49,13 @@ describe('visibleGroups', () => {
     { title: 'Umum', items: [{ title: 'Dashboard', url: '/' as const }] },
     {
       title: 'Platform',
-      items: [{ title: 'Tenant', url: '/tenants' as const, roles: ['ADMIN' as const] }],
+      items: [{ title: 'Tenant', url: '/tenants' as const, roles: ['PLATFORM_ADMIN' as const] }],
     },
   ];
 
   it('shows role-restricted entries only to those roles', () => {
-    expect(visibleGroups(groups, 'ADMIN').map((group) => group.title)).toEqual(['Umum', 'Platform']);
-    expect(visibleGroups(groups, 'USER').map((group) => group.title)).toEqual(['Umum']);
+    expect(visibleGroups(groups, platformAdmin).map((group) => group.title)).toEqual(['Umum', 'Platform']);
+    expect(visibleGroups(groups, noRole).map((group) => group.title)).toEqual(['Umum']);
     expect(visibleGroups(groups, undefined).map((group) => group.title)).toEqual(['Umum']);
   });
 
@@ -51,11 +64,28 @@ describe('visibleGroups', () => {
       [
         {
           title: 'Admin',
-          items: [{ title: 'Kelola', items: [{ title: 'Tenant', url: '/tenants', roles: ['ADMIN'] }] }],
+          items: [{ title: 'Kelola', items: [{ title: 'Tenant', url: '/tenants', roles: ['PLATFORM_ADMIN'] }] }],
         },
       ],
-      'USER',
+      noRole,
     );
     expect(result).toEqual([]);
+  });
+});
+
+describe('tenantGroup', () => {
+  it('lists the tenants a tenant admin runs', () => {
+    const groups = tenantGroup(
+      userWith(
+        { role: 'TENANT_ADMIN', scopeType: 'TENANT', tenant: tenantA },
+        { role: 'VERIFIER', scopeType: 'TENANT', tenant: { id: 'b', name: 'PT B', slug: 'pt-b' } },
+      ),
+    );
+    expect(navTargets(groups)).toEqual([{ title: 'Tenant', targets: [{ label: 'PT A', url: '/tenants/a' }] }]);
+  });
+
+  it('is empty for the platform admin and for a user with no tenant', () => {
+    expect(tenantGroup(platformAdmin)).toEqual([]);
+    expect(tenantGroup(noRole)).toEqual([]);
   });
 });

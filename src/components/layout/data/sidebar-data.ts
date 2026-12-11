@@ -3,7 +3,8 @@ import type { SidebarData } from '../types';
 
 /**
  * The sidebar menu. Add a page here after adding its route; `roles` hides an
- * entry (and its command-menu target) from everyone else.
+ * entry (and its command-menu target) from everyone else. Per-tenant entries
+ * come from `tenantGroup()` in `nav-links.ts`.
  */
 export const sidebarData: SidebarData = {
   navGroups: [
@@ -13,7 +14,7 @@ export const sidebarData: SidebarData = {
     },
     {
       title: 'Platform',
-      items: [{ title: 'Tenant', url: '/tenants', icon: Building2, roles: ['ADMIN'] }],
+      items: [{ title: 'Tenant', url: '/tenants', icon: Building2, roles: ['PLATFORM_ADMIN'] }],
     },
   ],
 };

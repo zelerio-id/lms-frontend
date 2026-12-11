@@ -11,9 +11,9 @@ const user = {
   id: 'u1',
   email: 'owner@example.com',
   name: null,
-  role: 'ADMIN' as const,
   active: true,
   createdAt: '2026-11-16T00:00:00.000Z',
+  roles: [],
 };
 
 const payload = (

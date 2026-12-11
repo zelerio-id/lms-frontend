@@ -20,6 +20,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   TENANT_SLUG_TAKEN: 'Slug ini sudah dipakai tenant lain.',
   TENANT_NOT_FOUND: 'Tenant tidak ditemukan.',
 
+  // Access
+  USER_NOT_FOUND: 'Belum ada akun dengan email ini.',
+  ROLE_ALREADY_ASSIGNED: 'Pengguna ini sudah memegang peran tersebut di tenant ini.',
+  ROLE_ASSIGNMENT_NOT_FOUND: 'Akses ini sudah tidak ada.',
+
   // Generic
   NOT_FOUND: 'Data tidak ditemukan.',
   BAD_REQUEST: 'Permintaan tidak valid.',

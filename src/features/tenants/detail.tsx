@@ -16,12 +16,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { auditActionLabel } from '@/lib/audit-actions';
+import { isPlatformAdmin } from '@/lib/access';
+import { auditActionLabel, auditEventDetail } from '@/lib/audit-actions';
+import { useSession } from '@/lib/use-session';
+import { AccessSection } from './components/access-section';
 
 const dateTimeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
-/** Platform admin: one Tenant and its audit log. */
+/** One Tenant: its access list and audit log. For the platform admin and the tenant's admins. */
 export function TenantDetail({ tenantId }: { tenantId: string }) {
+  const platformAdmin = isPlatformAdmin(useSession()?.user);
   const tenant = useTenant(tenantId);
   const [page, setPage] = useState(1);
   const events = useTenantAuditEvents(tenantId, page);
@@ -34,13 +38,15 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
         <h1 className="text-base font-medium">Tenant</h1>
       </Header>
       <Main>
-        <Link
-          to="/tenants"
-          className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          Semua tenant
-        </Link>
+        {platformAdmin && (
+          <Link
+            to="/tenants"
+            className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            Semua tenant
+          </Link>
+        )}
         <ErrorBox error={tenant.error} />
         <div className="mb-6">
           {tenant.data ? (
@@ -57,6 +63,10 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
             tenant.isPending && <Skeleton className="h-8 w-64" />
           )}
         </div>
+
+        {tenant.data && (
+          <AccessSection tenantId={tenantId} tenantName={tenant.data.name} canManage={platformAdmin} />
+        )}
 
         <h3 className="mb-1 text-lg font-semibold">Riwayat aktivitas</h3>
         <p className="text-muted-foreground mb-3 text-sm">
@@ -94,7 +104,12 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                   <TableCell className="whitespace-nowrap">
                     {dateTimeFormat.format(new Date(event.occurredAt))}
                   </TableCell>
-                  <TableCell>{auditActionLabel(event.action)}</TableCell>
+                  <TableCell>
+                    <div>{auditActionLabel(event.action)}</div>
+                    {auditEventDetail(event) && (
+                      <div className="text-muted-foreground text-xs">{auditEventDetail(event)}</div>
+                    )}
+                  </TableCell>
                   <TableCell>
                     {event.actor ? (
                       <>
