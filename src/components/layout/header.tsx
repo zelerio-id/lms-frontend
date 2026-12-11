@@ -2,6 +2,7 @@ import { useEffect, useState, type HTMLAttributes } from 'react';
 import { cn } from 'cn';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Search } from '@/components/search';
 import { ThemeSwitch } from '@/components/theme-switch';
 
 type HeaderProps = HTMLAttributes<HTMLElement> & {
@@ -10,8 +11,8 @@ type HeaderProps = HTMLAttributes<HTMLElement> & {
 };
 
 /**
- * Top bar of a page: the sidebar toggle, whatever the page puts in it, and the
- * theme switch on the far end.
+ * Top bar of a page: the sidebar toggle, whatever the page puts in it, and
+ * search plus the theme switch on the far end.
  */
 export function Header({ className, fixed, children, ...props }: HeaderProps) {
   const [offset, setOffset] = useState(0);
@@ -38,6 +39,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
         <Separator orientation="vertical" className="h-6" />
         {children}
         <div className="ms-auto flex items-center gap-2">
+          <Search />
           <ThemeSwitch />
         </div>
       </div>

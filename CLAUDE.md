@@ -14,15 +14,17 @@ pages under `src/routes/(auth)/`, signed-in pages under
 
 What exists so far: `/sign-in`, `/sign-up` (name, email, password twice;
 signs in right after), the sidebar layout with a user menu and logout, a
-dashboard at `/` that reads `GET /users/me`, a 404 page, and light / dark /
-system theme (switch in the page header).
+dashboard at `/` that reads `GET /users/me`, a 404 page, light / dark /
+system theme (switch in the page header), and a command menu (Cmd/Ctrl+K or
+the header's search box) that jumps to any sidebar page or changes the theme.
 
 ## Adding a signed-in page
 
 1. Page in `src/features/<name>/index.tsx`, starting with `<Header>` and
    `<Main>` from `src/components/layout/`.
 2. Thin route in `src/routes/_authenticated/<name>/index.tsx`.
-3. Menu entry in `src/components/layout/data/sidebar-data.ts`.
+3. Menu entry in `src/components/layout/data/sidebar-data.ts`; the command
+   menu picks it up from there too.
 
 ## Rules
 

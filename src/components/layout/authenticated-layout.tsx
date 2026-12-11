@@ -1,6 +1,7 @@
 import { Outlet, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { SearchProvider } from '@/context/search-provider';
 import { useSession } from '@/lib/use-session';
 import { AppSidebar } from './app-sidebar';
 
@@ -10,8 +11,8 @@ function sidebarDefaultOpen(): boolean {
 }
 
 /**
- * Shell of every signed-in page: the sidebar, and the page beside it. Each
- * page renders its own `Header` and `Main`.
+ * Shell of every signed-in page: the sidebar, the page beside it, and the
+ * command menu (Cmd/Ctrl+K). Each page renders its own `Header` and `Main`.
  */
 export function AuthenticatedLayout() {
   const session = useSession();
@@ -25,11 +26,13 @@ export function AuthenticatedLayout() {
   if (!session) return null;
 
   return (
-    <SidebarProvider defaultOpen={sidebarDefaultOpen()}>
-      <AppSidebar />
-      <SidebarInset>
-        <Outlet />
-      </SidebarInset>
-    </SidebarProvider>
+    <SearchProvider>
+      <SidebarProvider defaultOpen={sidebarDefaultOpen()}>
+        <AppSidebar />
+        <SidebarInset>
+          <Outlet />
+        </SidebarInset>
+      </SidebarProvider>
+    </SearchProvider>
   );
 }
