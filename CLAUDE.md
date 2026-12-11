@@ -7,14 +7,26 @@ started from `../whitelabel-admin` and follows the same structure: read
 client, session refresh, errors). Brand theming, outlets, and permissions from
 that app are not here.
 
-What exists so far: `/login` (email + password), `/register` (name, email,
-password twice; signs in right after), a signed-in layout with logout, and a
-home page that reads `GET /users/me`.
+The folder layout follows shadcn-admin (satnaing/shadcn-admin): signed-out
+pages under `src/routes/(auth)/`, signed-in pages under
+`src/routes/_authenticated/` with the sidebar shell in
+`src/components/layout/`, and each page's code in `src/features/<name>/`.
+
+What exists so far: `/sign-in`, `/sign-up` (name, email, password twice;
+signs in right after), the sidebar layout with a user menu and logout, a
+dashboard at `/` that reads `GET /users/me`, and a 404 page.
+
+## Adding a signed-in page
+
+1. Page in `src/features/<name>/index.tsx`, starting with `<Header>` and
+   `<Main>` from `src/components/layout/`.
+2. Thin route in `src/routes/_authenticated/<name>/index.tsx`.
+3. Menu entry in `src/components/layout/data/sidebar-data.ts`.
 
 ## Rules
 
-- Route files in `src/routes/` stay thin; pages go in `src/features/<module>/`,
-  endpoint hooks in `src/api/<module>.ts`. All requests go through `api()` in
+- Route files in `src/routes/` stay thin; pages go in `src/features/<name>/`,
+  endpoint hooks in `src/api/<name>.ts`. All requests go through `api()` in
   `src/lib/api.ts`, never `fetch` directly.
 - The UI is in Indonesian. Map each backend error code the app can hit in
   `src/lib/error-messages.ts`; show errors with `<ErrorBox>`.
