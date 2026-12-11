@@ -209,19 +209,23 @@ export async function login(
   return saveSession(data);
 }
 
-export interface RegisterInput {
+export interface AcceptInvitationInput {
+  token: string;
   name: string;
-  email: string;
   password: string;
 }
 
 /**
- * Makes an account, then signs in with it: the API answers register with the
- * user only, and the app wants a session.
+ * Creates the invited account and signs in with it: the API answers with a
+ * session, like login.
  */
-export async function register(input: RegisterInput): Promise<Session> {
-  await api('/auth/register', { method: 'POST', body: input, anonymous: true });
-  return login(input.email, input.password);
+export async function acceptInvitation(input: AcceptInvitationInput): Promise<Session> {
+  const { data } = await api<SessionPayload>('/invitations/accept', {
+    method: 'POST',
+    body: input,
+    anonymous: true,
+  });
+  return saveSession(data);
 }
 
 /** Ends this device's session on the server, then forgets it locally. */

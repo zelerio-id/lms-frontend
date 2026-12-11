@@ -14,6 +14,6 @@ describe('returnTo', () => {
 
   it('never returns to the auth pages', () => {
     expect(returnTo('/sign-in?redirect=/x')).toBe('/');
-    expect(returnTo('/sign-up')).toBe('/');
+    expect(returnTo('/accept-invitation?token=x')).toBe('/');
   });
 });

@@ -25,7 +25,7 @@ describe('navTargets', () => {
             title: 'Akun',
             items: [
               { title: 'Masuk', url: '/sign-in' },
-              { title: 'Daftar', url: '/sign-up' },
+              { title: 'Tenant', url: '/tenants' },
             ],
           },
         ],
@@ -37,7 +37,7 @@ describe('navTargets', () => {
         targets: [
           { label: 'Dashboard', url: '/' },
           { label: 'Akun › Masuk', url: '/sign-in' },
-          { label: 'Akun › Daftar', url: '/sign-up' },
+          { label: 'Akun › Tenant', url: '/tenants' },
         ],
       },
     ]);

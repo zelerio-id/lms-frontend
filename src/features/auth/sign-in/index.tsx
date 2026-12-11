@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import {
   Card,
   CardContent,
@@ -23,10 +22,7 @@ export function SignIn() {
         </CardContent>
         <CardFooter>
           <p className="text-muted-foreground w-full text-center text-sm">
-            Belum punya akun?{' '}
-            <Link to="/sign-up" className="text-primary font-medium hover:underline">
-              Daftar
-            </Link>
+            Belum punya akun? Akun dibuat lewat undangan dari admin perusahaanmu.
           </p>
         </CardFooter>
       </Card>

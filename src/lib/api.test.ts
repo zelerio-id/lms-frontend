@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api, login, logout, register } from './api';
+import { ApiError, acceptInvitation, api, login, logout } from './api';
 import {
   clearSession,
   loadSession,
@@ -239,38 +239,29 @@ describe('login and logout', () => {
     expect(loadSession()).toBeNull();
   });
 
-  it('registers, then signs in with the same credentials', async () => {
+  it('accepts an invitation and keeps the session it returns', async () => {
     const calls = mockFetch({
-      '/auth/register': () => ok({ user }),
-      '/auth/login': () => ok(payload('access', 'refresh')),
+      '/invitations/accept': () => ok(payload('access', 'refresh')),
     });
 
-    const session = await register({
+    const session = await acceptInvitation({
+      token: 'tok',
       name: 'Siti',
-      email: 'me@example.com',
       password: 'correct-horse-1',
     });
 
-    expect(calls.map((c) => [c.path, c.auth])).toEqual([
-      ['/auth/register', null],
-      ['/auth/login', null],
-    ]);
-    expect(calls[0]?.body).toEqual({
-      name: 'Siti',
-      email: 'me@example.com',
-      password: 'correct-horse-1',
-    });
+    expect(calls.map((c) => [c.path, c.auth])).toEqual([['/invitations/accept', null]]);
+    expect(calls[0]?.body).toEqual({ token: 'tok', name: 'Siti', password: 'correct-horse-1' });
     expect(session.accessToken).toBe('access');
     expect(loadSession()?.refreshToken).toBe('refresh');
   });
 
-  it('does not sign in when registration fails', async () => {
-    const calls = mockFetch({ '/auth/register': () => fail(409, 'EMAIL_TAKEN') });
+  it('keeps no session when the invitation is no longer valid', async () => {
+    mockFetch({ '/invitations/accept': () => fail(410, 'INVITATION_EXPIRED') });
 
     await expect(
-      register({ name: 'Siti', email: 'me@example.com', password: 'correct-horse-1' }),
-    ).rejects.toMatchObject({ code: 'EMAIL_TAKEN', status: 409 });
-    expect(calls.map((c) => c.path)).toEqual(['/auth/register']);
+      acceptInvitation({ token: 'tok', name: 'Siti', password: 'correct-horse-1' }),
+    ).rejects.toMatchObject({ code: 'INVITATION_EXPIRED', status: 410 });
     expect(loadSession()).toBeNull();
   });
 });

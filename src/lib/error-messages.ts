@@ -13,7 +13,6 @@ export const ERROR_MESSAGES: Record<string, string> = {
   TOKEN_EXPIRED: 'Sesi sudah berakhir. Silakan masuk lagi.',
   FORBIDDEN: 'Kamu tidak punya izin untuk ini.',
   EMAIL_TAKEN: 'Email ini sudah terdaftar. Silakan masuk.',
-  REGISTRATION_DISABLED: 'Pendaftaran sedang ditutup.',
   TOO_MANY_REQUESTS: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
 
   // Tenants
@@ -24,6 +23,16 @@ export const ERROR_MESSAGES: Record<string, string> = {
   USER_NOT_FOUND: 'Belum ada akun dengan email ini.',
   ROLE_ALREADY_ASSIGNED: 'Pengguna ini sudah memegang peran tersebut di tenant ini.',
   ROLE_ASSIGNMENT_NOT_FOUND: 'Akses ini sudah tidak ada.',
+
+  // Invitations
+  INVITEE_HAS_ACCOUNT: 'Email ini sudah punya akun. Pakai "Beri akses" untuk memberinya peran.',
+  INVITATION_ALREADY_PENDING: 'Email ini sudah punya undangan aktif untuk peran tersebut.',
+  INVITATION_NOT_FOUND: 'Undangan tidak ditemukan. Periksa lagi tautan di email.',
+  INVITATION_EXPIRED: 'Undangan ini sudah kedaluwarsa. Minta admin mengirim undangan baru.',
+  INVITATION_ACCEPTED: 'Undangan ini sudah dipakai. Silakan masuk dengan akunmu.',
+  INVITATION_CANCELLED: 'Undangan ini sudah dibatalkan. Hubungi admin yang mengundangmu.',
+  INVITATION_NOT_PENDING: 'Undangan ini sudah tidak aktif.',
+  MAIL_SEND_FAILED: 'Email gagal dikirim. Undangan tidak dibuat; coba lagi sebentar.',
 
   // Generic
   NOT_FOUND: 'Data tidak ditemukan.',

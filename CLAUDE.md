@@ -13,10 +13,10 @@ pages under `src/routes/(auth)/`, signed-in pages under
 `src/components/layout/`, and each page's code in `src/features/<name>/`.
 
 What exists so far: `/sign-in` (returns to the page in `?redirect=`, checked
-by `src/lib/return-to.ts`), `/sign-up` (name, email, password twice;
-signs in right after), the sidebar layout with a user menu and logout, a
+by `src/lib/return-to.ts`), `/accept-invitation?token=…` (the
+invitee sets name and password, then is signed in; there is no public sign-up), the sidebar layout with a user menu and logout, a
 dashboard at `/` that reads `GET /users/me`, a tenant list with a create
-dialog at `/tenants` (platform admin), a tenant page with its access list and
+dialog at `/tenants` (platform admin), a tenant page with its access list, invitations and
 audit log at `/tenants/$tenantId` (platform admin, or that tenant's admin), a 404 page, light / dark /
 system theme (switch in the page header), and a command menu (Cmd/Ctrl+K or
 the header's search box) that jumps to any sidebar page or changes the theme.

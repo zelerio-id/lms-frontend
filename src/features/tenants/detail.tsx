@@ -20,6 +20,7 @@ import { isPlatformAdmin } from '@/lib/access';
 import { auditActionLabel, auditEventDetail } from '@/lib/audit-actions';
 import { useSession } from '@/lib/use-session';
 import { AccessSection } from './components/access-section';
+import { InvitationsSection } from './components/invitations-section';
 
 const dateTimeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -65,7 +66,10 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
         </div>
 
         {tenant.data && (
-          <AccessSection tenantId={tenantId} tenantName={tenant.data.name} canManage={platformAdmin} />
+          <>
+            <AccessSection tenantId={tenantId} tenantName={tenant.data.name} canManage={platformAdmin} />
+            <InvitationsSection tenantId={tenantId} tenantName={tenant.data.name} canManage={platformAdmin} />
+          </>
         )}
 
         <h3 className="mb-1 text-lg font-semibold">Riwayat aktivitas</h3>

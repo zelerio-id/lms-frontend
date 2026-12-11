@@ -5,6 +5,9 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'tenant.created': 'Tenant dibuat',
   'role.granted': 'Akses diberikan',
   'role.revoked': 'Akses dicabut',
+  'invitation.sent': 'Undangan dikirim',
+  'invitation.accepted': 'Undangan diterima',
+  'invitation.cancelled': 'Undangan dibatalkan',
 };
 
 /** An unknown action (from a newer backend) shows as its raw code. */
@@ -14,6 +17,7 @@ export function auditActionLabel(action: string): string {
 
 interface RoleSnapshot {
   role?: string;
+  email?: string;
   user?: { email?: string };
 }
 
@@ -25,6 +29,10 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'role.granted' || event.action === 'role.revoked') {
     const snapshot = (event.action === 'role.granted' ? event.after : event.before) as RoleSnapshot | null;
     return [snapshot?.role && roleLabel(snapshot.role), snapshot?.user?.email].filter(Boolean).join(' · ');
+  }
+  if (event.action.startsWith('invitation.')) {
+    const snapshot = (event.action === 'invitation.cancelled' ? event.before : event.after) as RoleSnapshot | null;
+    return [snapshot?.role && roleLabel(snapshot.role), snapshot?.email].filter(Boolean).join(' · ');
   }
   return '';
 }

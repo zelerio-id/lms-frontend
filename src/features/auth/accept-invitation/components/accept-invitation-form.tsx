@@ -9,14 +9,14 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { ApiError, register } from '@/lib/api';
-import { ERROR_MESSAGES } from '@/lib/error-messages';
+import { acceptInvitation, ApiError } from '@/lib/api';
 import { applyApiErrors } from '@/lib/errors';
 
 // Same bounds as the API (name 1-100, password 10-128), so most mistakes are
@@ -24,7 +24,6 @@ import { applyApiErrors } from '@/lib/errors';
 const schema = z
   .object({
     name: z.string().trim().min(1, 'Nama wajib diisi.').max(100, 'Nama maksimal 100 karakter.'),
-    email: z.string().trim().min(1, 'Email wajib diisi.').pipe(z.email('Email tidak valid.')),
     password: z
       .string()
       .min(10, 'Kata sandi minimal 10 karakter.')
@@ -37,38 +36,39 @@ const schema = z
   });
 type Values = z.infer<typeof schema>;
 
-export function SignUpForm() {
+/**
+ * The invitee picks a name and password; the email and role come from the
+ * invitation. Success signs in and opens the dashboard.
+ */
+export function AcceptInvitationForm({ token, email }: { token: string; email: string }) {
   const navigate = useNavigate();
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
+    defaultValues: { name: '', password: '', confirmPassword: '' },
   });
 
-  const signUp = useMutation({
-    mutationFn: ({ name, email, password }: Values) => register({ name, email, password }),
+  const accept = useMutation({
+    mutationFn: ({ name, password }: Values) => acceptInvitation({ token, name, password }),
     onSuccess: () => navigate({ to: '/' }),
-    onError: (error) => {
-      // A taken email belongs next to the email field, not in the box below.
-      if (error instanceof ApiError && error.code === 'EMAIL_TAKEN') {
-        form.setError('email', { message: ERROR_MESSAGES.EMAIL_TAKEN });
-        return;
-      }
-      applyApiErrors(form, error);
-    },
+    onError: (error) => applyApiErrors(form, error),
   });
 
   // Shown below the form only when no field already says it.
   const fields = Object.keys(form.getValues());
   const shownOnFields =
-    signUp.error instanceof ApiError &&
-    (signUp.error.code === 'EMAIL_TAKEN' ||
-      (!!signUp.error.details?.length &&
-        signUp.error.details.every((issue) => fields.includes(issue.path))));
-  const boxError = shownOnFields ? null : signUp.error;
+    accept.error instanceof ApiError &&
+    !!accept.error.details?.length &&
+    accept.error.details.every((issue) => fields.includes(issue.path));
+  const boxError = shownOnFields ? null : accept.error;
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit((values) => signUp.mutate(values))} className="grid gap-4">
+      <form onSubmit={form.handleSubmit((values) => accept.mutate(values))} className="grid gap-4">
+        <div className="grid gap-2">
+          <FormLabel htmlFor="invited-email">Email</FormLabel>
+          {/* Fixed by the invitation; also lets password managers pair it with the new password. */}
+          <Input id="invited-email" type="email" autoComplete="username" value={email} readOnly disabled />
+        </div>
         <FormField
           control={form.control}
           name="name"
@@ -84,19 +84,6 @@ export function SignUpForm() {
         />
         <FormField
           control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input type="email" autoComplete="email" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
           name="password"
           render={({ field }) => (
             <FormItem>
@@ -104,6 +91,7 @@ export function SignUpForm() {
               <FormControl>
                 <PasswordInput autoComplete="new-password" {...field} />
               </FormControl>
+              <FormDescription>Minimal 10 karakter.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -122,8 +110,8 @@ export function SignUpForm() {
           )}
         />
         <ErrorBox error={boxError} />
-        <Button type="submit" className="mt-2" disabled={signUp.isPending}>
-          {signUp.isPending ? 'Mendaftar…' : 'Daftar'}
+        <Button type="submit" className="mt-2" disabled={accept.isPending}>
+          {accept.isPending ? 'Menyimpan…' : 'Buat akun dan masuk'}
         </Button>
       </form>
     </Form>

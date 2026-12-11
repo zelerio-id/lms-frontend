@@ -6,6 +6,6 @@
 export function returnTo(value: unknown): string {
   if (typeof value !== 'string') return '/';
   if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/';
-  if (value.startsWith('/sign-in') || value.startsWith('/sign-up')) return '/';
+  if (value.startsWith('/sign-in') || value.startsWith('/accept-invitation')) return '/';
   return value;
 }

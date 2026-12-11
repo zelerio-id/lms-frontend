@@ -24,6 +24,17 @@ describe('auditEventDetail', () => {
     );
   });
 
+  it('names the role and the invited email for invitations', () => {
+    const invitation = { role: 'VERIFIER', email: 'budi@example.com' };
+    expect(auditActionLabel('invitation.sent')).toBe('Undangan dikirim');
+    expect(auditEventDetail({ action: 'invitation.sent', before: null, after: invitation })).toBe(
+      'Verifikator · budi@example.com',
+    );
+    expect(auditEventDetail({ action: 'invitation.cancelled', before: invitation, after: null })).toBe(
+      'Verifikator · budi@example.com',
+    );
+  });
+
   it('adds nothing for other actions', () => {
     expect(auditEventDetail({ action: 'tenant.created', before: null, after: { id: 'x' } })).toBe('');
   });
