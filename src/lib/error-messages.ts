@@ -1,0 +1,23 @@
+/**
+ * What the server's error codes say in Indonesian. The server answers in
+ * English and the code is the stable part, so the app looks the code up here
+ * and falls back to the server's own sentence for a code it does not know.
+ */
+export const ERROR_MESSAGES: Record<string, string> = {
+  // Sign in and sessions
+  UNAUTHORIZED: 'Silakan masuk dulu.',
+  INVALID_CREDENTIALS: 'Email atau kata sandi salah.',
+  INVALID_REFRESH_TOKEN: 'Sesi tidak valid. Silakan masuk lagi.',
+  REFRESH_TOKEN_EXPIRED: 'Sesi sudah berakhir. Silakan masuk lagi.',
+  REFRESH_TOKEN_REUSED: 'Sesi dicabut demi keamanan. Silakan masuk lagi.',
+  TOKEN_EXPIRED: 'Sesi sudah berakhir. Silakan masuk lagi.',
+  FORBIDDEN: 'Kamu tidak punya izin untuk ini.',
+  TOO_MANY_REQUESTS: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
+
+  // Generic
+  NOT_FOUND: 'Data tidak ditemukan.',
+  BAD_REQUEST: 'Permintaan tidak valid.',
+  VALIDATION_FAILED: 'Isian belum benar. Periksa lagi.',
+  DATABASE_UNAVAILABLE: 'Server sedang bermasalah. Coba lagi sebentar.',
+  INTERNAL_SERVER_ERROR: 'Server sedang bermasalah. Coba lagi sebentar.',
+};

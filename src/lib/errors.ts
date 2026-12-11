@@ -1,0 +1,36 @@
+import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
+import { ApiError } from './api';
+import { ERROR_MESSAGES } from './error-messages';
+
+/** One human sentence for any failure. */
+export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.code === 'NETWORK_ERROR') return error.message;
+    const first = error.details?.[0];
+    if (first) return `${first.path}: ${first.message}`;
+    return ERROR_MESSAGES[error.code] ?? error.message;
+  }
+  return 'Terjadi kesalahan.';
+}
+
+/**
+ * Puts the server's per-field messages onto the matching form fields, so a
+ * rule the client does not know (for example an email already taken) shows
+ * next to the input. Returns false when nothing matched and the caller should
+ * show the message elsewhere.
+ */
+export function applyApiErrors<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  error: unknown,
+): boolean {
+  if (!(error instanceof ApiError) || !error.details?.length) return false;
+  const known = form.getValues();
+  let applied = false;
+  for (const issue of error.details) {
+    if (issue.path in known) {
+      form.setError(issue.path as Path<T>, { message: issue.message });
+      applied = true;
+    }
+  }
+  return applied;
+}
