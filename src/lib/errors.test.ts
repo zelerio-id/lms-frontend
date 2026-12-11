@@ -21,6 +21,13 @@ describe('errorMessage', () => {
     expect(errorMessage(error)).toBe('name: Too small');
   });
 
+  it('uses the code message when the issue names no field', () => {
+    const error = new ApiError('VALIDATION_FAILED', 'Validation failed', 400, [
+      { path: '', message: 'Invalid UUID' },
+    ]);
+    expect(errorMessage(error)).toBe('Isian belum benar. Periksa lagi.');
+  });
+
   it('keeps the network message and answers a plain error generically', () => {
     expect(errorMessage(new ApiError('NETWORK_ERROR', 'Tidak ada koneksi.', 0))).toBe(
       'Tidak ada koneksi.',

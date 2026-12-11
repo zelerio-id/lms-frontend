@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ErrorBox } from '@/components/error-box';
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { login } from '@/lib/api';
+import { returnTo } from '@/lib/return-to';
 
 const schema = z.object({
   email: z.string().trim().min(1, 'Email wajib diisi.').pipe(z.email('Email tidak valid.')),
@@ -25,6 +26,7 @@ type Values = z.infer<typeof schema>;
 
 export function UserAuthForm() {
   const navigate = useNavigate();
+  const search = useSearch({ from: '/(auth)/sign-in' });
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
@@ -32,7 +34,8 @@ export function UserAuthForm() {
 
   const signIn = useMutation({
     mutationFn: (values: Values) => login(values.email, values.password),
-    onSuccess: () => navigate({ to: '/' }),
+    // Back to the page that sent the user here, if it is one of ours.
+    onSuccess: () => navigate({ href: returnTo(search.redirect) }),
   });
 
   return (

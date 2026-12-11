@@ -12,7 +12,8 @@ pages under `src/routes/(auth)/`, signed-in pages under
 `src/routes/_authenticated/` with the sidebar shell in
 `src/components/layout/`, and each page's code in `src/features/<name>/`.
 
-What exists so far: `/sign-in`, `/sign-up` (name, email, password twice;
+What exists so far: `/sign-in` (returns to the page in `?redirect=`, checked
+by `src/lib/return-to.ts`), `/sign-up` (name, email, password twice;
 signs in right after), the sidebar layout with a user menu and logout, a
 dashboard at `/` that reads `GET /users/me`, a tenant list with a create
 dialog at `/tenants` (platform admin), a tenant page with its access list and

@@ -7,7 +7,8 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === 'NETWORK_ERROR') return error.message;
     const first = error.details?.[0];
-    if (first) return `${first.path}: ${first.message}`;
+    // A detail without a field (a bad path parameter) reads better as the code's message.
+    if (first?.path) return `${first.path}: ${first.message}`;
     return ERROR_MESSAGES[error.code] ?? error.message;
   }
   return 'Terjadi kesalahan.';

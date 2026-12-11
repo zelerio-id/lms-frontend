@@ -134,7 +134,8 @@ export function CreateTenantDialog() {
                       {...field}
                       onChange={(event) => {
                         setSlugTouched(true);
-                        field.onChange(event);
+                        // Slugs are lowercase; fold as the admin types instead of rejecting.
+                        field.onChange(event.target.value.toLowerCase());
                       }}
                     />
                   </FormControl>
