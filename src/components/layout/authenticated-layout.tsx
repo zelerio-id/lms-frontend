@@ -29,7 +29,8 @@ export function AuthenticatedLayout() {
     <SearchProvider>
       <SidebarProvider defaultOpen={sidebarDefaultOpen()}>
         <AppSidebar />
-        <SidebarInset>
+        {/* min-w-0: a wide table scrolls inside its card instead of widening the page. */}
+        <SidebarInset className="min-w-0">
           <Outlet />
         </SidebarInset>
       </SidebarProvider>
