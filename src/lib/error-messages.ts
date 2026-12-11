@@ -18,6 +18,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
 
   // Tenants
   TENANT_SLUG_TAKEN: 'Slug ini sudah dipakai tenant lain.',
+  TENANT_NOT_FOUND: 'Tenant tidak ditemukan.',
 
   // Generic
   NOT_FOUND: 'Data tidak ditemukan.',

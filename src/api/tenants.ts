@@ -14,12 +14,41 @@ export interface CreateTenantInput {
   slug: string;
 }
 
+/** One entry of a Tenant's audit log (backend `AuditEvent`). */
+export interface AuditEvent {
+  id: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  actor: { id: string; name: string | null; email: string } | null;
+  before: unknown;
+  after: unknown;
+  ip: string | null;
+  userAgent: string | null;
+  occurredAt: string;
+}
+
 const PAGE_SIZE = 20;
 
 export function useTenants(page: number) {
   return useQuery({
     queryKey: ['tenants', page],
     queryFn: () => api<Tenant[]>(`/tenants?page=${page}&limit=${PAGE_SIZE}`),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useTenant(id: string) {
+  return useQuery({
+    queryKey: ['tenants', 'detail', id],
+    queryFn: async () => (await api<Tenant>(`/tenants/${id}`)).data,
+  });
+}
+
+export function useTenantAuditEvents(id: string, page: number) {
+  return useQuery({
+    queryKey: ['tenants', 'detail', id, 'audit-events', page],
+    queryFn: () => api<AuditEvent[]>(`/tenants/${id}/audit-events?page=${page}&limit=${PAGE_SIZE}`),
     placeholderData: keepPreviousData,
   });
 }

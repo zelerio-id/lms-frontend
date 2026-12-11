@@ -1,10 +1,11 @@
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTenants } from '@/api/tenants';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
+import { Pager } from '@/components/pager';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -67,7 +68,15 @@ export function Tenants() {
               )}
               {rows.map((tenant) => (
                 <TableRow key={tenant.id}>
-                  <TableCell className="font-medium">{tenant.name}</TableCell>
+                  <TableCell className="font-medium">
+                    <Link
+                      to="/tenants/$tenantId"
+                      params={{ tenantId: tenant.id }}
+                      className="hover:underline focus-visible:underline"
+                    >
+                      {tenant.name}
+                    </Link>
+                  </TableCell>
                   <TableCell className="text-muted-foreground font-mono text-sm">{tenant.slug}</TableCell>
                   <TableCell>
                     <Badge variant={tenant.active ? 'secondary' : 'outline'}>
@@ -80,24 +89,7 @@ export function Tenants() {
             </TableBody>
           </Table>
         </div>
-        {meta && meta.totalPages > 1 && (
-          <div className="mt-4 flex items-center justify-end gap-2">
-            <span className="text-muted-foreground text-sm">
-              Halaman {meta.page} dari {meta.totalPages}
-            </span>
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              Sebelumnya
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= meta.totalPages}
-              onClick={() => setPage(page + 1)}
-            >
-              Berikutnya
-            </Button>
-          </div>
-        )}
+        {meta && <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
       </Main>
     </>
   );
