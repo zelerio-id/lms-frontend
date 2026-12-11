@@ -14,7 +14,8 @@ pages under `src/routes/(auth)/`, signed-in pages under
 
 What exists so far: `/sign-in`, `/sign-up` (name, email, password twice;
 signs in right after), the sidebar layout with a user menu and logout, a
-dashboard at `/` that reads `GET /users/me`, a 404 page, light / dark /
+dashboard at `/` that reads `GET /users/me`, a tenant list with a create
+dialog at `/tenants` (ADMIN only), a 404 page, light / dark /
 system theme (switch in the page header), and a command menu (Cmd/Ctrl+K or
 the header's search box) that jumps to any sidebar page or changes the theme.
 
@@ -24,7 +25,9 @@ the header's search box) that jumps to any sidebar page or changes the theme.
    `<Main>` from `src/components/layout/`.
 2. Thin route in `src/routes/_authenticated/<name>/index.tsx`.
 3. Menu entry in `src/components/layout/data/sidebar-data.ts`; the command
-   menu picks it up from there too.
+   menu picks it up from there too. Give it `roles` to show it only to those
+   roles, and redirect others in the route's `beforeLoad` (see
+   `routes/_authenticated/tenants/`).
 
 ## Rules
 

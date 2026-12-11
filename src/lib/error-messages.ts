@@ -16,6 +16,9 @@ export const ERROR_MESSAGES: Record<string, string> = {
   REGISTRATION_DISABLED: 'Pendaftaran sedang ditutup.',
   TOO_MANY_REQUESTS: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
 
+  // Tenants
+  TENANT_SLUG_TAKEN: 'Slug ini sudah dipakai tenant lain.',
+
   // Generic
   NOT_FOUND: 'Data tidak ditemukan.',
   BAD_REQUEST: 'Permintaan tidak valid.',

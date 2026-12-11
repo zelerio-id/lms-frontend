@@ -10,17 +10,18 @@ import {
   CommandSeparator,
 } from '@/components/ui/command';
 import { sidebarData } from '@/components/layout/data/sidebar-data';
-import { navTargets } from '@/components/layout/nav-links';
+import { navTargets, visibleGroups } from '@/components/layout/nav-links';
 import { useSearch } from '@/context/search-provider';
 import { useTheme } from '@/context/theme-provider';
-
-const groups = navTargets(sidebarData.navGroups);
+import { useSession } from '@/lib/use-session';
 
 /** Jump to any page in the sidebar, or change the theme, from the keyboard. */
 export function CommandMenu() {
   const navigate = useNavigate();
   const { setTheme } = useTheme();
   const { open, setOpen } = useSearch();
+  const session = useSession();
+  const groups = navTargets(visibleGroups(sidebarData.navGroups, session?.user.role));
 
   function run(command: () => unknown) {
     setOpen(false);

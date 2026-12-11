@@ -8,6 +8,7 @@ import {
 import { useSession } from '@/lib/use-session';
 import { AppTitle } from './app-title';
 import { sidebarData } from './data/sidebar-data';
+import { visibleGroups } from './nav-links';
 import { NavGroup } from './nav-group';
 import { NavUser } from './nav-user';
 
@@ -19,7 +20,7 @@ export function AppSidebar() {
         <AppTitle />
       </SidebarHeader>
       <SidebarContent>
-        {sidebarData.navGroups.map((group) => (
+        {visibleGroups(sidebarData.navGroups, session?.user.role).map((group) => (
           <NavGroup key={group.title} {...group} />
         ))}
       </SidebarContent>

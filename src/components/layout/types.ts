@@ -1,10 +1,13 @@
 import type { LinkProps } from '@tanstack/react-router';
 import type { ElementType } from 'react';
+import type { User } from '@/lib/session';
 
 interface BaseNavItem {
   title: string;
   badge?: string;
   icon?: ElementType;
+  /** Only these roles see the entry; everyone signed in when omitted. */
+  roles?: User['role'][];
 }
 
 /** A single link in the sidebar. */

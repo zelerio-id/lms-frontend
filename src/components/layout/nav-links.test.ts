@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { navTargets } from './nav-links';
+import { navTargets, visibleGroups } from './nav-links';
 
 describe('navTargets', () => {
   it('keeps plain links and spreads a collapsible into its links', () => {
@@ -28,5 +28,34 @@ describe('navTargets', () => {
         ],
       },
     ]);
+  });
+});
+
+describe('visibleGroups', () => {
+  const groups = [
+    { title: 'Umum', items: [{ title: 'Dashboard', url: '/' as const }] },
+    {
+      title: 'Platform',
+      items: [{ title: 'Tenant', url: '/tenants' as const, roles: ['ADMIN' as const] }],
+    },
+  ];
+
+  it('shows role-restricted entries only to those roles', () => {
+    expect(visibleGroups(groups, 'ADMIN').map((group) => group.title)).toEqual(['Umum', 'Platform']);
+    expect(visibleGroups(groups, 'USER').map((group) => group.title)).toEqual(['Umum']);
+    expect(visibleGroups(groups, undefined).map((group) => group.title)).toEqual(['Umum']);
+  });
+
+  it('drops a collapsible whose links are all hidden', () => {
+    const result = visibleGroups(
+      [
+        {
+          title: 'Admin',
+          items: [{ title: 'Kelola', items: [{ title: 'Tenant', url: '/tenants', roles: ['ADMIN'] }] }],
+        },
+      ],
+      'USER',
+    );
+    expect(result).toEqual([]);
   });
 });
