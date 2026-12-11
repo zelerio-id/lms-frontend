@@ -8,6 +8,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'invitation.sent': 'Undangan dikirim',
   'invitation.accepted': 'Undangan diterima',
   'invitation.cancelled': 'Undangan dibatalkan',
+  'user.password_reset': 'Kata sandi diatur ulang',
 };
 
 /** An unknown action (from a newer backend) shows as its raw code. */

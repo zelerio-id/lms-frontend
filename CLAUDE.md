@@ -14,7 +14,8 @@ pages under `src/routes/(auth)/`, signed-in pages under
 
 What exists so far: `/sign-in` (returns to the page in `?redirect=`, checked
 by `src/lib/return-to.ts`), `/accept-invitation?token=…` (the
-invitee sets name and password, then is signed in; there is no public sign-up), the sidebar layout with a user menu and logout, a
+invitee sets name and password, then is signed in; there is no public sign-up), `/forgot-password` and
+`/reset-password?token=…` (password reset by emailed link), the sidebar layout with a user menu and logout, a
 dashboard at `/` that reads `GET /users/me`, a tenant list with a create
 dialog at `/tenants` (platform admin), a tenant page with its access list, invitations and
 audit log at `/tenants/$tenantId` (platform admin, or that tenant's admin), a 404 page, light / dark /

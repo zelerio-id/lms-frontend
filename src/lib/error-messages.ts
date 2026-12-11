@@ -34,6 +34,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   INVITATION_NOT_PENDING: 'Undangan ini sudah tidak aktif.',
   MAIL_SEND_FAILED: 'Email gagal dikirim. Undangan tidak dibuat; coba lagi sebentar.',
 
+  // Password reset
+  PASSWORD_RESET_NOT_FOUND: 'Tautan tidak berlaku. Pakai tautan terbaru dari email, atau minta tautan baru.',
+  PASSWORD_RESET_EXPIRED: 'Tautan ini sudah kedaluwarsa. Minta tautan baru.',
+  PASSWORD_RESET_USED: 'Tautan ini sudah dipakai. Masuk dengan kata sandi barumu, atau minta tautan baru.',
+
   // Generic
   NOT_FOUND: 'Data tidak ditemukan.',
   BAD_REQUEST: 'Permintaan tidak valid.',

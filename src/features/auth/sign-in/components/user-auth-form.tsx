@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ErrorBox } from '@/components/error-box';
@@ -59,7 +59,12 @@ export function UserAuthForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Kata sandi</FormLabel>
+              <div className="flex items-center justify-between">
+                <FormLabel>Kata sandi</FormLabel>
+                <Link to="/forgot-password" className="text-muted-foreground text-sm hover:underline">
+                  Lupa kata sandi?
+                </Link>
+              </div>
               <FormControl>
                 <PasswordInput autoComplete="current-password" {...field} />
               </FormControl>

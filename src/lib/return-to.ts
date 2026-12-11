@@ -6,6 +6,7 @@
 export function returnTo(value: unknown): string {
   if (typeof value !== 'string') return '/';
   if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/';
-  if (value.startsWith('/sign-in') || value.startsWith('/accept-invitation')) return '/';
+  const authPages = ['/sign-in', '/accept-invitation', '/forgot-password', '/reset-password'];
+  if (authPages.some((page) => value.startsWith(page))) return '/';
   return value;
 }
