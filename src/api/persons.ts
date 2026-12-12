@@ -142,6 +142,26 @@ export function useUpdateEngagement(tenantId: string, personId: string) {
   });
 }
 
+export interface EndedEngagement {
+  engagement: Engagement;
+  effects: { revokedCredentials: number; cardRevoked: boolean };
+}
+
+/** Ends the Engagement now: the employer-bound Credentials and the Card go with it. */
+export function useEndEngagement(tenantId: string, personId: string) {
+  const invalidate = useInvalidate(tenantId);
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (
+        await api<EndedEngagement>(`/tenants/${tenantId}/persons/${personId}/engagements/${id}/end`, {
+          method: 'POST',
+          body: {},
+        })
+      ).data,
+    onSuccess: invalidate,
+  });
+}
+
 export const ENGAGEMENT_STATUS_LABELS: Record<EngagementStatus, string> = {
   UPCOMING: 'Akan datang',
   CURRENT: 'Berjalan',

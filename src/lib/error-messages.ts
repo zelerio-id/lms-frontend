@@ -68,6 +68,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   WORKER_ID_EXHAUSTED: 'ID pekerja otomatis tidak bisa dibuat. Isi ID pekerja sendiri.',
   PHOTO_NOT_IMAGE: 'Foto harus berupa gambar (JPEG, PNG atau WebP).',
   ENGAGEMENT_NOT_FOUND: 'Penempatan tidak ditemukan.',
+  ENGAGEMENT_ENDED: 'Penempatan ini sudah berakhir dan dampaknya tidak bisa dibatalkan. Tambahkan penempatan baru.',
+  END_DATE_IN_FUTURE: 'Mengakhiri berlaku sekarang, jadi hari terakhir harus sebelum hari ini. Untuk tanggal lain, ubah penempatan.',
   ENGAGEMENT_OVERLAP: 'Pekerja ini sudah punya penempatan di organisasi dan site yang sama pada periode tersebut.',
   POSITION_INACTIVE: 'Posisi ini nonaktif. Pilih posisi lain.',
 

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, FileImage, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, FileImage, Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
 import { useOpenAttachment } from '@/api/attachments';
 import { ENGAGEMENT_STATUS_LABELS, usePerson, type Engagement } from '@/api/persons';
@@ -15,6 +15,7 @@ import { useSession } from '@/lib/use-session';
 import { CardSection } from '@/features/cards/components/card-section';
 import { PersonCompliance } from '@/features/compliance/components/person-compliance';
 import { CredentialsSection } from '@/features/credentials/components/credentials-section';
+import { EndEngagementDialog } from './components/end-engagement-dialog';
 import { EngagementDialog } from './components/engagement-dialog';
 import { PersonDialog } from './components/person-dialog';
 
@@ -32,6 +33,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
   const open = useOpenAttachment(tenantId);
   const [editing, setEditing] = useState(false);
   const [engagement, setEngagement] = useState<Engagement | 'new' | null>(null);
+  const [ending, setEnding] = useState<Engagement | null>(null);
   const data = person.data;
 
   return (
@@ -144,6 +146,16 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                           >
                             <Pencil />
                           </Button>
+                          {row.status !== 'ENDED' && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Akhiri penempatan di ${row.site.name}`}
+                              onClick={() => setEnding(row)}
+                            >
+                              <Power />
+                            </Button>
+                          )}
                         </TableCell>
                       )}
                     </TableRow>
@@ -158,6 +170,9 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
               <PersonDialog tenantId={tenantId} person={data} open={editing} onClose={() => setEditing(false)} />
             )}
           </>
+        )}
+        {canManage && (
+          <EndEngagementDialog tenantId={tenantId} personId={personId} engagement={ending} onClose={() => setEnding(null)} />
         )}
         {canManage && (
           <EngagementDialog

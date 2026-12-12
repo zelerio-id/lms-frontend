@@ -226,4 +226,15 @@ describe('auditEventDetail', () => {
       }),
     ).toBe('BK-1 · SIO · alasan: Pelanggaran');
   });
+
+  it('describes an ended Engagement', () => {
+    expect(auditActionLabel('engagement.ended')).toBe('Penempatan diakhiri');
+    expect(
+      auditEventDetail({
+        action: 'engagement.ended',
+        before: null,
+        after: { person: 'BK-1', revokedCredentials: 2, cardRevoked: true },
+      }),
+    ).toBe('BK-1 · 2 kredensial dicabut · kartu QR dinonaktifkan');
+  });
 });
