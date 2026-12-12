@@ -91,6 +91,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
           { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
           { label: 'PT A › Status kepatuhan', url: '/tenants/a/compliance' },
+          { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
           { label: 'PT A › Verifikasi kredensial', url: '/tenants/a/credential-verification' },
           { label: 'PT A › Jenis kredensial', url: '/tenants/a/credential-types' },
           { label: 'PT A › Site dan area', url: '/tenants/a/sites' },
@@ -100,6 +101,7 @@ describe('tenantGroup', () => {
           { label: 'PT B › Matriks kompetensi', url: '/tenants/b/competency-matrix' },
           { label: 'PT B › Laporan gap', url: '/tenants/b/gap-report' },
           { label: 'PT B › Status kepatuhan', url: '/tenants/b/compliance' },
+          { label: 'PT B › Dispensasi', url: '/tenants/b/dispensations' },
         ],
       },
     ]);
@@ -116,6 +118,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
           { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
           { label: 'PT A › Status kepatuhan', url: '/tenants/a/compliance' },
+          { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
         ],
       },
     ]);
@@ -131,6 +134,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
           { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
           { label: 'PT A › Status kepatuhan', url: '/tenants/a/compliance' },
+          { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
         ],
       },
     ]);
@@ -146,6 +150,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
           { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
           { label: 'PT A › Status kepatuhan', url: '/tenants/a/compliance' },
+          { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
           { label: 'PT A › Pengesahan kredensial', url: '/tenants/a/credential-endorsement' },
         ],
       },

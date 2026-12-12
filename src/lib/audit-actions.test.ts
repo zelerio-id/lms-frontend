@@ -114,6 +114,18 @@ describe('auditEventDetail', () => {
     );
   });
 
+  it('describes dispensation steps and the Tenant limit', () => {
+    expect(auditActionLabel('dispensation.approved')).toBe('Dispensasi disetujui');
+    expect(
+      auditEventDetail({
+        action: 'dispensation.requested',
+        before: null,
+        after: { person: 'BK-0001', credentialType: 'SIO', startDate: '2026-12-12', endDate: '2026-12-20', reason: 'Diperpanjang' },
+      }),
+    ).toBe('BK-0001 · SIO · 2026-12-12 – 2026-12-20 · Diperpanjang');
+    expect(auditEventDetail({ action: 'dispensation.settings_updated', before: { maxDays: 30 }, after: { maxDays: 14 } })).toBe('Paling lama 14 hari');
+  });
+
   it('describes workers and their placements', () => {
     expect(auditActionLabel('person.created')).toBe('Pekerja didaftarkan');
     expect(

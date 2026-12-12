@@ -54,6 +54,16 @@ export function canEndorse(user: User | undefined, tenantId: string): boolean {
   return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['APPROVER']);
 }
 
+/** Decides Dispensations: approvers, or the platform admin. */
+export function canDecideDispensations(user: User | undefined, tenantId: string): boolean {
+  return canEndorse(user, tenantId);
+}
+
+/** Asks for a Dispensation: the tenant's admins and contractor admins. */
+export function canRequestDispensations(user: User | undefined, tenantId: string): boolean {
+  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN']);
+}
+
 /** Suspends, reinstates and revokes Credentials: approvers and tenant admins. */
 export function canHoldCredentials(user: User | undefined, tenantId: string): boolean {
   return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'APPROVER']);

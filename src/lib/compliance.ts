@@ -1,5 +1,5 @@
 export type ComplianceState = 'COMPLIANT' | 'EXPIRING' | 'DISPENSED' | 'NON_COMPLIANT';
-export type ReasonKind = 'MISSING' | 'PENDING' | 'SUSPENDED' | 'EXPIRED' | 'EXPIRING';
+export type ReasonKind = 'MISSING' | 'PENDING' | 'SUSPENDED' | 'EXPIRED' | 'EXPIRING' | 'DISPENSED';
 
 export const COMPLIANCE_STATE_LABELS: Record<ComplianceState, string> = {
   COMPLIANT: 'Patuh',
@@ -34,6 +34,8 @@ export function reasonText(reason: { kind: ReasonKind; credentialType: { name: s
       return `${name}: ditangguhkan`;
     case 'EXPIRED':
       return reason.expiryDate ? `${name}: kedaluwarsa ${day(reason.expiryDate)}` : `${name}: kedaluwarsa`;
+    case 'DISPENSED':
+      return reason.expiryDate ? `${name}: dispensasi sampai ${day(reason.expiryDate)}` : `${name}: dispensasi`;
     case 'EXPIRING':
       return reason.expiryDate ? `${name}: berakhir ${day(reason.expiryDate)}` : `${name}: segera berakhir`;
   }

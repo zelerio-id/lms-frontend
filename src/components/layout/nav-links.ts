@@ -62,6 +62,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const matrix = page('Matriks kompetensi', 'competency-matrix');
   const gaps = page('Laporan gap', 'gap-report');
   const compliance = page('Status kepatuhan', 'compliance');
+  const dispensations = page('Dispensasi', 'dispensations');
   const endorsement = page('Pengesahan kredensial', 'credential-endorsement');
   // Master data is the tenant admin's; a contractor admin only has their subtree.
   const masterData = [
@@ -76,10 +77,10 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), ...masterData.map((link) => link(tenant.id))]
+            ? [overview(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), ...masterData.map((link) => link(tenant.id))]
             : canViewOrganisations(user, tenant.id)
-              ? [organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id)]
-              : [persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id)] : [])]),
+              ? [organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)]
+              : [persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
           // An approver endorses; the entry sits beside the workers.
           ...(hasRoleIn(user, tenant.id, ['APPROVER']) ? [endorsement(tenant.id)] : []),
         ],

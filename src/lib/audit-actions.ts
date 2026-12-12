@@ -27,6 +27,12 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'credential.reinstated': 'Kredensial diaktifkan kembali',
   'credential.revoked': 'Kredensial dicabut',
   'credential.superseded': 'Kredensial digantikan perpanjangan',
+  'dispensation.requested': 'Dispensasi diajukan',
+  'dispensation.approved': 'Dispensasi disetujui',
+  'dispensation.rejected': 'Dispensasi ditolak',
+  'dispensation.withdrawn': 'Dispensasi dicabut',
+  'dispensation.expired': 'Dispensasi berakhir',
+  'dispensation.settings_updated': 'Batas dispensasi diubah',
   'compliance.status_changed': 'Status kepatuhan berubah',
   'compliance.recompute_requested': 'Hitung ulang status kepatuhan diminta',
   'requirement.created': 'Aturan matriks ditambah',
@@ -125,6 +131,16 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'attachment.uploaded' || event.action === 'attachment.downloaded') {
     const after = (event.after ?? {}) as { name?: string; sizeBytes?: number };
     return [after.name, after.sizeBytes !== undefined && formatBytes(after.sizeBytes)].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'dispensation.settings_updated') {
+    const after = (event.after ?? {}) as { maxDays?: number };
+    return after.maxDays ? `Paling lama ${after.maxDays} hari` : '';
+  }
+  if (event.action.startsWith('dispensation.')) {
+    const after = (event.after ?? {}) as { person?: string; credentialType?: string; startDate?: string; endDate?: string; reason?: string };
+    return [after.person, after.credentialType, after.startDate && after.endDate ? `${after.startDate} – ${after.endDate}` : null, after.reason]
+      .filter(Boolean)
+      .join(' · ');
   }
   if (event.action === 'compliance.status_changed') {
     const before = (event.before ?? {}) as { state?: ComplianceState | null };

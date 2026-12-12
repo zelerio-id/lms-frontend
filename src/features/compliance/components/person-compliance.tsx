@@ -1,10 +1,18 @@
+import { useState } from 'react';
 import { useComplianceList } from '@/api/compliance';
 import { ErrorBox } from '@/components/error-box';
+import { Button } from '@/components/ui/button';
+import { DispensationRequestDialog, type DispensationTarget } from '@/features/dispensations/components/request-dialog';
+import { canRequestDispensations } from '@/lib/access';
 import { reasonText } from '@/lib/compliance';
+import { useSession } from '@/lib/use-session';
 import { StatusBadge } from './status-badge';
 
 /** The Person's Compliance status at each Site they are currently placed, with the reasons. */
 export function PersonCompliance({ tenantId, personId }: { tenantId: string; personId: string }) {
+  const user = useSession()?.user;
+  const mayRequest = canRequestDispensations(user, tenantId);
+  const [target, setTarget] = useState<DispensationTarget | null>(null);
   const list = useComplianceList(tenantId, { personId, page: 1 });
   const rows = list.data?.data ?? [];
   return (
@@ -27,7 +35,26 @@ export function PersonCompliance({ tenantId, personId }: { tenantId: string; per
             {row.reasons.length > 0 ? (
               <ul className="text-muted-foreground mt-2 list-disc pl-5 text-sm">
                 {row.reasons.map((reason) => (
-                  <li key={`${reason.requirementId}-${reason.kind}`}>{reasonText(reason)}</li>
+                  <li key={`${reason.requirementId}-${reason.kind}`}>
+                    {reasonText(reason)}
+                    {mayRequest && row.state === 'NON_COMPLIANT' && ['MISSING', 'PENDING', 'SUSPENDED', 'EXPIRED'].includes(reason.kind) && (
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className="h-auto px-2 py-0"
+                        onClick={() =>
+                          setTarget({
+                            personId,
+                            personName: row.person.name,
+                            requirementId: reason.requirementId,
+                            credentialTypeName: reason.credentialType.name,
+                          })
+                        }
+                      >
+                        Ajukan dispensasi
+                      </Button>
+                    )}
+                  </li>
                 ))}
               </ul>
             ) : (
@@ -36,6 +63,7 @@ export function PersonCompliance({ tenantId, personId }: { tenantId: string; per
           </li>
         ))}
       </ul>
+    <DispensationRequestDialog tenantId={tenantId} target={target} onClose={() => setTarget(null)} />
     </section>
   );
 }
