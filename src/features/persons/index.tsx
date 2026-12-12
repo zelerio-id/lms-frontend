@@ -1,0 +1,144 @@
+import { Link } from '@tanstack/react-router';
+import { ArrowLeft, Plus, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { usePersons } from '@/api/persons';
+import { ErrorBox } from '@/components/error-box';
+import { Header } from '@/components/layout/header';
+import { Main } from '@/components/layout/main';
+import { Pager } from '@/components/pager';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { canManagePersons, canViewTenant } from '@/lib/access';
+import { useSession } from '@/lib/use-session';
+import { PersonDialog } from './components/person-dialog';
+
+/** Waits `ms` after the last change before reporting a value, so typing does not fire a request per key. */
+function useDebounced(value: string, ms = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return debounced;
+}
+
+/** A Tenant's workers the user may see, searched by Worker ID or name (never by NIK). */
+export function Persons({ tenantId }: { tenantId: string }) {
+  const user = useSession()?.user;
+  const canManage = canManagePersons(user, tenantId);
+  const [search, setSearch] = useState('');
+  const q = useDebounced(search);
+  const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false);
+  const persons = usePersons(tenantId, { page, q });
+  const meta = persons.data?.meta;
+  const rows = persons.data?.data ?? [];
+
+  // A new search starts on its first page.
+  useEffect(() => setPage(1), [q]);
+
+  return (
+    <>
+      <Header fixed>
+        <h1 className="text-base font-medium">Pekerja</h1>
+      </Header>
+      <Main>
+        {canViewTenant(user, tenantId) && (
+          <Link
+            to="/tenants/$tenantId"
+            params={{ tenantId }}
+            className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            Ringkasan tenant
+          </Link>
+        )}
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">Pekerja</h2>
+            <p className="text-muted-foreground">Karyawan dan pekerja kontraktor beserta penempatannya.</p>
+          </div>
+          {canManage && (
+            <Button size="sm" onClick={() => setCreating(true)}>
+              <Plus />
+              Daftarkan pekerja
+            </Button>
+          )}
+        </div>
+        <div className="relative mb-4 max-w-sm">
+          <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-4" aria-hidden />
+          <Input
+            type="search"
+            className="pl-8"
+            placeholder="Cari ID pekerja atau nama"
+            aria-label="Cari ID pekerja atau nama"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <ErrorBox error={persons.error} />
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>ID pekerja</TableHead>
+                <TableHead>Nama</TableHead>
+                <TableHead>Organisasi</TableHead>
+                <TableHead>Penempatan saat ini</TableHead>
+                <TableHead>Badge</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {persons.isPending &&
+                Array.from({ length: 4 }, (_, index) => (
+                  <TableRow key={index}>
+                    <TableCell colSpan={5}>
+                      <Skeleton className="h-5 w-full" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              {!persons.isPending && rows.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-muted-foreground h-20 text-center">
+                    {q.trim() ? 'Tidak ada pekerja yang cocok.' : 'Belum ada pekerja.'}
+                  </TableCell>
+                </TableRow>
+              )}
+              {rows.map((person) => (
+                <TableRow key={person.id}>
+                  <TableCell className="font-mono text-sm whitespace-nowrap">{person.workerId}</TableCell>
+                  <TableCell className="max-w-40 break-words whitespace-normal sm:max-w-xs">
+                    <Link
+                      to="/tenants/$tenantId/persons/$personId"
+                      params={{ tenantId, personId: person.id }}
+                      className="font-medium hover:underline"
+                    >
+                      {person.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="max-w-40 break-words whitespace-normal">{person.organisation.name}</TableCell>
+                  <TableCell className="max-w-48 whitespace-normal">
+                    {person.current.length === 0 ? (
+                      <span className="text-muted-foreground">–</span>
+                    ) : (
+                      person.current.map((place, index) => (
+                        <div key={index} className="break-words">
+                          {place.position} <span className="text-muted-foreground">· {place.site}</span>
+                        </div>
+                      ))
+                    )}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{person.badgeNumber ?? '–'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+        {meta && <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
+      </Main>
+      <PersonDialog tenantId={tenantId} open={creating} onClose={() => setCreating(false)} />
+    </>
+  );
+}

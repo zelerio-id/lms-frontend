@@ -41,6 +41,19 @@ export function canViewOrganisations(user: User | undefined, tenantId: string): 
   return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN']);
 }
 
+/**
+ * May open a tenant's Persons: the platform admin, the tenant's admin, a
+ * contractor admin there (their subtree) or a verifier (read only). Mirrors the API.
+ */
+export function canViewPersons(user: User | undefined, tenantId: string): boolean {
+  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER']);
+}
+
+/** Registers and changes Persons and their Engagements; a verifier only reads. */
+export function canManagePersons(user: User | undefined, tenantId: string): boolean {
+  return canViewOrganisations(user, tenantId);
+}
+
 /** Sees and changes the whole tree, not just a subtree. */
 export function canManageAllOrganisations(user: User | undefined, tenantId: string): boolean {
   return canViewTenant(user, tenantId);

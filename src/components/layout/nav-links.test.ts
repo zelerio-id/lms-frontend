@@ -74,7 +74,7 @@ describe('visibleGroups', () => {
 });
 
 describe('tenantGroup', () => {
-  it('lists the tenants a tenant admin runs', () => {
+  it('lists the tenants a user works in, workers only for a verifier', () => {
     const groups = tenantGroup(
       userWith(
         { role: 'TENANT_ADMIN', scopeType: 'TENANT', tenant: tenantA },
@@ -87,18 +87,33 @@ describe('tenantGroup', () => {
         targets: [
           { label: 'PT A › Ringkasan', url: '/tenants/a' },
           { label: 'PT A › Organisasi', url: '/tenants/a/organisations' },
+          { label: 'PT A › Pekerja', url: '/tenants/a/persons' },
           { label: 'PT A › Site dan area', url: '/tenants/a/sites' },
           { label: 'PT A › Posisi', url: '/tenants/a/positions' },
           { label: 'PT A › Kelas unit', url: '/tenants/a/unit-classes' },
+          { label: 'PT B › Pekerja', url: '/tenants/b/persons' },
         ],
       },
     ]);
   });
 
-  it("gives a contractor admin their tenant's organisation tree only, without master data", () => {
+  it("gives a contractor admin their organisation tree and workers, without master data", () => {
     const groups = tenantGroup(userWith({ role: 'CONTRACTOR_ADMIN', scopeType: 'ORGANISATION', tenant: tenantA }));
     expect(navTargets(groups)).toEqual([
-      { title: 'Tenant', targets: [{ label: 'PT A › Organisasi', url: '/tenants/a/organisations' }] },
+      {
+        title: 'Tenant',
+        targets: [
+          { label: 'PT A › Organisasi', url: '/tenants/a/organisations' },
+          { label: 'PT A › Pekerja', url: '/tenants/a/persons' },
+        ],
+      },
+    ]);
+  });
+
+  it('gives a verifier the workers only', () => {
+    const groups = tenantGroup(userWith({ role: 'VERIFIER', scopeType: 'TENANT', tenant: tenantA }));
+    expect(navTargets(groups)).toEqual([
+      { title: 'Tenant', targets: [{ label: 'PT A › Pekerja', url: '/tenants/a/persons' }] },
     ]);
   });
 

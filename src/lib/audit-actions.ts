@@ -13,6 +13,10 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'user.password_reset': 'Kata sandi diatur ulang',
   'organisation.created': 'Organisasi ditambahkan',
   'organisation.updated': 'Organisasi diubah',
+  'person.created': 'Pekerja didaftarkan',
+  'person.updated': 'Data pekerja diubah',
+  'engagement.created': 'Penempatan ditambahkan',
+  'engagement.updated': 'Penempatan diubah',
   'attachment.uploaded': 'Lampiran diunggah',
   'attachment.downloaded': 'Lampiran dibuka',
   'site.created': 'Site ditambahkan',
@@ -53,6 +57,21 @@ interface NamedSnapshot {
   timeZone?: string;
 }
 
+interface EngagementSnapshot {
+  person?: string;
+  organisation?: string;
+  site?: string;
+  position?: string;
+  startDate?: string;
+  endDate?: string | null;
+}
+
+/** "2026-01-01 – 2026-03-31", or "mulai 2026-01-01" when open-ended. */
+function periodText(period: EngagementSnapshot): string {
+  if (!period.startDate) return '';
+  return period.endDate ? `${period.startDate} – ${period.endDate}` : `mulai ${period.startDate}`;
+}
+
 const TIME_ZONE_LABELS: Record<string, string> = {
   'Asia/Jakarta': 'WIB',
   'Asia/Makassar': 'WITA',
@@ -89,6 +108,36 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'attachment.uploaded' || event.action === 'attachment.downloaded') {
     const after = (event.after ?? {}) as { name?: string; sizeBytes?: number };
     return [after.name, after.sizeBytes !== undefined && formatBytes(after.sizeBytes)].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'person.created') {
+    const after = (event.after ?? {}) as { workerId?: string; name?: string; organisation?: string };
+    return [after.workerId, after.name, after.organisation].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'person.updated') {
+    const before = (event.before ?? {}) as Record<string, unknown>;
+    const after = (event.after ?? {}) as Record<string, unknown>;
+    const fields: Record<string, string> = { name: 'Nama', badgeNumber: 'Nomor badge', nik: 'NIK', photoId: 'Foto' };
+    return Object.keys(after)
+      .map((key) => {
+        const label = fields[key] ?? key;
+        // The NIK and the photo's id are not worth printing.
+        if (key === 'name' || key === 'badgeNumber') return `${label}: ${before[key] ?? '–'} → ${after[key] ?? '–'}`;
+        return `${label} ${after[key] === null ? 'dihapus' : before[key] === null ? 'ditambahkan' : 'diganti'}`;
+      })
+      .join(' · ');
+  }
+  if (event.action === 'engagement.created') {
+    const after = (event.after ?? {}) as EngagementSnapshot;
+    return [after.person, after.organisation, after.site, after.position, periodText(after)].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'engagement.updated') {
+    const before = (event.before ?? {}) as EngagementSnapshot;
+    const after = (event.after ?? {}) as EngagementSnapshot;
+    const parts: string[] = [];
+    if (after.position !== undefined) parts.push(`Posisi ${before.position ?? '?'} → ${after.position}`);
+    if (after.startDate !== undefined) parts.push(`Mulai ${before.startDate ?? '?'} → ${after.startDate}`);
+    if ('endDate' in after) parts.push(`Selesai ${before.endDate ?? 'terbuka'} → ${after.endDate ?? 'terbuka'}`);
+    return [after.person, ...parts].filter(Boolean).join(' · ');
   }
   // Organisations, Sites, Areas, Positions and Unit classes: a name, and what changed.
   if (/^(organisation|site|area|position|unit_class)\.created$/.test(event.action)) {

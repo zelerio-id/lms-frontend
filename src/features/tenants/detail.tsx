@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Briefcase, MapPin, Network, Truck } from 'lucide-react';
+import { ArrowLeft, Briefcase, MapPin, Network, Truck, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTenant, useTenantAuditEvents } from '@/api/tenants';
 import { ErrorBox } from '@/components/error-box';
@@ -25,6 +25,7 @@ import { InvitationsSection } from './components/invitations-section';
 /** The tenant's other pages, linked from its overview (the platform admin has no sidebar entry for them). */
 const TENANT_PAGES = [
   { to: '/tenants/$tenantId/organisations', label: 'Organisasi', icon: Network },
+  { to: '/tenants/$tenantId/persons', label: 'Pekerja', icon: Users },
   { to: '/tenants/$tenantId/sites', label: 'Site dan area', icon: MapPin },
   { to: '/tenants/$tenantId/positions', label: 'Posisi', icon: Briefcase },
   { to: '/tenants/$tenantId/unit-classes', label: 'Kelas unit', icon: Truck },

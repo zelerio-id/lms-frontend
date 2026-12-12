@@ -99,4 +99,36 @@ describe('auditEventDetail', () => {
       }),
     ).toBe('PT Bumi → PT Bumi Jaya · Dinonaktifkan');
   });
+
+  it('describes workers and their placements', () => {
+    expect(auditActionLabel('person.created')).toBe('Pekerja didaftarkan');
+    expect(
+      auditEventDetail({
+        action: 'person.created',
+        before: null,
+        after: { workerId: 'BK-0001', name: 'Budi', organisation: 'PT Bumi', nik: 'set' },
+      }),
+    ).toBe('BK-0001 · Budi · PT Bumi');
+    expect(
+      auditEventDetail({
+        action: 'person.updated',
+        before: { name: 'Awal', nik: 'set' },
+        after: { name: 'Akhir', nik: null },
+      }),
+    ).toBe('Nama: Awal → Akhir · NIK dihapus');
+    expect(
+      auditEventDetail({
+        action: 'engagement.created',
+        before: null,
+        after: { person: 'BK-0001', organisation: 'PT Bumi', site: 'Utara', position: 'Operator', startDate: '2026-01-01', endDate: null },
+      }),
+    ).toBe('BK-0001 · PT Bumi · Utara · Operator · mulai 2026-01-01');
+    expect(
+      auditEventDetail({
+        action: 'engagement.updated',
+        before: { person: 'BK-0001', endDate: null },
+        after: { person: 'BK-0001', endDate: '2026-12-31' },
+      }),
+    ).toBe('BK-0001 · Selesai terbuka → 2026-12-31');
+  });
 });

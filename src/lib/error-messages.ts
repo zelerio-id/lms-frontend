@@ -62,6 +62,15 @@ export const ERROR_MESSAGES: Record<string, string> = {
   ORGANISATION_IS_IUP_HOLDER: 'Pemegang IUP tidak bisa dinonaktifkan.',
   ORGANISATION_INACTIVE: 'Organisasi ini nonaktif.',
 
+  // Persons and Engagements
+  PERSON_NOT_FOUND: 'Pekerja tidak ditemukan atau di luar cakupanmu.',
+  WORKER_ID_TAKEN: 'ID pekerja ini sudah dipakai pekerja lain di tenant ini.',
+  WORKER_ID_EXHAUSTED: 'ID pekerja otomatis tidak bisa dibuat. Isi ID pekerja sendiri.',
+  PHOTO_NOT_IMAGE: 'Foto harus berupa gambar (JPEG, PNG atau WebP).',
+  ENGAGEMENT_NOT_FOUND: 'Penempatan tidak ditemukan.',
+  ENGAGEMENT_OVERLAP: 'Pekerja ini sudah punya penempatan di organisasi dan site yang sama pada periode tersebut.',
+  POSITION_INACTIVE: 'Posisi ini nonaktif. Pilih posisi lain.',
+
   // Password reset
   PASSWORD_RESET_NOT_FOUND: 'Tautan tidak berlaku. Pakai tautan terbaru dari email, atau minta tautan baru.',
   PASSWORD_RESET_EXPIRED: 'Tautan ini sudah kedaluwarsa. Minta tautan baru.',

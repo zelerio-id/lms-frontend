@@ -21,7 +21,7 @@ dialog at `/tenants` (platform admin), a tenant page with its access list, invit
 audit log at `/tenants/$tenantId` (platform admin, or that tenant's admin), the
 Organisation tree at `/tenants/$tenantId/organisations` (platform admin, the
 tenant's admin, or a contractor admin there, who sees only their subtree; the
-route folder is `$tenantId_` so it is not nested in the tenant page; a contractor admin also invites and manages invitations for their Subcontractors there), master data pages at `/tenants/$tenantId/sites` (Sites with their Areas), `/positions` and `/unit-classes` (platform admin or the tenant's admin; shared list page `features/master-data/named-list.tsx`), a 404 page, light / dark /
+route folder is `$tenantId_` so it is not nested in the tenant page; a contractor admin also invites and manages invitations for their Subcontractors there), master data pages at `/tenants/$tenantId/sites` (Sites with their Areas), `/positions` and `/unit-classes` (platform admin or the tenant's admin; shared list page `features/master-data/named-list.tsx`), worker pages at `/tenants/$tenantId/persons` (list with search by Worker ID or name, paged) and `/persons/$personId` (detail with Engagements; register, change and placement dialogs in `features/persons/`; platform admin, tenant admin, contractor admin, and verifier read-only, gated by `canViewPersons`/`canManagePersons`), a 404 page, light / dark /
 system theme (switch in the page header), and a command menu (Cmd/Ctrl+K or
 the header's search box) that jumps to any sidebar page or changes the theme.
 

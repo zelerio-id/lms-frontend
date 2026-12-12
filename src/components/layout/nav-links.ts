@@ -1,6 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router';
 import { Building2 } from 'lucide-react';
-import { canViewTenant, hasRole, isPlatformAdmin, tenantsWhere } from '@/lib/access';
+import { canViewOrganisations, canViewTenant, hasRole, isPlatformAdmin, tenantsWhere } from '@/lib/access';
 import type { User } from '@/lib/session';
 import { sidebarData } from './data/sidebar-data';
 import type { NavGroup, NavItem } from './types';
@@ -42,14 +42,14 @@ export function visibleGroups(groups: NavGroup[], user: User | undefined): NavGr
 }
 
 /**
- * One entry per Tenant the user administers: its overview, Organisation
- * tree and master data for a tenant admin, the Organisation tree (their subtree) for a
- * contractor admin. The platform admin reaches every Tenant through the list
+ * One entry per Tenant the user works in: its overview, Organisation tree,
+ * workers and master data for a tenant admin; the Organisation tree (their
+ * subtree) and workers for a contractor admin; the workers for a verifier. The platform admin reaches every Tenant through the list
  * instead, so gets none.
  */
 export function tenantGroup(user: User | undefined): NavGroup[] {
   if (isPlatformAdmin(user)) return [];
-  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN']);
+  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER']);
   if (tenants.length === 0) return [];
   // Concrete paths: the menu has no params to fill in.
   const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'] });
@@ -58,6 +58,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
     url: `/tenants/${id}/${path}` as LinkProps['to'],
   });
   const organisations = page('Organisasi', 'organisations');
+  const persons = page('Pekerja', 'persons');
   // Master data is the tenant admin's; a contractor admin only has their subtree.
   const masterData = [page('Site dan area', 'sites'), page('Posisi', 'positions'), page('Kelas unit', 'unit-classes')];
   return [
@@ -67,8 +68,10 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         title: tenant.name,
         icon: Building2,
         items: canViewTenant(user, tenant.id)
-          ? [overview(tenant.id), organisations(tenant.id), ...masterData.map((link) => link(tenant.id))]
-          : [organisations(tenant.id)],
+          ? [overview(tenant.id), organisations(tenant.id), persons(tenant.id), ...masterData.map((link) => link(tenant.id))]
+          : canViewOrganisations(user, tenant.id)
+            ? [organisations(tenant.id), persons(tenant.id)]
+            : [persons(tenant.id)],
       })),
     },
   ];
