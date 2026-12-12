@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canHoldCredentials, canManagePersons } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
+import { PersonCompliance } from '@/features/compliance/components/person-compliance';
 import { CredentialsSection } from '@/features/credentials/components/credentials-section';
 import { EngagementDialog } from './components/engagement-dialog';
 import { PersonDialog } from './components/person-dialog';
@@ -149,6 +150,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                 </TableBody>
               </Table>
             </div>
+            <PersonCompliance tenantId={tenantId} personId={personId} />
             <CredentialsSection tenantId={tenantId} personId={personId} canManage={canManage} canHold={canHoldCredentials(user, tenantId)} />
             {canManage && (
               <PersonDialog tenantId={tenantId} person={data} open={editing} onClose={() => setEditing(false)} />

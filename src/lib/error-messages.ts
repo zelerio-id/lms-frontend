@@ -86,6 +86,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   CREDENTIAL_NOT_SUSPENDED: 'Kredensial ini tidak sedang ditangguhkan.',
   CREDENTIAL_NOT_RENEWABLE: 'Hanya kredensial yang aktif yang bisa diperpanjang.',
   CREDENTIAL_ALREADY_RENEWED: 'Kredensial ini sudah punya perpanjangan yang menunggu atau berlaku.',
+  COMPLIANCE_JOB_RUNNING: 'Perhitungan ulang sedang berjalan. Tunggu sampai selesai.',
   REQUIREMENT_EXISTS: 'Aturan ini sudah ada di matriks.',
   REQUIREMENT_NOT_FOUND: 'Aturan tidak ditemukan.',
   REQUIREMENT_ALREADY_EFFECTIVE: 'Aturan yang sudah berlaku tidak bisa diubah tanggalnya. Nonaktifkan lalu buat yang baru.',

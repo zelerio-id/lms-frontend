@@ -26,6 +26,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'credential.reinstated': 'Kredensial diaktifkan kembali',
   'credential.revoked': 'Kredensial dicabut',
   'credential.superseded': 'Kredensial digantikan perpanjangan',
+  'compliance.recompute_requested': 'Hitung ulang status kepatuhan diminta',
   'requirement.created': 'Aturan matriks ditambah',
   'requirement.updated': 'Aturan matriks diubah',
   'credential_type.created': 'Jenis kredensial ditambahkan',

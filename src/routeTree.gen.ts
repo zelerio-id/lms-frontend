@@ -18,6 +18,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedTenantsIndexRouteImport } from './routes/_authenticated/tenants/index'
 import { Route as AuthenticatedTenantsTenantIdRouteImport } from './routes/_authenticated/tenants/$tenantId'
 import { Route as AuthenticatedTenantsTenantIdCompetencyMatrixRouteImport } from './routes/_authenticated/tenants/$tenantId_/competency-matrix'
+import { Route as AuthenticatedTenantsTenantIdComplianceRouteImport } from './routes/_authenticated/tenants/$tenantId_/compliance'
 import { Route as AuthenticatedTenantsTenantIdCredentialEndorsementRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-endorsement'
 import { Route as AuthenticatedTenantsTenantIdCredentialVerificationRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-verification'
 import { Route as AuthenticatedTenantsTenantIdGapReportRouteImport } from './routes/_authenticated/tenants/$tenantId_/gap-report'
@@ -75,6 +76,12 @@ const AuthenticatedTenantsTenantIdCompetencyMatrixRoute =
   AuthenticatedTenantsTenantIdCompetencyMatrixRouteImport.update({
     id: '/tenants/$tenantId_/competency-matrix',
     path: '/tenants/$tenantId/competency-matrix',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTenantsTenantIdComplianceRoute =
+  AuthenticatedTenantsTenantIdComplianceRouteImport.update({
+    id: '/tenants/$tenantId_/compliance',
+    path: '/tenants/$tenantId/compliance',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedTenantsTenantIdCredentialEndorsementRoute =
@@ -153,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants/': typeof AuthenticatedTenantsIndexRoute
   '/tenants/$tenantId/competency-matrix': typeof AuthenticatedTenantsTenantIdCompetencyMatrixRoute
+  '/tenants/$tenantId/compliance': typeof AuthenticatedTenantsTenantIdComplianceRoute
   '/tenants/$tenantId/credential-endorsement': typeof AuthenticatedTenantsTenantIdCredentialEndorsementRoute
   '/tenants/$tenantId/credential-verification': typeof AuthenticatedTenantsTenantIdCredentialVerificationRoute
   '/tenants/$tenantId/gap-report': typeof AuthenticatedTenantsTenantIdGapReportRoute
@@ -174,6 +182,7 @@ export interface FileRoutesByTo {
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants': typeof AuthenticatedTenantsIndexRoute
   '/tenants/$tenantId/competency-matrix': typeof AuthenticatedTenantsTenantIdCompetencyMatrixRoute
+  '/tenants/$tenantId/compliance': typeof AuthenticatedTenantsTenantIdComplianceRoute
   '/tenants/$tenantId/credential-endorsement': typeof AuthenticatedTenantsTenantIdCredentialEndorsementRoute
   '/tenants/$tenantId/credential-verification': typeof AuthenticatedTenantsTenantIdCredentialVerificationRoute
   '/tenants/$tenantId/gap-report': typeof AuthenticatedTenantsTenantIdGapReportRoute
@@ -197,6 +206,7 @@ export interface FileRoutesById {
   '/_authenticated/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/_authenticated/tenants/': typeof AuthenticatedTenantsIndexRoute
   '/_authenticated/tenants/$tenantId_/competency-matrix': typeof AuthenticatedTenantsTenantIdCompetencyMatrixRoute
+  '/_authenticated/tenants/$tenantId_/compliance': typeof AuthenticatedTenantsTenantIdComplianceRoute
   '/_authenticated/tenants/$tenantId_/credential-endorsement': typeof AuthenticatedTenantsTenantIdCredentialEndorsementRoute
   '/_authenticated/tenants/$tenantId_/credential-verification': typeof AuthenticatedTenantsTenantIdCredentialVerificationRoute
   '/_authenticated/tenants/$tenantId_/gap-report': typeof AuthenticatedTenantsTenantIdGapReportRoute
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId'
     | '/tenants/'
     | '/tenants/$tenantId/competency-matrix'
+    | '/tenants/$tenantId/compliance'
     | '/tenants/$tenantId/credential-endorsement'
     | '/tenants/$tenantId/credential-verification'
     | '/tenants/$tenantId/gap-report'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId'
     | '/tenants'
     | '/tenants/$tenantId/competency-matrix'
+    | '/tenants/$tenantId/compliance'
     | '/tenants/$tenantId/credential-endorsement'
     | '/tenants/$tenantId/credential-verification'
     | '/tenants/$tenantId/gap-report'
@@ -263,6 +275,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tenants/$tenantId'
     | '/_authenticated/tenants/'
     | '/_authenticated/tenants/$tenantId_/competency-matrix'
+    | '/_authenticated/tenants/$tenantId_/compliance'
     | '/_authenticated/tenants/$tenantId_/credential-endorsement'
     | '/_authenticated/tenants/$tenantId_/credential-verification'
     | '/_authenticated/tenants/$tenantId_/gap-report'
@@ -347,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/tenants/$tenantId/competency-matrix'
       fullPath: '/tenants/$tenantId/competency-matrix'
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdCompetencyMatrixRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tenants/$tenantId_/compliance': {
+      id: '/_authenticated/tenants/$tenantId_/compliance'
+      path: '/tenants/$tenantId/compliance'
+      fullPath: '/tenants/$tenantId/compliance'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdComplianceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tenants/$tenantId_/credential-endorsement': {
@@ -434,6 +454,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTenantsTenantIdRoute: typeof AuthenticatedTenantsTenantIdRoute
   AuthenticatedTenantsIndexRoute: typeof AuthenticatedTenantsIndexRoute
   AuthenticatedTenantsTenantIdCompetencyMatrixRoute: typeof AuthenticatedTenantsTenantIdCompetencyMatrixRoute
+  AuthenticatedTenantsTenantIdComplianceRoute: typeof AuthenticatedTenantsTenantIdComplianceRoute
   AuthenticatedTenantsTenantIdCredentialEndorsementRoute: typeof AuthenticatedTenantsTenantIdCredentialEndorsementRoute
   AuthenticatedTenantsTenantIdCredentialVerificationRoute: typeof AuthenticatedTenantsTenantIdCredentialVerificationRoute
   AuthenticatedTenantsTenantIdGapReportRoute: typeof AuthenticatedTenantsTenantIdGapReportRoute
@@ -453,6 +474,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTenantsIndexRoute: AuthenticatedTenantsIndexRoute,
   AuthenticatedTenantsTenantIdCompetencyMatrixRoute:
     AuthenticatedTenantsTenantIdCompetencyMatrixRoute,
+  AuthenticatedTenantsTenantIdComplianceRoute:
+    AuthenticatedTenantsTenantIdComplianceRoute,
   AuthenticatedTenantsTenantIdCredentialEndorsementRoute:
     AuthenticatedTenantsTenantIdCredentialEndorsementRoute,
   AuthenticatedTenantsTenantIdCredentialVerificationRoute:
