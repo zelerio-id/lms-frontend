@@ -42,8 +42,8 @@ export function visibleGroups(groups: NavGroup[], user: User | undefined): NavGr
 }
 
 /**
- * One entry per Tenant the user administers: its overview and Organisation
- * tree for a tenant admin, the Organisation tree (their subtree) for a
+ * One entry per Tenant the user administers: its overview, Organisation
+ * tree and master data for a tenant admin, the Organisation tree (their subtree) for a
  * contractor admin. The platform admin reaches every Tenant through the list
  * instead, so gets none.
  */
@@ -53,10 +53,13 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   if (tenants.length === 0) return [];
   // Concrete paths: the menu has no params to fill in.
   const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'] });
-  const organisations = (id: string) => ({
-    title: 'Organisasi',
-    url: `/tenants/${id}/organisations` as LinkProps['to'],
+  const page = (title: string, path: string) => (id: string) => ({
+    title,
+    url: `/tenants/${id}/${path}` as LinkProps['to'],
   });
+  const organisations = page('Organisasi', 'organisations');
+  // Master data is the tenant admin's; a contractor admin only has their subtree.
+  const masterData = [page('Site dan area', 'sites'), page('Posisi', 'positions'), page('Kelas unit', 'unit-classes')];
   return [
     {
       title: 'Tenant',
@@ -64,7 +67,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         title: tenant.name,
         icon: Building2,
         items: canViewTenant(user, tenant.id)
-          ? [overview(tenant.id), organisations(tenant.id)]
+          ? [overview(tenant.id), organisations(tenant.id), ...masterData.map((link) => link(tenant.id))]
           : [organisations(tenant.id)],
       })),
     },

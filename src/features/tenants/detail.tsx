@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Network } from 'lucide-react';
+import { ArrowLeft, Briefcase, MapPin, Network, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { useTenant, useTenantAuditEvents } from '@/api/tenants';
 import { ErrorBox } from '@/components/error-box';
@@ -21,6 +21,14 @@ import { auditActionLabel, auditEventDetail } from '@/lib/audit-actions';
 import { useSession } from '@/lib/use-session';
 import { AccessSection } from './components/access-section';
 import { InvitationsSection } from './components/invitations-section';
+
+/** The tenant's other pages, linked from its overview (the platform admin has no sidebar entry for them). */
+const TENANT_PAGES = [
+  { to: '/tenants/$tenantId/organisations', label: 'Organisasi', icon: Network },
+  { to: '/tenants/$tenantId/sites', label: 'Site dan area', icon: MapPin },
+  { to: '/tenants/$tenantId/positions', label: 'Posisi', icon: Briefcase },
+  { to: '/tenants/$tenantId/unit-classes', label: 'Kelas unit', icon: Truck },
+] as const;
 
 const dateTimeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -59,14 +67,17 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                 <Badge variant={tenant.data.active ? 'secondary' : 'outline'}>
                   {tenant.data.active ? 'Aktif' : 'Nonaktif'}
                 </Badge>
-                <Link
-                  to="/tenants/$tenantId/organisations"
-                  params={{ tenantId }}
-                  className="text-primary ml-2 inline-flex items-center gap-1 text-sm font-medium hover:underline"
-                >
-                  <Network className="size-4" aria-hidden />
-                  Organisasi
-                </Link>
+                {TENANT_PAGES.map(({ to, label, icon: Icon }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    params={{ tenantId }}
+                    className="text-primary ml-2 inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                  >
+                    <Icon className="size-4" aria-hidden />
+                    {label}
+                  </Link>
+                ))}
               </div>
             </>
           ) : (

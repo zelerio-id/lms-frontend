@@ -87,12 +87,15 @@ describe('tenantGroup', () => {
         targets: [
           { label: 'PT A › Ringkasan', url: '/tenants/a' },
           { label: 'PT A › Organisasi', url: '/tenants/a/organisations' },
+          { label: 'PT A › Site dan area', url: '/tenants/a/sites' },
+          { label: 'PT A › Posisi', url: '/tenants/a/positions' },
+          { label: 'PT A › Kelas unit', url: '/tenants/a/unit-classes' },
         ],
       },
     ]);
   });
 
-  it("gives a contractor admin their tenant's organisation tree only", () => {
+  it("gives a contractor admin their tenant's organisation tree only, without master data", () => {
     const groups = tenantGroup(userWith({ role: 'CONTRACTOR_ADMIN', scopeType: 'ORGANISATION', tenant: tenantA }));
     expect(navTargets(groups)).toEqual([
       { title: 'Tenant', targets: [{ label: 'PT A › Organisasi', url: '/tenants/a/organisations' }] },

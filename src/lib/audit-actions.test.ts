@@ -48,6 +48,26 @@ describe('auditEventDetail', () => {
     expect(detail).toMatch(/^Auditor · PT Bumi · aud@example\.com · .+ – .+$/);
   });
 
+  it('shows the name and time zone of master data, and what changed', () => {
+    expect(auditActionLabel('unit_class.created')).toBe('Kelas unit ditambahkan');
+    expect(
+      auditEventDetail({ action: 'site.created', before: null, after: { name: 'Site Utara', timeZone: 'Asia/Makassar', active: true } }),
+    ).toBe('Site Utara · WITA');
+    expect(auditEventDetail({ action: 'position.created', before: null, after: { name: 'Operator', active: true } })).toBe(
+      'Operator',
+    );
+    expect(
+      auditEventDetail({
+        action: 'site.updated',
+        before: { name: 'Site Utara', timeZone: 'Asia/Makassar' },
+        after: { name: 'Site Timur', timeZone: 'Asia/Jayapura' },
+      }),
+    ).toBe('Site Utara → Site Timur · Zona waktu WITA → WIT');
+    expect(auditEventDetail({ action: 'area.updated', before: { active: true }, after: { active: false } })).toBe(
+      'Dinonaktifkan',
+    );
+  });
+
   it('adds nothing for other actions', () => {
     expect(auditEventDetail({ action: 'tenant.created', before: null, after: { id: 'x' } })).toBe('');
   });

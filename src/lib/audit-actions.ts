@@ -12,6 +12,14 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'user.password_reset': 'Kata sandi diatur ulang',
   'organisation.created': 'Organisasi ditambahkan',
   'organisation.updated': 'Organisasi diubah',
+  'site.created': 'Site ditambahkan',
+  'site.updated': 'Site diubah',
+  'area.created': 'Area ditambahkan',
+  'area.updated': 'Area diubah',
+  'position.created': 'Posisi ditambahkan',
+  'position.updated': 'Posisi diubah',
+  'unit_class.created': 'Kelas unit ditambahkan',
+  'unit_class.updated': 'Kelas unit diubah',
 };
 
 /** An unknown action (from a newer backend) shows as its raw code. */
@@ -36,10 +44,17 @@ export function accessPeriodText(period: { accessFrom?: string | null; accessUnt
   return `${periodFormat.format(new Date(period.accessFrom))} – ${periodFormat.format(new Date(period.accessUntil))}`;
 }
 
-interface OrganisationSnapshot {
+interface NamedSnapshot {
   name?: string;
   active?: boolean;
+  timeZone?: string;
 }
+
+const TIME_ZONE_LABELS: Record<string, string> = {
+  'Asia/Jakarta': 'WIB',
+  'Asia/Makassar': 'WITA',
+  'Asia/Jayapura': 'WIT',
+};
 
 /**
  * One line on what changed, from the event's recorded values, e.g.
@@ -68,14 +83,21 @@ export function auditEventDetail(event: { action: string; before: unknown; after
       .filter(Boolean)
       .join(' · ');
   }
-  if (event.action === 'organisation.created') {
-    return (event.after as OrganisationSnapshot | null)?.name ?? '';
+  // Organisations, Sites, Areas, Positions and Unit classes: a name, and what changed.
+  if (/^(organisation|site|area|position|unit_class)\.created$/.test(event.action)) {
+    const after = (event.after ?? {}) as NamedSnapshot;
+    const zone = after.timeZone && (TIME_ZONE_LABELS[after.timeZone] ?? after.timeZone);
+    return [after.name, zone].filter(Boolean).join(' · ');
   }
-  if (event.action === 'organisation.updated') {
-    const before = (event.before ?? {}) as OrganisationSnapshot;
-    const after = (event.after ?? {}) as OrganisationSnapshot;
+  if (/^(organisation|site|area|position|unit_class)\.updated$/.test(event.action)) {
+    const before = (event.before ?? {}) as NamedSnapshot;
+    const after = (event.after ?? {}) as NamedSnapshot;
     const parts: string[] = [];
     if (after.name !== undefined) parts.push(`${before.name ?? '?'} → ${after.name}`);
+    if (after.timeZone !== undefined) {
+      const label = (zone?: string) => (zone && (TIME_ZONE_LABELS[zone] ?? zone)) || '?';
+      parts.push(`Zona waktu ${label(before.timeZone)} → ${label(after.timeZone)}`);
+    }
     if (after.active !== undefined) parts.push(after.active ? 'Diaktifkan lagi' : 'Dinonaktifkan');
     return parts.join(' · ');
   }
