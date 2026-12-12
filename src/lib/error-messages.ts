@@ -71,6 +71,13 @@ export const ERROR_MESSAGES: Record<string, string> = {
   ENGAGEMENT_OVERLAP: 'Pekerja ini sudah punya penempatan di organisasi dan site yang sama pada periode tersebut.',
   POSITION_INACTIVE: 'Posisi ini nonaktif. Pilih posisi lain.',
 
+  // Credential types and Validity policies
+  CREDENTIAL_TYPE_NOT_FOUND: 'Jenis kredensial tidak ditemukan.',
+  CREDENTIAL_TYPE_NAME_TAKEN: 'Sudah ada jenis kredensial dengan nama ini di tenant ini.',
+  CREDENTIAL_TYPE_INACTIVE: 'Jenis kredensial ini nonaktif. Aktifkan dulu.',
+  POLICY_EFFECTIVE_DATE_NOT_LATER: 'Versi baru harus berlaku setelah tanggal berlaku versi terakhir.',
+  POLICY_UNCHANGED: 'Isinya sama dengan versi terakhir. Ubah sesuatu dulu.',
+
   // Password reset
   PASSWORD_RESET_NOT_FOUND: 'Tautan tidak berlaku. Pakai tautan terbaru dari email, atau minta tautan baru.',
   PASSWORD_RESET_EXPIRED: 'Tautan ini sudah kedaluwarsa. Minta tautan baru.',

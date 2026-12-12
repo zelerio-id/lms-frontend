@@ -131,4 +131,32 @@ describe('auditEventDetail', () => {
       }),
     ).toBe('BK-0001 · Selesai terbuka → 2026-12-31');
   });
+
+  it('describes credential types and their policy versions', () => {
+    expect(auditActionLabel('validity_policy.created')).toBe('Aturan masa berlaku ditambahkan');
+    expect(
+      auditEventDetail({ action: 'credential_type.created', before: null, after: { name: 'SIO', category: 'REGULATOR_CARD' } }),
+    ).toBe('SIO · Kartu regulator');
+    expect(
+      auditEventDetail({
+        action: 'credential_type.updated',
+        before: { name: 'SIO', needsEndorsement: false, active: true },
+        after: { name: 'SIO Crane', needsEndorsement: true, active: false },
+      }),
+    ).toBe('SIO → SIO Crane · Butuh pengesahan: tidak → ya · Dinonaktifkan');
+    expect(
+      auditEventDetail({
+        action: 'validity_policy.created',
+        before: null,
+        after: { credentialType: 'SIO', version: 2, durationMonths: 24, effectiveDate: '2026-06-01' },
+      }),
+    ).toBe('SIO · versi 2 · 2 tahun · berlaku 2026-06-01');
+    expect(
+      auditEventDetail({
+        action: 'validity_policy.created',
+        before: null,
+        after: { credentialType: 'SIO', version: 1, durationMonths: null, effectiveDate: '2026-01-01' },
+      }),
+    ).toBe('SIO · versi 1 · Tanpa kedaluwarsa · berlaku 2026-01-01');
+  });
 });

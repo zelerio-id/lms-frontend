@@ -60,7 +60,9 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const organisations = page('Organisasi', 'organisations');
   const persons = page('Pekerja', 'persons');
   // Master data is the tenant admin's; a contractor admin only has their subtree.
-  const masterData = [page('Site dan area', 'sites'), page('Posisi', 'positions'), page('Kelas unit', 'unit-classes')];
+  const masterData = [
+    page('Jenis kredensial', 'credential-types'),
+    page('Site dan area', 'sites'), page('Posisi', 'positions'), page('Kelas unit', 'unit-classes')];
   return [
     {
       title: 'Tenant',

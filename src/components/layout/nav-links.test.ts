@@ -88,6 +88,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Ringkasan', url: '/tenants/a' },
           { label: 'PT A › Organisasi', url: '/tenants/a/organisations' },
           { label: 'PT A › Pekerja', url: '/tenants/a/persons' },
+          { label: 'PT A › Jenis kredensial', url: '/tenants/a/credential-types' },
           { label: 'PT A › Site dan area', url: '/tenants/a/sites' },
           { label: 'PT A › Posisi', url: '/tenants/a/positions' },
           { label: 'PT A › Kelas unit', url: '/tenants/a/unit-classes' },

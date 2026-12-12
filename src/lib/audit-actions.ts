@@ -1,5 +1,6 @@
 import { formatBytes } from './attachments';
 import { roleLabel } from './access';
+import { categoryLabel, durationText } from './credential-types';
 
 /** Labels for the backend's audit actions (`src/audit/audit-actions.ts` there). */
 const AUDIT_ACTION_LABELS: Record<string, string> = {
@@ -17,6 +18,9 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'person.updated': 'Data pekerja diubah',
   'engagement.created': 'Penempatan ditambahkan',
   'engagement.updated': 'Penempatan diubah',
+  'credential_type.created': 'Jenis kredensial ditambahkan',
+  'credential_type.updated': 'Jenis kredensial diubah',
+  'validity_policy.created': 'Aturan masa berlaku ditambahkan',
   'attachment.uploaded': 'Lampiran diunggah',
   'attachment.downloaded': 'Lampiran dibuka',
   'site.created': 'Site ditambahkan',
@@ -138,6 +142,47 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     if (after.startDate !== undefined) parts.push(`Mulai ${before.startDate ?? '?'} → ${after.startDate}`);
     if ('endDate' in after) parts.push(`Selesai ${before.endDate ?? 'terbuka'} → ${after.endDate ?? 'terbuka'}`);
     return [after.person, ...parts].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'credential_type.created') {
+    const after = (event.after ?? {}) as { name?: string; category?: string };
+    return [after.name, after.category && categoryLabel(after.category)].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'credential_type.updated') {
+    const before = (event.before ?? {}) as Record<string, unknown>;
+    const after = (event.after ?? {}) as Record<string, unknown>;
+    const yesNo = (value: unknown) => (value ? 'ya' : 'tidak');
+    const flags: Record<string, string> = {
+      needsVerification: 'Butuh verifikasi',
+      needsEndorsement: 'Butuh pengesahan',
+      employerBound: 'Terikat pemberi kerja',
+    };
+    const parts: string[] = [];
+    if (after['name'] !== undefined) parts.push(`${before['name'] ?? '?'} → ${after['name']}`);
+    if (after['category'] !== undefined) {
+      parts.push(`Kategori ${categoryLabel(String(before['category']))} → ${categoryLabel(String(after['category']))}`);
+    }
+    if (after['issuer'] !== undefined) parts.push(`Penerbit ${before['issuer'] ?? '–'} → ${after['issuer'] ?? '–'}`);
+    for (const [key, label] of Object.entries(flags)) {
+      if (after[key] !== undefined) parts.push(`${label}: ${yesNo(before[key])} → ${yesNo(after[key])}`);
+    }
+    if (after['active'] !== undefined) parts.push(after['active'] ? 'Diaktifkan lagi' : 'Dinonaktifkan');
+    return parts.join(' · ');
+  }
+  if (event.action === 'validity_policy.created') {
+    const after = (event.after ?? {}) as {
+      credentialType?: string;
+      version?: number;
+      durationMonths?: number | null;
+      effectiveDate?: string;
+    };
+    return [
+      after.credentialType,
+      after.version !== undefined && `versi ${after.version}`,
+      after.durationMonths !== undefined && durationText(after.durationMonths),
+      after.effectiveDate && `berlaku ${after.effectiveDate}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
   // Organisations, Sites, Areas, Positions and Unit classes: a name, and what changed.
   if (/^(organisation|site|area|position|unit_class)\.created$/.test(event.action)) {
