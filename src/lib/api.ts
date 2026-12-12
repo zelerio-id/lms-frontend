@@ -83,12 +83,18 @@ async function send<T>(
     response = await fetch(url(path, options.query), {
       method: options.method ?? 'GET',
       headers: {
-        ...(options.body === undefined
+        // A FormData body gets its multipart Content-Type (with boundary) from the browser.
+        ...(options.body === undefined || options.body instanceof FormData
           ? {}
           : { 'Content-Type': 'application/json' }),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.body === undefined
+          ? undefined
+          : options.body instanceof FormData
+            ? options.body
+            : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError(

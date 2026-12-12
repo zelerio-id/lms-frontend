@@ -68,6 +68,14 @@ describe('auditEventDetail', () => {
     );
   });
 
+  it('shows the name and size of an attachment', () => {
+    expect(auditActionLabel('attachment.downloaded')).toBe('Lampiran dibuka');
+    expect(
+      auditEventDetail({ action: 'attachment.uploaded', before: null, after: { name: 'SIM.pdf', sizeBytes: 1536 } }),
+    ).toBe('SIM.pdf · 1,5 KB');
+    expect(auditEventDetail({ action: 'attachment.downloaded', before: null, after: { name: 'SIM.pdf' } })).toBe('SIM.pdf');
+  });
+
   it('adds nothing for other actions', () => {
     expect(auditEventDetail({ action: 'tenant.created', before: null, after: { id: 'x' } })).toBe('');
   });

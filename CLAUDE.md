@@ -25,6 +25,11 @@ route folder is `$tenantId_` so it is not nested in the tenant page; a contracto
 system theme (switch in the page header), and a command menu (Cmd/Ctrl+K or
 the header's search box) that jumps to any sidebar page or changes the theme.
 
+Files: `AttachmentUpload` (`src/components/attachment-upload.tsx`) is the one
+upload control; forms keep the returned Attachment's id and never a URL. Opening
+a file goes through `useOpenAttachment`, which asks the API for an audited,
+short-lived link.
+
 ## Adding a signed-in page
 
 1. Page in `src/features/<name>/index.tsx`, starting with `<Header>` and

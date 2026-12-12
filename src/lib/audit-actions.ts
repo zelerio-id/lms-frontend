@@ -1,3 +1,4 @@
+import { formatBytes } from './attachments';
 import { roleLabel } from './access';
 
 /** Labels for the backend's audit actions (`src/audit/audit-actions.ts` there). */
@@ -12,6 +13,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'user.password_reset': 'Kata sandi diatur ulang',
   'organisation.created': 'Organisasi ditambahkan',
   'organisation.updated': 'Organisasi diubah',
+  'attachment.uploaded': 'Lampiran diunggah',
+  'attachment.downloaded': 'Lampiran dibuka',
   'site.created': 'Site ditambahkan',
   'site.updated': 'Site diubah',
   'area.created': 'Area ditambahkan',
@@ -82,6 +85,10 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     ]
       .filter(Boolean)
       .join(' · ');
+  }
+  if (event.action === 'attachment.uploaded' || event.action === 'attachment.downloaded') {
+    const after = (event.after ?? {}) as { name?: string; sizeBytes?: number };
+    return [after.name, after.sizeBytes !== undefined && formatBytes(after.sizeBytes)].filter(Boolean).join(' · ');
   }
   // Organisations, Sites, Areas, Positions and Unit classes: a name, and what changed.
   if (/^(organisation|site|area|position|unit_class)\.created$/.test(event.action)) {
