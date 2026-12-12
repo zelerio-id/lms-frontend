@@ -18,6 +18,9 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'person.updated': 'Data pekerja diubah',
   'engagement.created': 'Penempatan ditambahkan',
   'engagement.updated': 'Penempatan diubah',
+  'credential.created': 'Kredensial ditambahkan',
+  'credential.verified': 'Kredensial diverifikasi',
+  'credential.rejected': 'Kredensial ditolak',
   'credential_type.created': 'Jenis kredensial ditambahkan',
   'credential_type.updated': 'Jenis kredensial diubah',
   'validity_policy.created': 'Aturan masa berlaku ditambahkan',
@@ -142,6 +145,27 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     if (after.startDate !== undefined) parts.push(`Mulai ${before.startDate ?? '?'} → ${after.startDate}`);
     if ('endDate' in after) parts.push(`Selesai ${before.endDate ?? 'terbuka'} → ${after.endDate ?? 'terbuka'}`);
     return [after.person, ...parts].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'credential.created' || event.action === 'credential.verified' || event.action === 'credential.rejected') {
+    const after = (event.after ?? {}) as {
+      person?: string;
+      credentialType?: string;
+      reason?: string;
+      expiryDate?: string | null;
+      status?: string;
+    };
+    return [
+      after.person,
+      after.credentialType,
+      event.action === 'credential.created' && after.expiryDate !== undefined
+        ? after.expiryDate
+          ? `kedaluwarsa ${after.expiryDate}`
+          : 'tanpa kedaluwarsa'
+        : false,
+      after.reason && `alasan: ${after.reason}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
   if (event.action === 'credential_type.created') {
     const after = (event.after ?? {}) as { name?: string; category?: string };

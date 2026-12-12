@@ -17,6 +17,7 @@ import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedTenantsIndexRouteImport } from './routes/_authenticated/tenants/index'
 import { Route as AuthenticatedTenantsTenantIdRouteImport } from './routes/_authenticated/tenants/$tenantId'
+import { Route as AuthenticatedTenantsTenantIdCredentialVerificationRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-verification'
 import { Route as AuthenticatedTenantsTenantIdOrganisationsRouteImport } from './routes/_authenticated/tenants/$tenantId_/organisations'
 import { Route as AuthenticatedTenantsTenantIdPositionsRouteImport } from './routes/_authenticated/tenants/$tenantId_/positions'
 import { Route as AuthenticatedTenantsTenantIdSitesRouteImport } from './routes/_authenticated/tenants/$tenantId_/sites'
@@ -65,6 +66,12 @@ const AuthenticatedTenantsTenantIdRoute =
   AuthenticatedTenantsTenantIdRouteImport.update({
     id: '/tenants/$tenantId',
     path: '/tenants/$tenantId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTenantsTenantIdCredentialVerificationRoute =
+  AuthenticatedTenantsTenantIdCredentialVerificationRouteImport.update({
+    id: '/tenants/$tenantId_/credential-verification',
+    path: '/tenants/$tenantId/credential-verification',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedTenantsTenantIdOrganisationsRoute =
@@ -124,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof authSignInRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants/': typeof AuthenticatedTenantsIndexRoute
+  '/tenants/$tenantId/credential-verification': typeof AuthenticatedTenantsTenantIdCredentialVerificationRoute
   '/tenants/$tenantId/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/tenants/$tenantId/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
   '/tenants/$tenantId/sites': typeof AuthenticatedTenantsTenantIdSitesRoute
@@ -141,6 +149,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants': typeof AuthenticatedTenantsIndexRoute
+  '/tenants/$tenantId/credential-verification': typeof AuthenticatedTenantsTenantIdCredentialVerificationRoute
   '/tenants/$tenantId/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/tenants/$tenantId/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
   '/tenants/$tenantId/sites': typeof AuthenticatedTenantsTenantIdSitesRoute
@@ -160,6 +169,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/_authenticated/tenants/': typeof AuthenticatedTenantsIndexRoute
+  '/_authenticated/tenants/$tenantId_/credential-verification': typeof AuthenticatedTenantsTenantIdCredentialVerificationRoute
   '/_authenticated/tenants/$tenantId_/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/_authenticated/tenants/$tenantId_/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
   '/_authenticated/tenants/$tenantId_/sites': typeof AuthenticatedTenantsTenantIdSitesRoute
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/tenants/$tenantId'
     | '/tenants/'
+    | '/tenants/$tenantId/credential-verification'
     | '/tenants/$tenantId/organisations'
     | '/tenants/$tenantId/positions'
     | '/tenants/$tenantId/sites'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/'
     | '/tenants/$tenantId'
     | '/tenants'
+    | '/tenants/$tenantId/credential-verification'
     | '/tenants/$tenantId/organisations'
     | '/tenants/$tenantId/positions'
     | '/tenants/$tenantId/sites'
@@ -214,6 +226,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/tenants/$tenantId'
     | '/_authenticated/tenants/'
+    | '/_authenticated/tenants/$tenantId_/credential-verification'
     | '/_authenticated/tenants/$tenantId_/organisations'
     | '/_authenticated/tenants/$tenantId_/positions'
     | '/_authenticated/tenants/$tenantId_/sites'
@@ -290,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tenants/$tenantId_/credential-verification': {
+      id: '/_authenticated/tenants/$tenantId_/credential-verification'
+      path: '/tenants/$tenantId/credential-verification'
+      fullPath: '/tenants/$tenantId/credential-verification'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdCredentialVerificationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tenants/$tenantId_/organisations': {
       id: '/_authenticated/tenants/$tenantId_/organisations'
       path: '/tenants/$tenantId/organisations'
@@ -353,6 +373,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedTenantsTenantIdRoute: typeof AuthenticatedTenantsTenantIdRoute
   AuthenticatedTenantsIndexRoute: typeof AuthenticatedTenantsIndexRoute
+  AuthenticatedTenantsTenantIdCredentialVerificationRoute: typeof AuthenticatedTenantsTenantIdCredentialVerificationRoute
   AuthenticatedTenantsTenantIdOrganisationsRoute: typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   AuthenticatedTenantsTenantIdPositionsRoute: typeof AuthenticatedTenantsTenantIdPositionsRoute
   AuthenticatedTenantsTenantIdSitesRoute: typeof AuthenticatedTenantsTenantIdSitesRoute
@@ -367,6 +388,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedTenantsTenantIdRoute: AuthenticatedTenantsTenantIdRoute,
   AuthenticatedTenantsIndexRoute: AuthenticatedTenantsIndexRoute,
+  AuthenticatedTenantsTenantIdCredentialVerificationRoute:
+    AuthenticatedTenantsTenantIdCredentialVerificationRoute,
   AuthenticatedTenantsTenantIdOrganisationsRoute:
     AuthenticatedTenantsTenantIdOrganisationsRoute,
   AuthenticatedTenantsTenantIdPositionsRoute:

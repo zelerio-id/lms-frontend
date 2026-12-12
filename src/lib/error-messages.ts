@@ -78,6 +78,14 @@ export const ERROR_MESSAGES: Record<string, string> = {
   POLICY_EFFECTIVE_DATE_NOT_LATER: 'Versi baru harus berlaku setelah tanggal berlaku versi terakhir.',
   POLICY_UNCHANGED: 'Isinya sama dengan versi terakhir. Ubah sesuatu dulu.',
 
+  // Credentials
+  CREDENTIAL_NOT_FOUND: 'Kredensial tidak ditemukan atau di luar cakupanmu.',
+  CREDENTIAL_NOT_PENDING: 'Kredensial ini sudah diputuskan, tidak lagi menunggu verifikasi.',
+  CREDENTIAL_TYPE_NO_RULE: 'Jenis kredensial ini belum punya aturan masa berlaku yang berlaku.',
+  ATTACHMENT_REQUIRED: 'Jenis ini wajib dilampiri scan dokumen.',
+  EXPIRY_BEFORE_ISSUE: 'Tanggal kedaluwarsa tidak boleh sebelum tanggal terbit.',
+  ISSUE_DATE_IN_FUTURE: 'Tanggal terbit tidak boleh di masa depan.',
+
   // Password reset
   PASSWORD_RESET_NOT_FOUND: 'Tautan tidak berlaku. Pakai tautan terbaru dari email, atau minta tautan baru.',
   PASSWORD_RESET_EXPIRED: 'Tautan ini sudah kedaluwarsa. Minta tautan baru.',

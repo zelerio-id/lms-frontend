@@ -1,0 +1,215 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
+import type { Attachment } from '@/api/attachments';
+import { useCreateCredential } from '@/api/credentials';
+import { useCredentialTypes } from '@/api/credential-types';
+import { AttachmentUpload } from '@/components/attachment-upload';
+import { ErrorBox } from '@/components/error-box';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { categoryLabel, durationText } from '@/lib/credential-types';
+import { applyApiErrors } from '@/lib/errors';
+
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Isi tanggal.');
+const schema = z.object({
+  credentialTypeId: z.string().min(1, 'Pilih jenis kredensial.'),
+  number: z.string().trim().max(80, 'Maksimal 80 karakter.'),
+  issuer: z.string().trim().max(120, 'Maksimal 120 karakter.'),
+  issueDate: date,
+  expiryDate: z.union([date, z.literal('')]),
+});
+type Values = z.infer<typeof schema>;
+
+const EMPTY: Values = { credentialTypeId: '', number: '', issuer: '', issueDate: '', expiryDate: '' };
+
+/** Records a worker's Credential with its scan. A type needing verification waits for a tenant admin. */
+export function CredentialDialog({
+  tenantId,
+  personId,
+  open,
+  onClose,
+}: {
+  tenantId: string;
+  personId: string;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const types = useCredentialTypes(tenantId);
+  const create = useCreateCredential(tenantId, personId);
+  const [scan, setScan] = useState<Attachment | null>(null);
+  const [scanMissing, setScanMissing] = useState(false);
+  const [serverError, setServerError] = useState<unknown>(null);
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: EMPTY });
+
+  // Only types that can be used: active, with a rule in force.
+  const usable = (types.data ?? []).filter((type) => type.active && type.currentPolicy);
+  const chosen = usable.find((type) => type.id === form.watch('credentialTypeId'));
+
+  useEffect(() => {
+    if (!open) return;
+    setServerError(null);
+    setScan(null);
+    setScanMissing(false);
+    form.reset(EMPTY);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  function submit(values: Values) {
+    setServerError(null);
+    if (chosen?.needsVerification && !scan) {
+      setScanMissing(true);
+      return;
+    }
+    create.mutate(
+      {
+        credentialTypeId: values.credentialTypeId,
+        number: values.number || undefined,
+        issuer: values.issuer || undefined,
+        issueDate: values.issueDate,
+        expiryDate: values.expiryDate || undefined,
+        attachmentId: scan?.id,
+      },
+      {
+        onSuccess: (credential) => {
+          toast.success(
+            credential.status === 'PENDING' ? 'Kredensial tersimpan, menunggu verifikasi.' : 'Kredensial tersimpan.',
+          );
+          onClose();
+        },
+        onError: (error) => {
+          if (!applyApiErrors(form, error)) setServerError(error);
+        },
+      },
+    );
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Tambah kredensial</DialogTitle>
+          <DialogDescription>Catat kredensial pekerja beserta scan dokumennya.</DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(submit)} className="grid gap-4">
+            <FormField
+              control={form.control}
+              name="credentialTypeId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Jenis kredensial</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={types.isPending ? 'Memuat…' : 'Pilih jenis'} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {usable.map((type) => (
+                        <SelectItem key={type.id} value={type.id}>
+                          {type.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {chosen && (
+                    <FormDescription>
+                      {categoryLabel(chosen.category)} · masa berlaku {durationText(chosen.currentPolicy!.durationMonths)}
+                      {chosen.needsVerification ? ' · diperiksa admin tenant' : ''}
+                    </FormDescription>
+                  )}
+                  {!types.isPending && usable.length === 0 && (
+                    <FormDescription>Belum ada jenis kredensial yang siap dipakai. Hubungi admin tenant.</FormDescription>
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="number"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nomor (opsional)</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="issuer"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Penerbit (opsional)</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="issueDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tanggal terbit</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="expiryDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tanggal kedaluwarsa (opsional)</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormDescription>
+                    Kosongkan agar dihitung dari aturan masa berlaku. Isi hanya jika tercetak lain di dokumen.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid gap-1">
+              <AttachmentUpload
+                tenantId={tenantId}
+                label="Scan dokumen"
+                value={scan}
+                onChange={(next) => {
+                  setScan(next);
+                  setScanMissing(false);
+                }}
+              />
+              {scanMissing && <p className="text-destructive text-sm">Jenis ini wajib dilampiri scan dokumen.</p>}
+            </div>
+            <ErrorBox error={serverError} />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={onClose}>
+                Batal
+              </Button>
+              <Button type="submit" disabled={create.isPending}>
+                {create.isPending ? 'Menyimpan…' : 'Simpan'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

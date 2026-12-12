@@ -159,4 +159,30 @@ describe('auditEventDetail', () => {
       }),
     ).toBe('SIO · versi 1 · Tanpa kedaluwarsa · berlaku 2026-01-01');
   });
+
+  it('describes credential entry and decisions', () => {
+    expect(auditActionLabel('credential.rejected')).toBe('Kredensial ditolak');
+    expect(
+      auditEventDetail({
+        action: 'credential.created',
+        before: null,
+        after: { person: 'BK-1', credentialType: 'SIO', expiryDate: '2027-03-10' },
+      }),
+    ).toBe('BK-1 · SIO · kedaluwarsa 2027-03-10');
+    expect(
+      auditEventDetail({
+        action: 'credential.created',
+        before: null,
+        after: { person: 'BK-1', credentialType: 'Induksi', expiryDate: null },
+      }),
+    ).toBe('BK-1 · Induksi · tanpa kedaluwarsa');
+    expect(
+      auditEventDetail({
+        action: 'credential.rejected',
+        before: { status: 'PENDING' },
+        after: { person: 'BK-1', credentialType: 'SIO', reason: 'Nomor salah' },
+      }),
+    ).toBe('BK-1 · SIO · alasan: Nomor salah');
+    expect(auditEventDetail({ action: 'credential.verified', before: null, after: { person: 'BK-1', credentialType: 'SIO' } })).toBe('BK-1 · SIO');
+  });
 });
