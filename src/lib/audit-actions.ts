@@ -27,6 +27,9 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'credential.reinstated': 'Kredensial diaktifkan kembali',
   'credential.revoked': 'Kredensial dicabut',
   'credential.superseded': 'Kredensial digantikan perpanjangan',
+  'card.issued': 'Kartu QR diterbitkan',
+  'card.replaced': 'Kartu QR diganti',
+  'card.revoked': 'Kartu QR dicabut',
   'dispensation.requested': 'Dispensasi diajukan',
   'dispensation.approved': 'Dispensasi disetujui',
   'dispensation.rejected': 'Dispensasi ditolak',
@@ -131,6 +134,10 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'attachment.uploaded' || event.action === 'attachment.downloaded') {
     const after = (event.after ?? {}) as { name?: string; sizeBytes?: number };
     return [after.name, after.sizeBytes !== undefined && formatBytes(after.sizeBytes)].filter(Boolean).join(' · ');
+  }
+  if (event.action.startsWith('card.')) {
+    const after = (event.after ?? {}) as { person?: string; reason?: string };
+    return [after.person, after.reason].filter(Boolean).join(' · ');
   }
   if (event.action === 'dispensation.settings_updated') {
     const after = (event.after ?? {}) as { maxDays?: number };

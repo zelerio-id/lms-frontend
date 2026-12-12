@@ -114,6 +114,11 @@ describe('auditEventDetail', () => {
     );
   });
 
+  it('describes card steps', () => {
+    expect(auditActionLabel('card.replaced')).toBe('Kartu QR diganti');
+    expect(auditEventDetail({ action: 'card.revoked', before: { status: 'ACTIVE' }, after: { person: 'BK-0001', status: 'REVOKED', reason: 'Hilang' } })).toBe('BK-0001 · Hilang');
+  });
+
   it('describes dispensation steps and the Tenant limit', () => {
     expect(auditActionLabel('dispensation.approved')).toBe('Dispensasi disetujui');
     expect(
