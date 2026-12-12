@@ -24,6 +24,12 @@ import { credentialBadge, credentialChains, formatDay } from '@/lib/credentials'
 import { CredentialDialog } from './credential-dialog';
 import { ReasonDialog, type ReasonKind } from './reason-dialog';
 
+/** Names the Credential a renewal replaces: by number, else by its issue date. */
+function previousLabel(previous: Credential | undefined): string {
+  if (!previous) return 'kredensial sebelumnya';
+  return previous.number ?? `kredensial terbit ${formatDay(previous.issueDate)}`;
+}
+
 /** A worker's Credentials with status badges; a rejection shows its reason to whoever entered it. */
 export function CredentialsSection({
   tenantId,
@@ -113,7 +119,7 @@ export function CredentialsSection({
                     <div className="text-muted-foreground text-xs">aturan versi {row.policyVersion}</div>
                     {row.supersedesId && (
                       <div className="text-muted-foreground text-xs">
-                        memperpanjang {byId.get(row.supersedesId)?.number ?? 'kredensial sebelumnya'}
+                        memperpanjang {previousLabel(byId.get(row.supersedesId))}
                       </div>
                     )}
                     {row.renewedById && row.status !== 'SUPERSEDED' && (

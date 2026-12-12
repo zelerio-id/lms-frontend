@@ -86,6 +86,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   CREDENTIAL_NOT_SUSPENDED: 'Kredensial ini tidak sedang ditangguhkan.',
   CREDENTIAL_NOT_RENEWABLE: 'Hanya kredensial yang aktif yang bisa diperpanjang.',
   CREDENTIAL_ALREADY_RENEWED: 'Kredensial ini sudah punya perpanjangan yang menunggu atau berlaku.',
+  RENEWAL_BEFORE_PREDECESSOR: 'Tanggal terbit perpanjangan tidak boleh lebih awal dari kredensial yang digantikan.',
   RENEWAL_TYPE_MISMATCH: 'Perpanjangan harus berjenis sama dengan kredensial lama.',
   CREDENTIAL_NOT_REVOCABLE: 'Hanya kredensial yang aktif atau ditangguhkan yang bisa dicabut.',
   CREDENTIAL_TYPE_NO_RULE: 'Jenis kredensial ini belum punya aturan masa berlaku yang berlaku.',
