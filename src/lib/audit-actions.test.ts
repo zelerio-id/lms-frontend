@@ -35,6 +35,19 @@ describe('auditEventDetail', () => {
     );
   });
 
+  it('adds the organisation and the access period of a scoped auditor invitation', () => {
+    const invitation = {
+      role: 'AUDITOR',
+      email: 'aud@example.com',
+      organisation: { name: 'PT Bumi' },
+      accessFrom: '2026-12-15T00:00:00.000Z',
+      accessUntil: '2027-01-15T16:59:59.000Z',
+    };
+    expect(auditActionLabel('invitation.resent')).toBe('Undangan dikirim ulang');
+    const detail = auditEventDetail({ action: 'invitation.resent', before: invitation, after: invitation });
+    expect(detail).toMatch(/^Auditor · PT Bumi · aud@example\.com · .+ – .+$/);
+  });
+
   it('adds nothing for other actions', () => {
     expect(auditEventDetail({ action: 'tenant.created', before: null, after: { id: 'x' } })).toBe('');
   });

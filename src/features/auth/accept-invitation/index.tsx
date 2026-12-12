@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { roleLabel } from '@/lib/access';
+import { accessPeriodText } from '@/lib/audit-actions';
 import { AuthLayout } from '../auth-layout';
 import { AcceptInvitationForm } from './components/accept-invitation-form';
 
@@ -30,9 +31,15 @@ export function AcceptInvitation({ token }: { token: string }) {
             {invitation ? (
               <>
                 {invitation.invitedBy ? `${invitation.invitedBy.name ?? invitation.invitedBy.email} mengundangmu` : 'Kamu diundang'}{' '}
-                sebagai <strong className="text-foreground">{roleLabel(invitation.role)}</strong> di{' '}
-                <strong className="text-foreground">{invitation.tenant.name}</strong>. Atur nama dan kata sandi
-                untuk akunmu.
+                sebagai <strong className="text-foreground">{roleLabel(invitation.role)}</strong>
+                {invitation.organisation && (
+                  <>
+                    {' '}untuk <strong className="text-foreground">{invitation.organisation.name}</strong>
+                  </>
+                )}{' '}
+                di <strong className="text-foreground">{invitation.tenant.name}</strong>
+                {accessPeriodText(invitation) && <>, akses {accessPeriodText(invitation)}</>}. Atur nama dan kata
+                sandi untuk akunmu.
               </>
             ) : (
               'Akun di platform ini hanya dibuat lewat undangan.'

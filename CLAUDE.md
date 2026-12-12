@@ -17,11 +17,11 @@ by `src/lib/return-to.ts`), `/accept-invitation?token=…` (the
 invitee sets name and password, then is signed in; there is no public sign-up), `/forgot-password` and
 `/reset-password?token=…` (password reset by emailed link), the sidebar layout with a user menu and logout, a
 dashboard at `/` that reads `GET /users/me`, a tenant list with a create
-dialog at `/tenants` (platform admin), a tenant page with its access list, invitations and
+dialog at `/tenants` (platform admin), a tenant page with its access list, invitations (invite, resend, cancel) and
 audit log at `/tenants/$tenantId` (platform admin, or that tenant's admin), the
 Organisation tree at `/tenants/$tenantId/organisations` (platform admin, the
 tenant's admin, or a contractor admin there, who sees only their subtree; the
-route folder is `$tenantId_` so it is not nested in the tenant page), a 404 page, light / dark /
+route folder is `$tenantId_` so it is not nested in the tenant page; a contractor admin also invites and manages invitations for their Subcontractors there), a 404 page, light / dark /
 system theme (switch in the page header), and a command menu (Cmd/Ctrl+K or
 the header's search box) that jumps to any sidebar page or changes the theme.
 
@@ -38,6 +38,10 @@ the header's search box) that jumps to any sidebar page or changes the theme.
 
 ## Rules
 
+- Invitations and grants share one form (`features/tenants/components/role-offer-fields.tsx`,
+  mirroring the backend's `roleOfferSchema`). Which roles a user may invite is
+  `invitableRoles()` in `src/lib/access.ts`; an Auditor always gets an access
+  period (`accessPeriodText()` formats it).
 - Route files in `src/routes/` stay thin; pages go in `src/features/<name>/`,
   endpoint hooks in `src/api/<name>.ts`. All requests go through `api()` in
   `src/lib/api.ts`, never `fetch` directly.

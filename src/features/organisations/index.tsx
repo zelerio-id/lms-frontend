@@ -27,6 +27,7 @@ import { canManageAllOrganisations, canViewTenant } from '@/lib/access';
 import { errorMessage } from '@/lib/errors';
 import { useSession } from '@/lib/use-session';
 import { cn } from '@/lib/utils';
+import { InvitationsSection } from '@/features/tenants/components/invitations-section';
 import { DeactivateDialog } from './components/deactivate-dialog';
 import { OrganisationDialog, type OrganisationDialogMode } from './components/organisation-dialog';
 
@@ -193,6 +194,13 @@ export function Organisations({ tenantId }: { tenantId: string }) {
             </TableBody>
           </Table>
         </div>
+
+        {/* A contractor admin invites for their subtree here; the tenant page is not theirs. */}
+        {!manageAll && (
+          <div className="mt-8">
+            <InvitationsSection tenantId={tenantId} tenantName={tenantName} canManage />
+          </div>
+        )}
       </Main>
 
       <OrganisationDialog tenantId={tenantId} mode={dialog} onClose={() => setDialog(null)} />

@@ -13,6 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { roleLabel } from '@/lib/access';
+import { accessPeriodText } from '@/lib/audit-actions';
 import { GrantRoleDialog } from './grant-role-dialog';
 import { RevokeRoleButton } from './revoke-role-button';
 
@@ -86,6 +87,9 @@ export function AccessSection({
                   <Badge variant="secondary">{roleLabel(assignment.role)}</Badge>
                   {assignment.organisation && (
                     <div className="text-muted-foreground mt-1 text-xs">{assignment.organisation.name}</div>
+                  )}
+                  {accessPeriodText(assignment) && (
+                    <div className="text-muted-foreground mt-1 text-xs">{accessPeriodText(assignment)}</div>
                   )}
                 </TableCell>
                 <TableCell className="text-muted-foreground">

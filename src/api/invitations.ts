@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { Role, ScopeType } from '@/lib/session';
-import type { GrantableRole } from './access';
+import type { RoleOffer } from './access';
 
 export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'CANCELLED' | 'EXPIRED';
 
@@ -12,6 +12,11 @@ export interface Invitation {
   role: Role;
   scopeType: ScopeType;
   scopeId: string | null;
+  /** At ORGANISATION scope, the Organisation scopeId names. */
+  organisation: { id: string; name: string } | null;
+  /** An auditor's access period; null for other roles. */
+  accessFrom: string | null;
+  accessUntil: string | null;
   status: InvitationStatus;
   expiresAt: string;
   invitedBy: { id: string; email: string; name: string | null } | null;
@@ -25,14 +30,14 @@ export interface InvitationPreview {
   email: string;
   role: Role;
   tenant: { name: string };
+  organisation: { name: string } | null;
+  accessFrom: string | null;
+  accessUntil: string | null;
   invitedBy: { name: string | null; email: string } | null;
   expiresAt: string;
 }
 
-export interface CreateInvitationInput {
-  email: string;
-  role: GrantableRole;
-}
+export type CreateInvitationInput = RoleOffer;
 
 const PAGE_SIZE = 20;
 const key = (tenantId: string) => ['tenants', 'detail', tenantId] as const;
@@ -51,6 +56,16 @@ export function useCreateInvitation(tenantId: string) {
   return useMutation({
     mutationFn: async (input: CreateInvitationInput) =>
       (await api<Invitation>(`/tenants/${tenantId}/invitations`, { method: 'POST', body: input })).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: key(tenantId) }),
+  });
+}
+
+/** A new link and expiry for a pending or expired invitation; the old link stops working. */
+export function useResendInvitation(tenantId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (invitationId: string) =>
+      (await api<Invitation>(`/tenants/${tenantId}/invitations/${invitationId}/resend`, { method: 'POST' })).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key(tenantId) }),
   });
 }

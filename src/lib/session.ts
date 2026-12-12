@@ -19,6 +19,9 @@ export interface UserRole {
   scopeId: string | null;
   /** At ORGANISATION scope, the Organisation scopeId names. Absent in sessions stored before it existed. */
   organisation?: { id: string; name: string } | null;
+  /** An Auditor's access period; absent for other roles and in older stored sessions. */
+  accessFrom?: string | null;
+  accessUntil?: string | null;
 }
 
 export interface User {

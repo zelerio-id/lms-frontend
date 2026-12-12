@@ -13,8 +13,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { roleLabel } from '@/lib/access';
+import { accessPeriodText } from '@/lib/audit-actions';
 import { CancelInvitationButton } from './cancel-invitation-button';
 import { InviteDialog } from './invite-dialog';
+import { ResendInvitationButton } from './resend-invitation-button';
 
 const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 
@@ -26,8 +28,9 @@ const STATUS: Record<InvitationStatus, { label: string; variant: 'default' | 'se
 };
 
 /**
- * Invitations sent for the tenant. Everyone who may open the page reads it;
- * only the platform admin invites and cancels, matching the API.
+ * Invitations for the tenant that the user may see: all of them for the
+ * platform and tenant admins, those inside their subtree for a contractor
+ * admin (the API narrows the list). `canManage` shows invite, resend and cancel.
  */
 export function InvitationsSection({
   tenantId,
@@ -62,7 +65,7 @@ export function InvitationsSection({
               <TableHead>Peran</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Berlaku sampai</TableHead>
-              {canManage && <TableHead className="w-12" />}
+              {canManage && <TableHead className="w-24" />}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -93,6 +96,12 @@ export function InvitationsSection({
                 </TableCell>
                 <TableCell>
                   <Badge variant="secondary">{roleLabel(invitation.role)}</Badge>
+                  {invitation.organisation && (
+                    <div className="text-muted-foreground mt-1 text-xs">{invitation.organisation.name}</div>
+                  )}
+                  {accessPeriodText(invitation) && (
+                    <div className="text-muted-foreground mt-1 text-xs">{accessPeriodText(invitation)}</div>
+                  )}
                 </TableCell>
                 <TableCell>
                   <Badge variant={STATUS[invitation.status].variant}>{STATUS[invitation.status].label}</Badge>
@@ -101,7 +110,10 @@ export function InvitationsSection({
                   {dateFormat.format(new Date(invitation.expiresAt))}
                 </TableCell>
                 {canManage && (
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {(invitation.status === 'PENDING' || invitation.status === 'EXPIRED') && (
+                      <ResendInvitationButton tenantId={tenantId} invitation={invitation} />
+                    )}
                     {invitation.status === 'PENDING' && (
                       <CancelInvitationButton tenantId={tenantId} invitation={invitation} />
                     )}

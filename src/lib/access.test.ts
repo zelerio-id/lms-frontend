@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { canViewTenant, hasRole, isPlatformAdmin, roleLabel, tenantsWhere } from './access';
+import {
+  canViewTenant,
+  hasRole,
+  invitableRoles,
+  isPlatformAdmin,
+  ownOrganisationIds,
+  roleLabel,
+  tenantsWhere,
+} from './access';
 import type { User, UserRole } from './session';
 
 const tenantA = { id: 'a', name: 'PT A', slug: 'pt-a' };
@@ -50,5 +58,47 @@ describe('access checks', () => {
   it('labels roles in Indonesian, falling back to the code', () => {
     expect(roleLabel('TENANT_ADMIN')).toBe('Admin tenant');
     expect(roleLabel('SOMETHING_NEW')).toBe('SOMETHING_NEW');
+  });
+});
+
+describe('invitableRoles', () => {
+  const contractorAdmin: User = {
+    ...user({ role: 'CONTRACTOR_ADMIN', scopeType: 'ORGANISATION', tenant: tenantA }),
+    roles: [
+      {
+        id: '0',
+        role: 'CONTRACTOR_ADMIN',
+        scopeType: 'ORGANISATION',
+        tenant: tenantA,
+        scopeId: 'org-1',
+        organisation: { id: 'org-1', name: 'PT Bumi' },
+      },
+    ],
+  };
+
+  it('lets the platform admin invite every role', () => {
+    expect(invitableRoles(platformAdmin, 'a')).toEqual([
+      'TENANT_ADMIN',
+      'APPROVER',
+      'VERIFIER',
+      'CONTRACTOR_ADMIN',
+      'AUDITOR',
+    ]);
+  });
+
+  it('lets a tenant admin invite everyone but another tenant admin, only in their tenant', () => {
+    expect(invitableRoles(adminOfA, 'a')).toEqual(['APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR']);
+    expect(invitableRoles(adminOfA, 'b')).toEqual([]);
+  });
+
+  it('lets a contractor admin invite only contractor admins', () => {
+    expect(invitableRoles(contractorAdmin, 'a')).toEqual(['CONTRACTOR_ADMIN']);
+    expect(ownOrganisationIds(contractorAdmin, 'a')).toEqual(['org-1']);
+    expect(ownOrganisationIds(contractorAdmin, 'b')).toEqual([]);
+  });
+
+  it('offers nothing to anyone else', () => {
+    expect(invitableRoles(undefined, 'a')).toEqual([]);
+    expect(invitableRoles(user({ role: 'VERIFIER', scopeType: 'TENANT', tenant: tenantA }), 'a')).toEqual([]);
   });
 });

@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { isPlatformAdmin } from '@/lib/access';
+import { invitableRoles, isPlatformAdmin } from '@/lib/access';
 import { auditActionLabel, auditEventDetail } from '@/lib/audit-actions';
 import { useSession } from '@/lib/use-session';
 import { AccessSection } from './components/access-section';
@@ -26,7 +26,8 @@ const dateTimeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', t
 
 /** One Tenant: its access list and audit log. For the platform admin and the tenant's admins. */
 export function TenantDetail({ tenantId }: { tenantId: string }) {
-  const platformAdmin = isPlatformAdmin(useSession()?.user);
+  const user = useSession()?.user;
+  const platformAdmin = isPlatformAdmin(user);
   const tenant = useTenant(tenantId);
   const [page, setPage] = useState(1);
   const events = useTenantAuditEvents(tenantId, page);
@@ -76,7 +77,11 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
         {tenant.data && (
           <>
             <AccessSection tenantId={tenantId} tenantName={tenant.data.name} canManage={platformAdmin} />
-            <InvitationsSection tenantId={tenantId} tenantName={tenant.data.name} canManage={platformAdmin} />
+            <InvitationsSection
+              tenantId={tenantId}
+              tenantName={tenant.data.name}
+              canManage={invitableRoles(user, tenantId).length > 0}
+            />
           </>
         )}
 

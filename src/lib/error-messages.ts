@@ -31,6 +31,9 @@ export const ERROR_MESSAGES: Record<string, string> = {
   INVITATION_EXPIRED: 'Undangan ini sudah kedaluwarsa. Minta admin mengirim undangan baru.',
   INVITATION_ACCEPTED: 'Undangan ini sudah dipakai. Silakan masuk dengan akunmu.',
   INVITATION_CANCELLED: 'Undangan ini sudah dibatalkan. Hubungi admin yang mengundangmu.',
+  INVITATION_ROLE_NOT_ALLOWED: 'Kamu tidak boleh mengundang peran ini.',
+  INVITATION_NOT_RESENDABLE: 'Hanya undangan yang masih menunggu atau kedaluwarsa yang bisa dikirim ulang.',
+  ACCESS_PERIOD_ENDED: 'Masa akses sudah berakhir. Pilih tanggal akhir yang akan datang.',
   INVITATION_NOT_PENDING: 'Undangan ini sudah tidak aktif.',
   MAIL_SEND_FAILED: 'Email gagal dikirim. Undangan tidak dibuat; coba lagi sebentar.',
 

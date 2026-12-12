@@ -4,7 +4,8 @@ import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { canViewTenant, roleLabel } from '@/lib/access';
+import { canViewOrganisations, canViewTenant, roleLabel } from '@/lib/access';
+import { accessPeriodText } from '@/lib/audit-actions';
 import { api } from '@/lib/api';
 import type { User } from '@/lib/session';
 
@@ -52,13 +53,17 @@ export function Dashboard() {
                         {grant.organisation && grant.tenant && (
                           <>
                             {' · '}
-                            <Link
-                              to="/tenants/$tenantId/organisations"
-                              params={{ tenantId: grant.tenant.id }}
-                              className="underline-offset-4 hover:underline"
-                            >
-                              {grant.organisation.name}
-                            </Link>
+                            {canViewOrganisations(me.data, grant.tenant.id) ? (
+                              <Link
+                                to="/tenants/$tenantId/organisations"
+                                params={{ tenantId: grant.tenant.id }}
+                                className="underline-offset-4 hover:underline"
+                              >
+                                {grant.organisation.name}
+                              </Link>
+                            ) : (
+                              grant.organisation.name
+                            )}
                           </>
                         )}
                         {grant.tenant && (
@@ -76,6 +81,9 @@ export function Dashboard() {
                               grant.tenant.name
                             )}
                           </>
+                        )}
+                        {accessPeriodText(grant) && (
+                          <span className="text-muted-foreground"> · akses {accessPeriodText(grant)}</span>
                         )}
                       </li>
                     ))}

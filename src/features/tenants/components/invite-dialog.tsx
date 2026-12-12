@@ -3,9 +3,8 @@ import { Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { z } from 'zod';
-import { GRANTABLE_ROLES } from '@/api/access';
 import { useCreateInvitation } from '@/api/invitations';
+import { useOrganisations } from '@/api/organisations';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,36 +16,34 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { roleLabel } from '@/lib/access';
+import { Form } from '@/components/ui/form';
+import { invitableRoles, ownOrganisationIds } from '@/lib/access';
 import { ApiError } from '@/lib/api';
 import { ERROR_MESSAGES } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
+import { useSession } from '@/lib/use-session';
+import {
+  OFFER_FIELD_ERRORS,
+  offerSchema,
+  RoleOfferFields,
+  scopeChoices,
+  toOffer,
+  type OfferValues,
+} from './role-offer-fields';
 
-const schema = z.object({
-  email: z.string().trim().email('Masukkan email yang valid.'),
-  role: z.enum(GRANTABLE_ROLES, { message: 'Pilih peran.' }),
-});
-type Values = z.infer<typeof schema>;
-
-/** Errors shown on a field rather than in the box. */
-const FIELD_ERRORS = { INVITEE_HAS_ACCOUNT: 'email', INVITATION_ALREADY_PENDING: 'role' } as const;
-
-/** Platform admin: emails a link that creates an account with the chosen role. */
+/**
+ * Emails a link that creates an account with the chosen role. Which roles and
+ * Organisations it offers follows who is inviting (see `invitableRoles`).
+ */
 export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenantName: string }) {
+  const user = useSession()?.user;
   const [open, setOpen] = useState(false);
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '' } });
+  const form = useForm<OfferValues>({ resolver: zodResolver(offerSchema), defaultValues: { email: '' } });
   const create = useCreateInvitation(tenantId);
+  const organisations = useOrganisations(tenantId);
+  const roles = invitableRoles(user, tenantId);
+  // A contractor admin invites for Subcontractors below them, not their own Organisation.
+  const choices = scopeChoices(organisations.data, roles.length === 1 ? ownOrganisationIds(user, tenantId) : []);
 
   function reset(next: boolean) {
     setOpen(next);
@@ -56,16 +53,16 @@ export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenan
     }
   }
 
-  function submit(values: Values) {
-    create.mutate(values, {
+  function submit(values: OfferValues) {
+    create.mutate(toOffer(values), {
       onSuccess: (invitation) => {
         toast.success(`Undangan dikirim ke ${invitation.email}.`);
         reset(false);
       },
       onError: (error) => {
-        if (error instanceof ApiError && error.code in FIELD_ERRORS) {
-          const code = error.code as keyof typeof FIELD_ERRORS;
-          form.setError(FIELD_ERRORS[code], { message: ERROR_MESSAGES[code] });
+        if (error instanceof ApiError && error.code in OFFER_FIELD_ERRORS) {
+          const code = error.code as keyof typeof OFFER_FIELD_ERRORS;
+          form.setError(OFFER_FIELD_ERRORS[code], { message: ERROR_MESSAGES[code] });
           return;
         }
         applyApiErrors(form, error);
@@ -74,7 +71,7 @@ export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenan
   }
 
   const boxError =
-    create.error instanceof ApiError && (create.error.code in FIELD_ERRORS || !!create.error.details?.length)
+    create.error instanceof ApiError && (create.error.code in OFFER_FIELD_ERRORS || !!create.error.details?.length)
       ? null
       : create.error;
 
@@ -95,44 +92,7 @@ export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenan
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(submit)} className="grid gap-4">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input autoFocus type="email" placeholder="nama@perusahaan.co.id" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Peran</FormLabel>
-                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Pilih peran" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {GRANTABLE_ROLES.map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {roleLabel(role)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormDescription>Berlaku untuk seluruh tenant.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <RoleOfferFields form={form} roles={roles} organisations={choices} />
             <ErrorBox error={boxError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => reset(false)}>

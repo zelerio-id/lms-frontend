@@ -16,19 +16,28 @@ export interface RoleAssignment {
   scopeId: string | null;
   /** At ORGANISATION scope, the Organisation scopeId names. */
   organisation: { id: string; name: string } | null;
+  /** An Auditor's access period; null for other roles. */
+  accessFrom: string | null;
+  accessUntil: string | null;
   user: PersonRef;
   grantedBy: PersonRef | null;
   createdAt: string;
 }
 
-/** Roles held across the whole tenant; invitations offer these. */
-export const GRANTABLE_ROLES = ['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'AUDITOR'] as const satisfies Role[];
-export type GrantableRole = (typeof GRANTABLE_ROLES)[number];
+/** Roles held across the whole tenant, with no scope to pick. */
+export const TENANT_WIDE_ROLES = ['TENANT_ADMIN', 'APPROVER', 'VERIFIER'] as const satisfies Role[];
+export type TenantWideRole = (typeof TENANT_WIDE_ROLES)[number];
 
-/** A tenant-wide role, or contractor admin of one Contractor or Subcontractor (and its subtree). */
-export type GrantRoleInput =
-  | { email: string; role: GrantableRole }
-  | { email: string; role: 'CONTRACTOR_ADMIN'; organisationId: string };
+/**
+ * What a grant or an invitation offers (backend `roleOfferSchema`): a
+ * tenant-wide role; contractor admin of one Contractor or Subcontractor (and
+ * its subtree); or an auditor for a period, over the tenant or one Organisation.
+ */
+export type RoleOffer =
+  | { email: string; role: TenantWideRole }
+  | { email: string; role: 'CONTRACTOR_ADMIN'; organisationId: string }
+  | { email: string; role: 'AUDITOR'; organisationId?: string; accessFrom?: string; accessUntil: string };
+export type GrantRoleInput = RoleOffer;
 
 const PAGE_SIZE = 20;
 const key = (tenantId: string) => ['tenants', 'detail', tenantId] as const;

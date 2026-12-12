@@ -54,3 +54,27 @@ export function tenantsWhere(user: User | undefined, roles: readonly Role[]) {
   }
   return [...seen.values()];
 }
+
+/** Roles an invitation or a grant can offer. PLATFORM_ADMIN never is. */
+export type OfferRole = 'TENANT_ADMIN' | 'APPROVER' | 'VERIFIER' | 'CONTRACTOR_ADMIN' | 'AUDITOR';
+
+const ALL_OFFER_ROLES: readonly OfferRole[] = ['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR'];
+
+/**
+ * The roles the user may invite in a tenant (PRD section 3, mirrored by the
+ * API): the platform admin any; a tenant admin all but tenant admin; a
+ * contractor admin only contractor admins of Subcontractors below them.
+ */
+export function invitableRoles(user: User | undefined, tenantId: string): readonly OfferRole[] {
+  if (isPlatformAdmin(user)) return ALL_OFFER_ROLES;
+  if (hasRoleIn(user, tenantId, ['TENANT_ADMIN'])) return ALL_OFFER_ROLES.filter((role) => role !== 'TENANT_ADMIN');
+  if (hasRoleIn(user, tenantId, ['CONTRACTOR_ADMIN'])) return ['CONTRACTOR_ADMIN'];
+  return [];
+}
+
+/** The Organisations the user is contractor admin of in a tenant (their subtree roots). */
+export function ownOrganisationIds(user: User | undefined, tenantId: string): string[] {
+  return (user?.roles ?? [])
+    .filter((grant) => grant.tenant?.id === tenantId && grant.role === 'CONTRACTOR_ADMIN' && grant.scopeId)
+    .map((grant) => grant.scopeId!);
+}
