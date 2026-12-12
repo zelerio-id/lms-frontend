@@ -15,7 +15,7 @@ export function isExpired(expiryDate: string | null, today = todayInJakarta()): 
   return expiryDate !== null && expiryDate < today;
 }
 
-export type CredentialStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED' | 'REVOKED';
+export type CredentialStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED' | 'REVOKED' | 'SUPERSEDED';
 
 /** What a pending Credential waits for: the tenant admin's check, then an approver's endorsement. */
 export type Awaiting = 'VERIFICATION' | 'ENDORSEMENT';
@@ -26,6 +26,7 @@ export const CREDENTIAL_STATUS_LABELS: Record<CredentialStatus, string> = {
   REJECTED: 'Ditolak',
   SUSPENDED: 'Ditangguhkan',
   REVOKED: 'Dicabut',
+  SUPERSEDED: 'Digantikan',
 };
 
 export interface BadgeInfo {
@@ -43,6 +44,22 @@ export function credentialBadge(
   if (status === 'ACTIVE' && isExpired(expiryDate, today)) return { label: 'Kedaluwarsa', variant: 'destructive' };
   if (status === 'ACTIVE') return { label: CREDENTIAL_STATUS_LABELS.ACTIVE, variant: 'default' };
   if (status === 'PENDING' && awaiting === 'ENDORSEMENT') return { label: 'Menunggu pengesahan', variant: 'secondary' };
+  if (status === 'SUPERSEDED') return { label: CREDENTIAL_STATUS_LABELS.SUPERSEDED, variant: 'outline' };
   if (status === 'SUSPENDED') return { label: CREDENTIAL_STATUS_LABELS.SUSPENDED, variant: 'outline' };
   return { label: CREDENTIAL_STATUS_LABELS[status], variant: status === 'PENDING' ? 'secondary' : 'destructive' };
+}
+
+/**
+ * A worker's Credentials grouped by type, each group newest first, so a
+ * renewal sits above what it replaced. Groups keep the order of their newest
+ * Credential.
+ */
+export function credentialChains<T extends { credentialType: { id: string }; issueDate: string }>(rows: T[]): T[][] {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const group = groups.get(row.credentialType.id);
+    if (group) group.push(row);
+    else groups.set(row.credentialType.id, [row]);
+  }
+  return [...groups.values()].map((group) => [...group].sort((a, b) => b.issueDate.localeCompare(a.issueDate)));
 }

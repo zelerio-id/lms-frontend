@@ -19,6 +19,10 @@ export interface Credential {
   enteredBy: { id: string; name: string };
   verifiedBy: { id: string; name: string } | null;
   verifiedAt: string | null;
+  /** The Credential this renews. */
+  supersedesId: string | null;
+  /** The Credential renewing this one, while it is pending or in effect. */
+  renewedById: string | null;
   /** What a pending Credential waits for; null once decided. */
   awaiting: Awaiting | null;
   endorsementRequired: boolean;
@@ -40,6 +44,8 @@ export interface CreateCredentialInput {
   /** Only when the document prints a date that differs from the policy's. */
   expiryDate?: string;
   attachmentId?: string;
+  /** The Credential this renews: same holder and type, and active. */
+  supersedesId?: string;
 }
 
 const root = (tenantId: string) => ['tenants', 'detail', tenantId, 'credentials'] as const;
@@ -48,6 +54,16 @@ export function usePersonCredentials(tenantId: string, personId: string) {
   return useQuery({
     queryKey: [...root(tenantId), 'person', personId],
     queryFn: async () => (await api<Credential[]>(`/tenants/${tenantId}/persons/${personId}/credentials`)).data,
+  });
+}
+
+/** The Credential of each type that was valid on `date` (YYYY-MM-DD); off while no date is given. */
+export function useCredentialValidity(tenantId: string, personId: string, date: string) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'validity', personId, date],
+    enabled: /^\d{4}-\d{2}-\d{2}$/.test(date),
+    queryFn: async () =>
+      (await api<{ date: string; credentials: Credential[] }>(`/tenants/${tenantId}/persons/${personId}/credential-validity`, { query: { date } })).data,
   });
 }
 

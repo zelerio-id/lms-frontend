@@ -186,6 +186,7 @@ describe('auditEventDetail', () => {
     expect(auditEventDetail({ action: 'credential.verified', before: null, after: { person: 'BK-1', credentialType: 'SIO' } })).toBe('BK-1 · SIO');
     expect(auditActionLabel('credential.endorsed')).toBe('Kredensial disahkan');
     expect(auditActionLabel('credential.revoked')).toBe('Kredensial dicabut');
+    expect(auditActionLabel('credential.superseded')).toBe('Kredensial digantikan perpanjangan');
     expect(
       auditEventDetail({
         action: 'credential.suspended',

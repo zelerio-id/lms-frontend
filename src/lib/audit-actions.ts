@@ -25,6 +25,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'credential.suspended': 'Kredensial ditangguhkan',
   'credential.reinstated': 'Kredensial diaktifkan kembali',
   'credential.revoked': 'Kredensial dicabut',
+  'credential.superseded': 'Kredensial digantikan perpanjangan',
   'credential_type.created': 'Jenis kredensial ditambahkan',
   'credential_type.updated': 'Jenis kredensial diubah',
   'validity_policy.created': 'Aturan masa berlaku ditambahkan',
@@ -157,7 +158,8 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     event.action === 'credential.endorsed' ||
     event.action === 'credential.suspended' ||
     event.action === 'credential.reinstated' ||
-    event.action === 'credential.revoked'
+    event.action === 'credential.revoked' ||
+    event.action === 'credential.superseded'
   ) {
     const after = (event.after ?? {}) as {
       person?: string;

@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import type { Attachment } from '@/api/attachments';
-import { useCreateCredential } from '@/api/credentials';
+import { useCreateCredential, type Credential } from '@/api/credentials';
 import { useCredentialTypes } from '@/api/credential-types';
 import { AttachmentUpload } from '@/components/attachment-upload';
 import { ErrorBox } from '@/components/error-box';
@@ -28,16 +28,22 @@ type Values = z.infer<typeof schema>;
 
 const EMPTY: Values = { credentialTypeId: '', number: '', issuer: '', issueDate: '', expiryDate: '' };
 
-/** Records a worker's Credential with its scan. A type needing verification waits for a tenant admin. */
+/**
+ * Records a worker's Credential with its scan. A type needing verification
+ * waits for a tenant admin. With `renewing` it renews that Credential: the
+ * type is fixed, and the old one is superseded once this one takes effect.
+ */
 export function CredentialDialog({
   tenantId,
   personId,
   open,
+  renewing = null,
   onClose,
 }: {
   tenantId: string;
   personId: string;
   open: boolean;
+  renewing?: Credential | null;
   onClose: () => void;
 }) {
   const types = useCredentialTypes(tenantId);
@@ -48,7 +54,9 @@ export function CredentialDialog({
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: EMPTY });
 
   // Only types that can be used: active, with a rule in force.
-  const usable = (types.data ?? []).filter((type) => type.active && type.currentPolicy);
+  const usable = (types.data ?? []).filter(
+    (type) => (type.active && type.currentPolicy) || type.id === renewing?.credentialType.id,
+  );
   const chosen = usable.find((type) => type.id === form.watch('credentialTypeId'));
 
   useEffect(() => {
@@ -56,9 +64,13 @@ export function CredentialDialog({
     setServerError(null);
     setScan(null);
     setScanMissing(false);
-    form.reset(EMPTY);
+    form.reset(
+      renewing
+        ? { ...EMPTY, credentialTypeId: renewing.credentialType.id, number: renewing.number ?? '', issuer: renewing.issuer ?? '' }
+        : EMPTY,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, renewing?.id]);
 
   function submit(values: Values) {
     setServerError(null);
@@ -74,11 +86,16 @@ export function CredentialDialog({
         issueDate: values.issueDate,
         expiryDate: values.expiryDate || undefined,
         attachmentId: scan?.id,
+        supersedesId: renewing?.id,
       },
       {
         onSuccess: (credential) => {
           toast.success(
-            credential.status === 'PENDING' ? 'Kredensial tersimpan, menunggu verifikasi.' : 'Kredensial tersimpan.',
+            credential.status === 'PENDING'
+              ? 'Kredensial tersimpan, menunggu persetujuan. Yang lama tetap berlaku sampai itu.'
+              : renewing
+                ? 'Perpanjangan tersimpan. Kredensial lama digantikan.'
+                : 'Kredensial tersimpan.',
           );
           onClose();
         },
@@ -93,8 +110,12 @@ export function CredentialDialog({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Tambah kredensial</DialogTitle>
-          <DialogDescription>Catat kredensial pekerja beserta scan dokumennya.</DialogDescription>
+          <DialogTitle>{renewing ? 'Perpanjang kredensial' : 'Tambah kredensial'}</DialogTitle>
+          <DialogDescription>
+            {renewing
+              ? `Catat dokumen baru untuk ${renewing.credentialType.name}. Yang lama tetap berlaku sampai yang baru aktif.`
+              : 'Catat kredensial pekerja beserta scan dokumennya.'}
+          </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(submit)} className="grid gap-4">
@@ -104,7 +125,7 @@ export function CredentialDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Jenis kredensial</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select value={field.value} onValueChange={field.onChange} disabled={!!renewing}>
                     <FormControl>
                       <SelectTrigger className="w-full">
                         <SelectValue placeholder={types.isPending ? 'Memuat…' : 'Pilih jenis'} />
@@ -118,9 +139,9 @@ export function CredentialDialog({
                       ))}
                     </SelectContent>
                   </Select>
-                  {chosen && (
+                  {chosen?.currentPolicy && (
                     <FormDescription>
-                      {categoryLabel(chosen.category)} · masa berlaku {durationText(chosen.currentPolicy!.durationMonths)}
+                      {categoryLabel(chosen.category)} · masa berlaku {durationText(chosen.currentPolicy.durationMonths)}
                       {chosen.needsVerification ? ' · diperiksa admin tenant' : ''}
                     </FormDescription>
                   )}

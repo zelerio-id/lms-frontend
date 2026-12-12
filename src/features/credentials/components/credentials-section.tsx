@@ -2,7 +2,12 @@ import { FileText, MoreHorizontal, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useOpenAttachment } from '@/api/attachments';
-import { usePersonCredentials, useReinstateCredential, type Credential } from '@/api/credentials';
+import {
+  useCredentialValidity,
+  usePersonCredentials,
+  useReinstateCredential,
+  type Credential,
+} from '@/api/credentials';
 import { ErrorBox } from '@/components/error-box';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,9 +17,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { credentialBadge, formatDay } from '@/lib/credentials';
+import { credentialBadge, credentialChains, formatDay } from '@/lib/credentials';
 import { CredentialDialog } from './credential-dialog';
 import { ReasonDialog, type ReasonKind } from './reason-dialog';
 
@@ -35,8 +41,12 @@ export function CredentialsSection({
   const open = useOpenAttachment(tenantId);
   const reinstate = useReinstateCredential(tenantId);
   const [adding, setAdding] = useState(false);
+  const [renewing, setRenewing] = useState<Credential | null>(null);
+  const [onDate, setOnDate] = useState('');
+  const validity = useCredentialValidity(tenantId, personId, onDate);
   const [holding, setHolding] = useState<{ kind: ReasonKind; credential: Credential } | null>(null);
-  const rows = credentials.data ?? [];
+  const rows = credentialChains(credentials.data ?? []).flat();
+  const byId = new Map(rows.map((row) => [row.id, row]));
 
   return (
     <section className="mt-8">
@@ -49,7 +59,22 @@ export function CredentialsSection({
           </Button>
         )}
       </div>
-      <ErrorBox error={credentials.error ?? open.error ?? reinstate.error} />
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+        <label htmlFor="valid-on" className="text-muted-foreground">
+          Berlaku pada tanggal
+        </label>
+        <Input id="valid-on" type="date" className="w-40" value={onDate} onChange={(event) => setOnDate(event.target.value)} />
+        {onDate && validity.data && (
+          <span>
+            {validity.data.credentials.length === 0
+              ? 'Tidak ada kredensial yang berlaku.'
+              : validity.data.credentials
+                  .map((row) => `${row.credentialType.name}${row.number ? ` (${row.number})` : ''}`)
+                  .join(', ')}
+          </span>
+        )}
+      </div>
+      <ErrorBox error={credentials.error ?? open.error ?? reinstate.error ?? validity.error} />
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -86,6 +111,14 @@ export function CredentialsSection({
                   <TableCell className="max-w-40 break-words whitespace-normal">
                     <span className="font-medium">{row.credentialType.name}</span>
                     <div className="text-muted-foreground text-xs">aturan versi {row.policyVersion}</div>
+                    {row.supersedesId && (
+                      <div className="text-muted-foreground text-xs">
+                        memperpanjang {byId.get(row.supersedesId)?.number ?? 'kredensial sebelumnya'}
+                      </div>
+                    )}
+                    {row.renewedById && row.status !== 'SUPERSEDED' && (
+                      <div className="text-muted-foreground text-xs">perpanjangan menunggu</div>
+                    )}
                   </TableCell>
                   <TableCell className="max-w-32 break-all whitespace-normal">{row.number ?? '–'}</TableCell>
                   <TableCell className="whitespace-nowrap">{formatDay(row.issueDate)}</TableCell>
@@ -110,7 +143,8 @@ export function CredentialsSection({
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
-                    {canHold && ['ACTIVE', 'SUSPENDED'].includes(row.status) && (
+                    {((canHold && ['ACTIVE', 'SUSPENDED'].includes(row.status)) ||
+                      (canManage && row.status === 'ACTIVE' && !row.renewedById)) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" aria-label={`Aksi untuk ${row.credentialType.name}`}>
@@ -118,7 +152,10 @@ export function CredentialsSection({
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          {row.status === 'ACTIVE' ? (
+                          {canManage && row.status === 'ACTIVE' && !row.renewedById && (
+                            <DropdownMenuItem onSelect={() => setRenewing(row)}>Perpanjang</DropdownMenuItem>
+                          )}
+                          {!canHold ? null : row.status === 'ACTIVE' ? (
                             <DropdownMenuItem onSelect={() => setHolding({ kind: 'suspend', credential: row })}>
                               Tangguhkan
                             </DropdownMenuItem>
@@ -131,9 +168,11 @@ export function CredentialsSection({
                               Aktifkan kembali
                             </DropdownMenuItem>
                           )}
-                          <DropdownMenuItem variant="destructive" onSelect={() => setHolding({ kind: 'revoke', credential: row })}>
-                            Cabut
-                          </DropdownMenuItem>
+                          {canHold && (
+                            <DropdownMenuItem variant="destructive" onSelect={() => setHolding({ kind: 'revoke', credential: row })}>
+                              Cabut
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
@@ -165,7 +204,16 @@ export function CredentialsSection({
         />
       )}
       {canManage && (
-        <CredentialDialog tenantId={tenantId} personId={personId} open={adding} onClose={() => setAdding(false)} />
+        <>
+          <CredentialDialog tenantId={tenantId} personId={personId} open={adding} onClose={() => setAdding(false)} />
+          <CredentialDialog
+            tenantId={tenantId}
+            personId={personId}
+            open={renewing !== null}
+            renewing={renewing}
+            onClose={() => setRenewing(null)}
+          />
+        </>
       )}
     </section>
   );
