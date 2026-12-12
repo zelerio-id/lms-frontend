@@ -18,7 +18,10 @@ invitee sets name and password, then is signed in; there is no public sign-up), 
 `/reset-password?token=…` (password reset by emailed link), the sidebar layout with a user menu and logout, a
 dashboard at `/` that reads `GET /users/me`, a tenant list with a create
 dialog at `/tenants` (platform admin), a tenant page with its access list, invitations and
-audit log at `/tenants/$tenantId` (platform admin, or that tenant's admin), a 404 page, light / dark /
+audit log at `/tenants/$tenantId` (platform admin, or that tenant's admin), the
+Organisation tree at `/tenants/$tenantId/organisations` (platform admin, the
+tenant's admin, or a contractor admin there, who sees only their subtree; the
+route folder is `$tenantId_` so it is not nested in the tenant page), a 404 page, light / dark /
 system theme (switch in the page header), and a command menu (Cmd/Ctrl+K or
 the header's search box) that jumps to any sidebar page or changes the theme.
 

@@ -81,7 +81,22 @@ describe('tenantGroup', () => {
         { role: 'VERIFIER', scopeType: 'TENANT', tenant: { id: 'b', name: 'PT B', slug: 'pt-b' } },
       ),
     );
-    expect(navTargets(groups)).toEqual([{ title: 'Tenant', targets: [{ label: 'PT A', url: '/tenants/a' }] }]);
+    expect(navTargets(groups)).toEqual([
+      {
+        title: 'Tenant',
+        targets: [
+          { label: 'PT A › Ringkasan', url: '/tenants/a' },
+          { label: 'PT A › Organisasi', url: '/tenants/a/organisations' },
+        ],
+      },
+    ]);
+  });
+
+  it("gives a contractor admin their tenant's organisation tree only", () => {
+    const groups = tenantGroup(userWith({ role: 'CONTRACTOR_ADMIN', scopeType: 'ORGANISATION', tenant: tenantA }));
+    expect(navTargets(groups)).toEqual([
+      { title: 'Tenant', targets: [{ label: 'PT A › Organisasi', url: '/tenants/a/organisations' }] },
+    ]);
   });
 
   it('is empty for the platform admin and for a user with no tenant', () => {

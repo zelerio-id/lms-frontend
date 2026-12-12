@@ -14,19 +14,21 @@ export interface RoleAssignment {
   role: Role;
   scopeType: ScopeType;
   scopeId: string | null;
+  /** At ORGANISATION scope, the Organisation scopeId names. */
+  organisation: { id: string; name: string } | null;
   user: PersonRef;
   grantedBy: PersonRef | null;
   createdAt: string;
 }
 
-/** Roles the platform admin can grant tenant-wide until invitations arrive. */
+/** Roles held across the whole tenant; invitations offer these. */
 export const GRANTABLE_ROLES = ['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'AUDITOR'] as const satisfies Role[];
 export type GrantableRole = (typeof GRANTABLE_ROLES)[number];
 
-export interface GrantRoleInput {
-  email: string;
-  role: GrantableRole;
-}
+/** A tenant-wide role, or contractor admin of one Contractor or Subcontractor (and its subtree). */
+export type GrantRoleInput =
+  | { email: string; role: GrantableRole }
+  | { email: string; role: 'CONTRACTOR_ADMIN'; organisationId: string };
 
 const PAGE_SIZE = 20;
 const key = (tenantId: string) => ['tenants', 'detail', tenantId] as const;

@@ -17,6 +17,7 @@ import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedTenantsIndexRouteImport } from './routes/_authenticated/tenants/index'
 import { Route as AuthenticatedTenantsTenantIdRouteImport } from './routes/_authenticated/tenants/$tenantId'
+import { Route as AuthenticatedTenantsTenantIdOrganisationsRouteImport } from './routes/_authenticated/tenants/$tenantId_/organisations'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -59,6 +60,12 @@ const AuthenticatedTenantsTenantIdRoute =
     path: '/tenants/$tenantId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTenantsTenantIdOrganisationsRoute =
+  AuthenticatedTenantsTenantIdOrganisationsRouteImport.update({
+    id: '/tenants/$tenantId_/organisations',
+    path: '/tenants/$tenantId/organisations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -68,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof authSignInRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants/': typeof AuthenticatedTenantsIndexRoute
+  '/tenants/$tenantId/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
 }
 export interface FileRoutesByTo {
   '/accept-invitation': typeof authAcceptInvitationRoute
@@ -77,6 +85,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants': typeof AuthenticatedTenantsIndexRoute
+  '/tenants/$tenantId/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -88,6 +97,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/_authenticated/tenants/': typeof AuthenticatedTenantsIndexRoute
+  '/_authenticated/tenants/$tenantId_/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/tenants/$tenantId'
     | '/tenants/'
+    | '/tenants/$tenantId/organisations'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/accept-invitation'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/'
     | '/tenants/$tenantId'
     | '/tenants'
+    | '/tenants/$tenantId/organisations'
   id:
     | '__root__'
     | '/_authenticated'
@@ -118,6 +130,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/tenants/$tenantId'
     | '/_authenticated/tenants/'
+    | '/_authenticated/tenants/$tenantId_/organisations'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -186,6 +199,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tenants/$tenantId_/organisations': {
+      id: '/_authenticated/tenants/$tenantId_/organisations'
+      path: '/tenants/$tenantId/organisations'
+      fullPath: '/tenants/$tenantId/organisations'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdOrganisationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -193,12 +213,15 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedTenantsTenantIdRoute: typeof AuthenticatedTenantsTenantIdRoute
   AuthenticatedTenantsIndexRoute: typeof AuthenticatedTenantsIndexRoute
+  AuthenticatedTenantsTenantIdOrganisationsRoute: typeof AuthenticatedTenantsTenantIdOrganisationsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedTenantsTenantIdRoute: AuthenticatedTenantsTenantIdRoute,
   AuthenticatedTenantsIndexRoute: AuthenticatedTenantsIndexRoute,
+  AuthenticatedTenantsTenantIdOrganisationsRoute:
+    AuthenticatedTenantsTenantIdOrganisationsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

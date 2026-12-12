@@ -84,6 +84,9 @@ export function AccessSection({
                 </TableCell>
                 <TableCell>
                   <Badge variant="secondary">{roleLabel(assignment.role)}</Badge>
+                  {assignment.organisation && (
+                    <div className="text-muted-foreground mt-1 text-xs">{assignment.organisation.name}</div>
+                  )}
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {assignment.grantedBy ? (assignment.grantedBy.name ?? assignment.grantedBy.email) : 'Sistem'}

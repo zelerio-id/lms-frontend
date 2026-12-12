@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Network } from 'lucide-react';
 import { useState } from 'react';
 import { useTenant, useTenantAuditEvents } from '@/api/tenants';
 import { ErrorBox } from '@/components/error-box';
@@ -53,11 +53,19 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           {tenant.data ? (
             <>
               <h2 className="text-2xl font-bold tracking-tight">{tenant.data.name}</h2>
-              <div className="mt-1 flex items-center gap-2">
+              <div className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="text-muted-foreground font-mono text-sm">{tenant.data.slug}</span>
                 <Badge variant={tenant.data.active ? 'secondary' : 'outline'}>
                   {tenant.data.active ? 'Aktif' : 'Nonaktif'}
                 </Badge>
+                <Link
+                  to="/tenants/$tenantId/organisations"
+                  params={{ tenantId }}
+                  className="text-primary ml-2 inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                >
+                  <Network className="size-4" aria-hidden />
+                  Organisasi
+                </Link>
               </div>
             </>
           ) : (

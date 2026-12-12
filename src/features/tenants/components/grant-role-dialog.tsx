@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { GRANTABLE_ROLES, useGrantRole } from '@/api/access';
+import { ORGANISATION_TYPE_LABELS, useOrganisations } from '@/api/organisations';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import {
@@ -32,20 +33,39 @@ import { ApiError } from '@/lib/api';
 import { ERROR_MESSAGES } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
 
-const schema = z.object({
-  email: z.string().trim().email('Masukkan email yang valid.'),
-  role: z.enum(GRANTABLE_ROLES, { message: 'Pilih peran.' }),
-});
+const ROLES = [...GRANTABLE_ROLES, 'CONTRACTOR_ADMIN'] as const;
+
+const schema = z
+  .object({
+    email: z.string().trim().email('Masukkan email yang valid.'),
+    role: z.enum(ROLES, { message: 'Pilih peran.' }),
+    organisationId: z.string().optional(),
+  })
+  .refine((values) => values.role !== 'CONTRACTOR_ADMIN' || !!values.organisationId, {
+    path: ['organisationId'],
+    message: 'Pilih organisasi.',
+  });
 type Values = z.infer<typeof schema>;
 
 /** Errors shown on a field rather than in the box. */
-const FIELD_ERRORS = { USER_NOT_FOUND: 'email', ROLE_ALREADY_ASSIGNED: 'role' } as const;
+const FIELD_ERRORS = {
+  USER_NOT_FOUND: 'email',
+  ROLE_ALREADY_ASSIGNED: 'role',
+  ORGANISATION_NOT_FOUND: 'organisationId',
+  ORGANISATION_INACTIVE: 'organisationId',
+} as const;
 
 /** Platform admin: gives an existing account a role in this tenant. */
 export function GrantRoleDialog({ tenantId, tenantName }: { tenantId: string; tenantName: string }) {
   const [open, setOpen] = useState(false);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '' } });
   const grant = useGrantRole(tenantId);
+  const role = form.watch('role');
+  const organisations = useOrganisations(tenantId);
+  // A contractor admin runs a Contractor or Subcontractor and everything beneath it.
+  const scopeChoices = (organisations.data ?? []).filter(
+    (organisation) => organisation.type !== 'IUP_HOLDER' && organisation.active,
+  );
 
   function reset(next: boolean) {
     setOpen(next);
@@ -55,10 +75,13 @@ export function GrantRoleDialog({ tenantId, tenantName }: { tenantId: string; te
     }
   }
 
-  function submit(values: Values) {
-    grant.mutate(values, {
+  function submit({ email, role, organisationId }: Values) {
+    const input =
+      role === 'CONTRACTOR_ADMIN' ? { email, role, organisationId: organisationId! } : { email, role };
+    grant.mutate(input, {
       onSuccess: (assignment) => {
-        toast.success(`${assignment.user.email} sekarang ${roleLabel(assignment.role)}.`);
+        const where = assignment.organisation ? ` ${assignment.organisation.name}` : '';
+        toast.success(`${assignment.user.email} sekarang ${roleLabel(assignment.role)}${where}.`);
         reset(false);
       },
       onError: (error) => {
@@ -121,18 +144,50 @@ export function GrantRoleDialog({ tenantId, tenantName }: { tenantId: string; te
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {GRANTABLE_ROLES.map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {roleLabel(role)}
+                      {ROLES.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {roleLabel(option)}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormDescription>Berlaku untuk seluruh tenant.</FormDescription>
+                  <FormDescription>
+                    {role === 'CONTRACTOR_ADMIN'
+                      ? 'Untuk organisasi yang dipilih beserta subkontraktor di bawahnya.'
+                      : 'Berlaku untuk seluruh tenant.'}
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
+            {role === 'CONTRACTOR_ADMIN' && (
+              <FormField
+                control={form.control}
+                name="organisationId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Organisasi</FormLabel>
+                    <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue
+                            placeholder={scopeChoices.length ? 'Pilih kontraktor atau subkontraktor' : 'Belum ada kontraktor'}
+                          />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {scopeChoices.map((organisation) => (
+                          <SelectItem key={organisation.id} value={organisation.id}>
+                            {organisation.name} · {ORGANISATION_TYPE_LABELS[organisation.type]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <ErrorBox error={boxError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => reset(false)}>

@@ -9,6 +9,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'invitation.accepted': 'Undangan diterima',
   'invitation.cancelled': 'Undangan dibatalkan',
   'user.password_reset': 'Kata sandi diatur ulang',
+  'organisation.created': 'Organisasi ditambahkan',
+  'organisation.updated': 'Organisasi diubah',
 };
 
 /** An unknown action (from a newer backend) shows as its raw code. */
@@ -20,6 +22,12 @@ interface RoleSnapshot {
   role?: string;
   email?: string;
   user?: { email?: string };
+  organisation?: { name?: string } | null;
+}
+
+interface OrganisationSnapshot {
+  name?: string;
+  active?: boolean;
 }
 
 /**
@@ -29,11 +37,24 @@ interface RoleSnapshot {
 export function auditEventDetail(event: { action: string; before: unknown; after: unknown }): string {
   if (event.action === 'role.granted' || event.action === 'role.revoked') {
     const snapshot = (event.action === 'role.granted' ? event.after : event.before) as RoleSnapshot | null;
-    return [snapshot?.role && roleLabel(snapshot.role), snapshot?.user?.email].filter(Boolean).join(' · ');
+    return [snapshot?.role && roleLabel(snapshot.role), snapshot?.organisation?.name, snapshot?.user?.email]
+      .filter(Boolean)
+      .join(' · ');
   }
   if (event.action.startsWith('invitation.')) {
     const snapshot = (event.action === 'invitation.cancelled' ? event.before : event.after) as RoleSnapshot | null;
     return [snapshot?.role && roleLabel(snapshot.role), snapshot?.email].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'organisation.created') {
+    return (event.after as OrganisationSnapshot | null)?.name ?? '';
+  }
+  if (event.action === 'organisation.updated') {
+    const before = (event.before ?? {}) as OrganisationSnapshot;
+    const after = (event.after ?? {}) as OrganisationSnapshot;
+    const parts: string[] = [];
+    if (after.name !== undefined) parts.push(`${before.name ?? '?'} → ${after.name}`);
+    if (after.active !== undefined) parts.push(after.active ? 'Diaktifkan lagi' : 'Dinonaktifkan');
+    return parts.join(' · ');
   }
   return '';
 }

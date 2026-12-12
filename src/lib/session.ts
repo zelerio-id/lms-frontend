@@ -17,6 +17,8 @@ export interface UserRole {
   /** Null at PLATFORM scope. */
   tenant: { id: string; name: string; slug: string } | null;
   scopeId: string | null;
+  /** At ORGANISATION scope, the Organisation scopeId names. Absent in sessions stored before it existed. */
+  organisation?: { id: string; name: string } | null;
 }
 
 export interface User {

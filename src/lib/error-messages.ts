@@ -34,6 +34,15 @@ export const ERROR_MESSAGES: Record<string, string> = {
   INVITATION_NOT_PENDING: 'Undangan ini sudah tidak aktif.',
   MAIL_SEND_FAILED: 'Email gagal dikirim. Undangan tidak dibuat; coba lagi sebentar.',
 
+  // Organisations
+  ORGANISATION_NOT_FOUND: 'Organisasi tidak ditemukan atau di luar cakupanmu.',
+  ORGANISATION_NAME_TAKEN: 'Sudah ada organisasi dengan nama ini di tenant ini.',
+  ORGANISATION_PARENT_INVALID: 'Jenis organisasi ini tidak bisa ditempatkan di bawah induk tersebut.',
+  ORGANISATION_PARENT_INACTIVE: 'Organisasi induknya nonaktif. Aktifkan induknya dulu.',
+  ORGANISATION_HAS_ACTIVE_CHILDREN: 'Masih ada subkontraktor aktif di bawahnya. Nonaktifkan mereka dulu.',
+  ORGANISATION_IS_IUP_HOLDER: 'Pemegang IUP tidak bisa dinonaktifkan.',
+  ORGANISATION_INACTIVE: 'Organisasi ini nonaktif.',
+
   // Password reset
   PASSWORD_RESET_NOT_FOUND: 'Tautan tidak berlaku. Pakai tautan terbaru dari email, atau minta tautan baru.',
   PASSWORD_RESET_EXPIRED: 'Tautan ini sudah kedaluwarsa. Minta tautan baru.',

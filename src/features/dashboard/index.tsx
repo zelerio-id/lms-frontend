@@ -49,6 +49,18 @@ export function Dashboard() {
                     {me.data.roles.map((grant) => (
                       <li key={grant.id}>
                         <span className="font-medium">{roleLabel(grant.role)}</span>
+                        {grant.organisation && grant.tenant && (
+                          <>
+                            {' · '}
+                            <Link
+                              to="/tenants/$tenantId/organisations"
+                              params={{ tenantId: grant.tenant.id }}
+                              className="underline-offset-4 hover:underline"
+                            >
+                              {grant.organisation.name}
+                            </Link>
+                          </>
+                        )}
                         {grant.tenant && (
                           <>
                             {' · '}

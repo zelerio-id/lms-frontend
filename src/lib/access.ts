@@ -33,6 +33,19 @@ export function canViewTenant(user: User | undefined, tenantId: string): boolean
   return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN']);
 }
 
+/**
+ * May open a tenant's Organisation tree: the platform admin, the tenant's
+ * admin (all of it) or a contractor admin there (their subtree). Mirrors the API.
+ */
+export function canViewOrganisations(user: User | undefined, tenantId: string): boolean {
+  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN']);
+}
+
+/** Sees and changes the whole tree, not just a subtree. */
+export function canManageAllOrganisations(user: User | undefined, tenantId: string): boolean {
+  return canViewTenant(user, tenantId);
+}
+
 /** The Tenants where the user holds one of `roles`, once each, in grant order. */
 export function tenantsWhere(user: User | undefined, roles: readonly Role[]) {
   const seen = new Map<string, { id: string; name: string; slug: string }>();

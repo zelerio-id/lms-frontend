@@ -38,4 +38,24 @@ describe('auditEventDetail', () => {
   it('adds nothing for other actions', () => {
     expect(auditEventDetail({ action: 'tenant.created', before: null, after: { id: 'x' } })).toBe('');
   });
+
+  it('names the organisation of a contractor admin grant', () => {
+    const grant = { role: 'CONTRACTOR_ADMIN', organisation: { name: 'PT Bumi' }, user: { email: 'b@example.com' } };
+    expect(auditEventDetail({ action: 'role.granted', before: null, after: grant })).toBe(
+      'Admin kontraktor · PT Bumi · b@example.com',
+    );
+  });
+
+  it('describes organisation changes', () => {
+    expect(auditEventDetail({ action: 'organisation.created', before: null, after: { name: 'PT Bumi' } })).toBe(
+      'PT Bumi',
+    );
+    expect(
+      auditEventDetail({
+        action: 'organisation.updated',
+        before: { name: 'PT Bumi', active: true },
+        after: { name: 'PT Bumi Jaya', active: false },
+      }),
+    ).toBe('PT Bumi → PT Bumi Jaya · Dinonaktifkan');
+  });
 });

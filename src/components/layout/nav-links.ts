@@ -1,6 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router';
 import { Building2 } from 'lucide-react';
-import { hasRole, isPlatformAdmin, tenantsWhere } from '@/lib/access';
+import { canViewTenant, hasRole, isPlatformAdmin, tenantsWhere } from '@/lib/access';
 import type { User } from '@/lib/session';
 import { sidebarData } from './data/sidebar-data';
 import type { NavGroup, NavItem } from './types';
@@ -42,21 +42,30 @@ export function visibleGroups(groups: NavGroup[], user: User | undefined): NavGr
 }
 
 /**
- * One entry per Tenant the user administers. The platform admin reaches every
- * Tenant through the list instead, so gets none.
+ * One entry per Tenant the user administers: its overview and Organisation
+ * tree for a tenant admin, the Organisation tree (their subtree) for a
+ * contractor admin. The platform admin reaches every Tenant through the list
+ * instead, so gets none.
  */
 export function tenantGroup(user: User | undefined): NavGroup[] {
   if (isPlatformAdmin(user)) return [];
-  const tenants = tenantsWhere(user, ['TENANT_ADMIN']);
+  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN']);
   if (tenants.length === 0) return [];
+  // Concrete paths: the menu has no params to fill in.
+  const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'] });
+  const organisations = (id: string) => ({
+    title: 'Organisasi',
+    url: `/tenants/${id}/organisations` as LinkProps['to'],
+  });
   return [
     {
       title: 'Tenant',
       items: tenants.map((tenant) => ({
         title: tenant.name,
-        // A concrete path: the menu has no params to fill in.
-        url: `/tenants/${tenant.id}` as LinkProps['to'],
         icon: Building2,
+        items: canViewTenant(user, tenant.id)
+          ? [overview(tenant.id), organisations(tenant.id)]
+          : [organisations(tenant.id)],
       })),
     },
   ];
