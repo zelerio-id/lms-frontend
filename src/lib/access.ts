@@ -43,10 +43,20 @@ export function canViewOrganisations(user: User | undefined, tenantId: string): 
 
 /**
  * May open a tenant's Persons: the platform admin, the tenant's admin, a
- * contractor admin there (their subtree) or a verifier (read only). Mirrors the API.
+ * contractor admin there (their subtree), a verifier or an approver (read only). Mirrors the API.
  */
 export function canViewPersons(user: User | undefined, tenantId: string): boolean {
-  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER']);
+  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']);
+}
+
+/** Endorses verified Credentials: an approver, or the platform admin. */
+export function canEndorse(user: User | undefined, tenantId: string): boolean {
+  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['APPROVER']);
+}
+
+/** Suspends, reinstates and revokes Credentials: approvers and tenant admins. */
+export function canHoldCredentials(user: User | undefined, tenantId: string): boolean {
+  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'APPROVER']);
 }
 
 /** Registers and changes Persons and their Engagements; a verifier only reads. */

@@ -1,6 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router';
 import { Building2 } from 'lucide-react';
-import { canViewOrganisations, canViewTenant, hasRole, isPlatformAdmin, tenantsWhere } from '@/lib/access';
+import { canViewOrganisations, canViewTenant, hasRole, hasRoleIn, isPlatformAdmin, tenantsWhere } from '@/lib/access';
 import type { User } from '@/lib/session';
 import { sidebarData } from './data/sidebar-data';
 import type { NavGroup, NavItem } from './types';
@@ -49,7 +49,7 @@ export function visibleGroups(groups: NavGroup[], user: User | undefined): NavGr
  */
 export function tenantGroup(user: User | undefined): NavGroup[] {
   if (isPlatformAdmin(user)) return [];
-  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER']);
+  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']);
   if (tenants.length === 0) return [];
   // Concrete paths: the menu has no params to fill in.
   const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'] });
@@ -59,6 +59,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   });
   const organisations = page('Organisasi', 'organisations');
   const persons = page('Pekerja', 'persons');
+  const endorsement = page('Pengesahan kredensial', 'credential-endorsement');
   // Master data is the tenant admin's; a contractor admin only has their subtree.
   const masterData = [
     page('Verifikasi kredensial', 'credential-verification'),
@@ -70,11 +71,15 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
       items: tenants.map((tenant) => ({
         title: tenant.name,
         icon: Building2,
-        items: canViewTenant(user, tenant.id)
-          ? [overview(tenant.id), organisations(tenant.id), persons(tenant.id), ...masterData.map((link) => link(tenant.id))]
-          : canViewOrganisations(user, tenant.id)
-            ? [organisations(tenant.id), persons(tenant.id)]
-            : [persons(tenant.id)],
+        items: [
+          ...(canViewTenant(user, tenant.id)
+            ? [overview(tenant.id), organisations(tenant.id), persons(tenant.id), ...masterData.map((link) => link(tenant.id))]
+            : canViewOrganisations(user, tenant.id)
+              ? [organisations(tenant.id), persons(tenant.id)]
+              : [persons(tenant.id)]),
+          // An approver endorses; the entry sits beside the workers.
+          ...(hasRoleIn(user, tenant.id, ['APPROVER']) ? [endorsement(tenant.id)] : []),
+        ],
       })),
     },
   ];

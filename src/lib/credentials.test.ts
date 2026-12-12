@@ -18,11 +18,16 @@ describe('isExpired', () => {
 
 describe('credentialBadge', () => {
   it('shows what the status and date say', () => {
-    expect(credentialBadge('PENDING', '2020-01-01', '2026-12-12').label).toBe('Menunggu verifikasi');
-    expect(credentialBadge('REJECTED', null, '2026-12-12').label).toBe('Ditolak');
-    expect(credentialBadge('ACTIVE', '2027-01-01', '2026-12-12').label).toBe('Aktif');
-    expect(credentialBadge('ACTIVE', null, '2026-12-12').label).toBe('Aktif');
-    expect(credentialBadge('ACTIVE', '2026-12-11', '2026-12-12')).toEqual({ label: 'Kedaluwarsa', variant: 'destructive' });
+    expect(credentialBadge('PENDING', '2020-01-01', 'VERIFICATION', '2026-12-12').label).toBe('Menunggu verifikasi');
+    expect(credentialBadge('REJECTED', null, null, '2026-12-12').label).toBe('Ditolak');
+    expect(credentialBadge('ACTIVE', '2027-01-01', null, '2026-12-12').label).toBe('Aktif');
+    expect(credentialBadge('ACTIVE', null, null, '2026-12-12').label).toBe('Aktif');
+    expect(credentialBadge('PENDING', null, 'ENDORSEMENT', '2026-12-12').label).toBe('Menunggu pengesahan');
+    expect(credentialBadge('SUSPENDED', '2027-01-01', null, '2026-12-12')).toEqual({ label: 'Ditangguhkan', variant: 'outline' });
+    expect(credentialBadge('REVOKED', null, null, '2026-12-12')).toEqual({ label: 'Dicabut', variant: 'destructive' });
+    // A held or revoked one past its date is not "expired": the hold is what matters.
+    expect(credentialBadge('REVOKED', '2020-01-01', null, '2026-12-12').label).toBe('Dicabut');
+    expect(credentialBadge('ACTIVE', '2026-12-11', null, '2026-12-12')).toEqual({ label: 'Kedaluwarsa', variant: 'destructive' });
   });
 });
 

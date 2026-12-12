@@ -1,28 +1,41 @@
-import { FileText, Plus } from 'lucide-react';
+import { FileText, MoreHorizontal, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { useOpenAttachment } from '@/api/attachments';
-import { usePersonCredentials } from '@/api/credentials';
+import { usePersonCredentials, useReinstateCredential, type Credential } from '@/api/credentials';
 import { ErrorBox } from '@/components/error-box';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { credentialBadge, formatDay } from '@/lib/credentials';
 import { CredentialDialog } from './credential-dialog';
+import { ReasonDialog, type ReasonKind } from './reason-dialog';
 
 /** A worker's Credentials with status badges; a rejection shows its reason to whoever entered it. */
 export function CredentialsSection({
   tenantId,
   personId,
   canManage,
+  canHold = false,
 }: {
   tenantId: string;
   personId: string;
   canManage: boolean;
+  /** Approvers and tenant admins can suspend, reinstate and revoke. */
+  canHold?: boolean;
 }) {
   const credentials = usePersonCredentials(tenantId, personId);
   const open = useOpenAttachment(tenantId);
+  const reinstate = useReinstateCredential(tenantId);
   const [adding, setAdding] = useState(false);
+  const [holding, setHolding] = useState<{ kind: ReasonKind; credential: Credential } | null>(null);
   const rows = credentials.data ?? [];
 
   return (
@@ -36,7 +49,7 @@ export function CredentialsSection({
           </Button>
         )}
       </div>
-      <ErrorBox error={credentials.error ?? open.error} />
+      <ErrorBox error={credentials.error ?? open.error ?? reinstate.error} />
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -67,7 +80,7 @@ export function CredentialsSection({
               </TableRow>
             )}
             {rows.map((row) => {
-              const badge = credentialBadge(row.status, row.expiryDate);
+              const badge = credentialBadge(row.status, row.expiryDate, row.awaiting);
               return (
                 <TableRow key={row.id}>
                   <TableCell className="max-w-40 break-words whitespace-normal">
@@ -85,8 +98,45 @@ export function CredentialsSection({
                     {row.status === 'REJECTED' && row.rejectionReason && (
                       <div className="text-destructive mt-1 text-sm break-words">Alasan: {row.rejectionReason}</div>
                     )}
+                    {(row.status === 'SUSPENDED' || row.status === 'REVOKED') && row.statusReason && (
+                      <div className="text-muted-foreground mt-1 text-sm break-words">
+                        Alasan: {row.statusReason}
+                        {row.statusChangedBy && ` (${row.statusChangedBy.name})`}
+                      </div>
+                    )}
+                    {row.endorsedBy && (
+                      <div className="text-muted-foreground mt-1 text-xs">Disahkan oleh {row.endorsedBy.name}</div>
+                    )}
                   </TableCell>
                   <TableCell>
+                    <div className="flex justify-end gap-1">
+                    {canHold && ['ACTIVE', 'SUSPENDED'].includes(row.status) && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" aria-label={`Aksi untuk ${row.credentialType.name}`}>
+                            <MoreHorizontal />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {row.status === 'ACTIVE' ? (
+                            <DropdownMenuItem onSelect={() => setHolding({ kind: 'suspend', credential: row })}>
+                              Tangguhkan
+                            </DropdownMenuItem>
+                          ) : (
+                            <DropdownMenuItem
+                              onSelect={() =>
+                                reinstate.mutate(row.id, { onSuccess: () => toast.success('Kredensial diaktifkan kembali.') })
+                              }
+                            >
+                              Aktifkan kembali
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem variant="destructive" onSelect={() => setHolding({ kind: 'revoke', credential: row })}>
+                            Cabut
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                     {row.attachment && (
                       <Button
                         variant="ghost"
@@ -98,6 +148,7 @@ export function CredentialsSection({
                         <FileText />
                       </Button>
                     )}
+                    </div>
                   </TableCell>
                 </TableRow>
               );
@@ -105,6 +156,14 @@ export function CredentialsSection({
           </TableBody>
         </Table>
       </div>
+      {holding && (
+        <ReasonDialog
+          tenantId={tenantId}
+          kind={holding.kind}
+          credential={holding.credential}
+          onClose={() => setHolding(null)}
+        />
+      )}
       {canManage && (
         <CredentialDialog tenantId={tenantId} personId={personId} open={adding} onClose={() => setAdding(false)} />
       )}

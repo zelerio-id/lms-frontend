@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, BadgeCheck, Briefcase, ClipboardCheck, MapPin, Network, Truck, Users } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Briefcase, ClipboardCheck, Stamp, MapPin, Network, Truck, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTenant, useTenantAuditEvents } from '@/api/tenants';
 import { ErrorBox } from '@/components/error-box';
@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { invitableRoles, isPlatformAdmin } from '@/lib/access';
+import { canEndorse, invitableRoles, isPlatformAdmin } from '@/lib/access';
 import { auditActionLabel, auditEventDetail } from '@/lib/audit-actions';
 import { useSession } from '@/lib/use-session';
 import { AccessSection } from './components/access-section';
@@ -27,6 +27,7 @@ const TENANT_PAGES = [
   { to: '/tenants/$tenantId/organisations', label: 'Organisasi', icon: Network },
   { to: '/tenants/$tenantId/persons', label: 'Pekerja', icon: Users },
   { to: '/tenants/$tenantId/credential-verification', label: 'Verifikasi kredensial', icon: ClipboardCheck },
+  { to: '/tenants/$tenantId/credential-endorsement', label: 'Pengesahan kredensial', icon: Stamp },
   { to: '/tenants/$tenantId/credential-types', label: 'Jenis kredensial', icon: BadgeCheck },
   { to: '/tenants/$tenantId/sites', label: 'Site dan area', icon: MapPin },
   { to: '/tenants/$tenantId/positions', label: 'Posisi', icon: Briefcase },
@@ -70,7 +71,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                 <Badge variant={tenant.data.active ? 'secondary' : 'outline'}>
                   {tenant.data.active ? 'Aktif' : 'Nonaktif'}
                 </Badge>
-                {TENANT_PAGES.map(({ to, label, icon: Icon }) => (
+                {TENANT_PAGES.filter(({ to }) => to !== '/tenants/$tenantId/credential-endorsement' || canEndorse(user, tenantId)).map(({ to, label, icon: Icon }) => (
                   <Link
                     key={to}
                     to={to}

@@ -21,6 +21,10 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'credential.created': 'Kredensial ditambahkan',
   'credential.verified': 'Kredensial diverifikasi',
   'credential.rejected': 'Kredensial ditolak',
+  'credential.endorsed': 'Kredensial disahkan',
+  'credential.suspended': 'Kredensial ditangguhkan',
+  'credential.reinstated': 'Kredensial diaktifkan kembali',
+  'credential.revoked': 'Kredensial dicabut',
   'credential_type.created': 'Jenis kredensial ditambahkan',
   'credential_type.updated': 'Jenis kredensial diubah',
   'validity_policy.created': 'Aturan masa berlaku ditambahkan',
@@ -146,7 +150,15 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     if ('endDate' in after) parts.push(`Selesai ${before.endDate ?? 'terbuka'} → ${after.endDate ?? 'terbuka'}`);
     return [after.person, ...parts].filter(Boolean).join(' · ');
   }
-  if (event.action === 'credential.created' || event.action === 'credential.verified' || event.action === 'credential.rejected') {
+  if (
+    event.action === 'credential.created' ||
+    event.action === 'credential.verified' ||
+    event.action === 'credential.rejected' ||
+    event.action === 'credential.endorsed' ||
+    event.action === 'credential.suspended' ||
+    event.action === 'credential.reinstated' ||
+    event.action === 'credential.revoked'
+  ) {
     const after = (event.after ?? {}) as {
       person?: string;
       credentialType?: string;

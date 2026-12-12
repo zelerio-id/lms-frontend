@@ -12,12 +12,12 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
-import { RejectDialog } from './components/reject-dialog';
+import { ReasonDialog } from './components/reason-dialog';
 
 /** The tenant admin's queue: Credentials entered by contractors, waiting to be checked against their scan. */
 export function CredentialVerification({ tenantId }: { tenantId: string }) {
   const [page, setPage] = useState(1);
-  const queue = useCredentialList(tenantId, { status: 'PENDING', page });
+  const queue = useCredentialList(tenantId, { awaiting: 'VERIFICATION', page });
   const verify = useVerifyCredential(tenantId);
   const open = useOpenAttachment(tenantId);
   const [rejecting, setRejecting] = useState<Credential | null>(null);
@@ -137,7 +137,7 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
         </div>
         {meta && <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
       </Main>
-      <RejectDialog tenantId={tenantId} credential={rejecting} onClose={() => setRejecting(null)} />
+      <ReasonDialog tenantId={tenantId} kind="reject" credential={rejecting} onClose={() => setRejecting(null)} />
     </>
   );
 }

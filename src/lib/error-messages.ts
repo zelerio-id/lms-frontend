@@ -81,6 +81,10 @@ export const ERROR_MESSAGES: Record<string, string> = {
   // Credentials
   CREDENTIAL_NOT_FOUND: 'Kredensial tidak ditemukan atau di luar cakupanmu.',
   CREDENTIAL_NOT_PENDING: 'Kredensial ini sudah diputuskan, tidak lagi menunggu verifikasi.',
+  CREDENTIAL_NOT_AWAITING_ENDORSEMENT: 'Kredensial ini tidak sedang menunggu pengesahan.',
+  CREDENTIAL_NOT_ACTIVE: 'Hanya kredensial yang aktif yang bisa ditangguhkan.',
+  CREDENTIAL_NOT_SUSPENDED: 'Kredensial ini tidak sedang ditangguhkan.',
+  CREDENTIAL_NOT_REVOCABLE: 'Hanya kredensial yang aktif atau ditangguhkan yang bisa dicabut.',
   CREDENTIAL_TYPE_NO_RULE: 'Jenis kredensial ini belum punya aturan masa berlaku yang berlaku.',
   ATTACHMENT_REQUIRED: 'Jenis ini wajib dilampiri scan dokumen.',
   EXPIRY_BEFORE_ISSUE: 'Tanggal kedaluwarsa tidak boleh sebelum tanggal terbit.',

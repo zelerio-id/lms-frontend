@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import type { CredentialStatus } from '@/lib/credentials';
+import type { Awaiting, CredentialStatus } from '@/lib/credentials';
 
 /** Backend `Credential`. Dates are `YYYY-MM-DD`; `expiryDate` null means it never expires. */
 export interface Credential {
@@ -19,6 +19,15 @@ export interface Credential {
   enteredBy: { id: string; name: string };
   verifiedBy: { id: string; name: string } | null;
   verifiedAt: string | null;
+  /** What a pending Credential waits for; null once decided. */
+  awaiting: Awaiting | null;
+  endorsementRequired: boolean;
+  endorsedBy: { id: string; name: string } | null;
+  endorsedAt: string | null;
+  /** Why it is suspended or revoked. */
+  statusReason: string | null;
+  statusChangedBy: { id: string; name: string } | null;
+  statusChangedAt: string | null;
   rejectionReason: string | null;
   createdAt: string;
 }
@@ -42,13 +51,13 @@ export function usePersonCredentials(tenantId: string, personId: string) {
   });
 }
 
-/** The verification queue: `status` PENDING, oldest first. */
-export function useCredentialList(tenantId: string, params: { status?: CredentialStatus; page: number }) {
+/** The queues (`awaiting` VERIFICATION or ENDORSEMENT), oldest first. */
+export function useCredentialList(tenantId: string, params: { status?: CredentialStatus; awaiting?: Awaiting; page: number }) {
   return useQuery({
-    queryKey: [...root(tenantId), 'list', params.status ?? 'all', params.page],
+    queryKey: [...root(tenantId), 'list', params.status ?? 'all', params.awaiting ?? 'any', params.page],
     queryFn: () =>
       api<Credential[]>(`/tenants/${tenantId}/credentials`, {
-        query: { status: params.status, page: params.page, limit: 20 },
+        query: { status: params.status, awaiting: params.awaiting, page: params.page, limit: 20 },
       }),
     placeholderData: keepPreviousData,
   });
@@ -84,6 +93,39 @@ export function useRejectCredential(tenantId: string) {
     mutationFn: async (input: { credentialId: string; reason: string }) =>
       (
         await api<Credential>(`/tenants/${tenantId}/credentials/${input.credentialId}/reject`, {
+          method: 'POST',
+          body: { reason: input.reason },
+        })
+      ).data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useEndorseCredential(tenantId: string) {
+  const invalidate = useInvalidate(tenantId);
+  return useMutation({
+    mutationFn: async (credentialId: string) =>
+      (await api<Credential>(`/tenants/${tenantId}/credentials/${credentialId}/endorse`, { method: 'POST' })).data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useReinstateCredential(tenantId: string) {
+  const invalidate = useInvalidate(tenantId);
+  return useMutation({
+    mutationFn: async (credentialId: string) =>
+      (await api<Credential>(`/tenants/${tenantId}/credentials/${credentialId}/reinstate`, { method: 'POST' })).data,
+    onSuccess: invalidate,
+  });
+}
+
+/** A suspension (reversible) or a revocation (final): both need a reason. */
+export function useHoldCredential(tenantId: string, kind: 'suspend' | 'revoke') {
+  const invalidate = useInvalidate(tenantId);
+  return useMutation({
+    mutationFn: async (input: { credentialId: string; reason: string }) =>
+      (
+        await api<Credential>(`/tenants/${tenantId}/credentials/${input.credentialId}/${kind}`, {
           method: 'POST',
           body: { reason: input.reason },
         })

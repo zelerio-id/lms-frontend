@@ -184,5 +184,14 @@ describe('auditEventDetail', () => {
       }),
     ).toBe('BK-1 · SIO · alasan: Nomor salah');
     expect(auditEventDetail({ action: 'credential.verified', before: null, after: { person: 'BK-1', credentialType: 'SIO' } })).toBe('BK-1 · SIO');
+    expect(auditActionLabel('credential.endorsed')).toBe('Kredensial disahkan');
+    expect(auditActionLabel('credential.revoked')).toBe('Kredensial dicabut');
+    expect(
+      auditEventDetail({
+        action: 'credential.suspended',
+        before: { status: 'ACTIVE' },
+        after: { person: 'BK-1', credentialType: 'SIO', status: 'SUSPENDED', reason: 'Pelanggaran' },
+      }),
+    ).toBe('BK-1 · SIO · alasan: Pelanggaran');
   });
 });

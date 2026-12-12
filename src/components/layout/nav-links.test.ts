@@ -119,6 +119,19 @@ describe('tenantGroup', () => {
     ]);
   });
 
+  it('gives an approver the workers and the endorsement queue', () => {
+    const groups = tenantGroup(userWith({ role: 'APPROVER', scopeType: 'TENANT', tenant: tenantA }));
+    expect(navTargets(groups)).toEqual([
+      {
+        title: 'Tenant',
+        targets: [
+          { label: 'PT A › Pekerja', url: '/tenants/a/persons' },
+          { label: 'PT A › Pengesahan kredensial', url: '/tenants/a/credential-endorsement' },
+        ],
+      },
+    ]);
+  });
+
   it('is empty for the platform admin and for a user with no tenant', () => {
     expect(tenantGroup(platformAdmin)).toEqual([]);
     expect(tenantGroup(noRole)).toEqual([]);
