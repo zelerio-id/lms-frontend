@@ -100,7 +100,7 @@ export function NamedList({
             )}
             {rows.map((row) => (
               <TableRow key={row.id} className={cn(!row.active && 'text-muted-foreground')}>
-                <TableCell className="font-medium">{row.name}</TableCell>
+                <TableCell className="max-w-48 font-medium break-words whitespace-normal sm:max-w-md">{row.name}</TableCell>
                 <TableCell>
                   <Badge variant={row.active ? 'secondary' : 'outline'}>{row.active ? 'Aktif' : 'Nonaktif'}</Badge>
                 </TableCell>

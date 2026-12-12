@@ -108,7 +108,7 @@ export function Sites({ tenantId }: { tenantId: string }) {
             )}
             {(sites.data ?? []).flatMap((site) => [
               <TableRow key={site.id} className={cn(!site.active && 'text-muted-foreground')}>
-                <TableCell className="font-semibold">{site.name}</TableCell>
+                <TableCell className="max-w-40 font-semibold break-words whitespace-normal sm:max-w-sm">{site.name}</TableCell>
                 <TableCell className="whitespace-nowrap">
                   {SITE_TIME_ZONES[site.timeZone]} <span className="text-muted-foreground">· {site.timeZone}</span>
                 </TableCell>
@@ -133,8 +133,8 @@ export function Sites({ tenantId }: { tenantId: string }) {
               </TableRow>,
               ...areasOf(site.id).map((area) => (
                 <TableRow key={area.id} className={cn(!area.active && 'text-muted-foreground')}>
-                  <TableCell>
-                    <div className="flex items-center gap-2 pl-5">
+                  <TableCell className="max-w-40 break-words whitespace-normal sm:max-w-sm">
+                    <div className="flex items-start gap-2 pl-5">
                       <span className="text-muted-foreground" aria-hidden>
                         └
                       </span>
