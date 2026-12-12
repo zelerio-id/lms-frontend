@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { useComplianceJobs, useComplianceList, useComplianceSummary, useRecomputeCompliance } from '@/api/compliance';
+import { useComplianceJobs, useExpiryRuns, useComplianceList, useComplianceSummary, useRecomputeCompliance } from '@/api/compliance';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -11,12 +11,14 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canViewTenant } from '@/lib/access';
+import { formatDay } from '@/lib/credentials';
 import { COMPLIANCE_STATE_LABELS, COMPLIANCE_STATES, reasonText, type ComplianceState } from '@/lib/compliance';
 import { useSession } from '@/lib/use-session';
 import { StatusBadge } from './components/status-badge';
 
 const JOB_LABELS = { QUEUED: 'Antre', RUNNING: 'Berjalan', DONE: 'Selesai', FAILED: 'Gagal' } as const;
 const SOURCE_LABELS = { REQUIREMENT: 'Perubahan aturan matriks', FULL: 'Hitung ulang semua' } as const;
+const TIME_ZONE_LABELS: Record<string, string> = { 'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT' };
 const timeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Compliance status of every current placement, worst first, with the jobs that keep it up to date. */
@@ -29,6 +31,7 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
   const summary = useComplianceSummary(tenantId);
   const jobs = useComplianceJobs(tenantId, isAdmin);
   const recompute = useRecomputeCompliance(tenantId);
+  const expiryRuns = useExpiryRuns(tenantId, isAdmin);
   const rows = list.data?.data ?? [];
   const running = jobs.data?.some((job) => job.status === 'QUEUED' || job.status === 'RUNNING') ?? false;
   const queryClient = useQueryClient();
@@ -86,6 +89,23 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
                     {job.processed} dari {job.total}
                   </span>
                   {job.error && <span className="text-destructive">{job.error}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {isAdmin && (expiryRuns.data?.length ?? 0) > 0 && (
+          <div className="mb-6 rounded-md border p-3">
+            <h3 className="mb-1 text-sm font-semibold">Pemeriksaan harian</h3>
+            <p className="text-muted-foreground mb-2 text-xs">
+              Dijalankan saat hari lokal tiap zona waktu site dimulai, supaya kredensial yang kedaluwarsa langsung memengaruhi status.
+            </p>
+            <ul className="grid gap-1 text-sm">
+              {expiryRuns.data?.slice(0, 3).map((run) => (
+                <li key={run.id} className="flex flex-wrap gap-x-3">
+                  <span>{formatDay(run.runOn)}</span>
+                  <span className="text-muted-foreground">{TIME_ZONE_LABELS[run.timeZone] ?? run.timeZone}</span>
+                  <span>{run.finishedAt ? `${run.engagements} penempatan, ${run.changed} berubah` : 'Berjalan'}</span>
                 </li>
               ))}
             </ul>

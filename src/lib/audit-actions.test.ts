@@ -100,6 +100,20 @@ describe('auditEventDetail', () => {
     ).toBe('PT Bumi → PT Bumi Jaya · Dinonaktifkan');
   });
 
+  it('describes a status change the daily check made', () => {
+    expect(auditActionLabel('compliance.status_changed')).toBe('Status kepatuhan berubah');
+    expect(
+      auditEventDetail({
+        action: 'compliance.status_changed',
+        before: { state: 'COMPLIANT' },
+        after: { person: 'BK-0001', state: 'NON_COMPLIANT', checkedOn: '2026-12-13' },
+      }),
+    ).toBe('BK-0001 · Patuh → Tidak patuh');
+    expect(auditEventDetail({ action: 'compliance.status_changed', before: { state: 'COMPLIANT' }, after: { person: 'BK-0001', state: null } })).toBe(
+      'BK-0001 · Patuh → tanpa status',
+    );
+  });
+
   it('describes workers and their placements', () => {
     expect(auditActionLabel('person.created')).toBe('Pekerja didaftarkan');
     expect(

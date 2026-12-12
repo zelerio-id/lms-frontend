@@ -1,5 +1,6 @@
 import { formatBytes } from './attachments';
 import { roleLabel } from './access';
+import { COMPLIANCE_STATE_LABELS, type ComplianceState } from './compliance';
 import { categoryLabel, durationText } from './credential-types';
 
 /** Labels for the backend's audit actions (`src/audit/audit-actions.ts` there). */
@@ -26,6 +27,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'credential.reinstated': 'Kredensial diaktifkan kembali',
   'credential.revoked': 'Kredensial dicabut',
   'credential.superseded': 'Kredensial digantikan perpanjangan',
+  'compliance.status_changed': 'Status kepatuhan berubah',
   'compliance.recompute_requested': 'Hitung ulang status kepatuhan diminta',
   'requirement.created': 'Aturan matriks ditambah',
   'requirement.updated': 'Aturan matriks diubah',
@@ -123,6 +125,12 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'attachment.uploaded' || event.action === 'attachment.downloaded') {
     const after = (event.after ?? {}) as { name?: string; sizeBytes?: number };
     return [after.name, after.sizeBytes !== undefined && formatBytes(after.sizeBytes)].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'compliance.status_changed') {
+    const before = (event.before ?? {}) as { state?: ComplianceState | null };
+    const after = (event.after ?? {}) as { person?: string | null; state?: ComplianceState | null };
+    const label = (state?: ComplianceState | null) => (state ? COMPLIANCE_STATE_LABELS[state] : 'tanpa status');
+    return [after.person, `${label(before.state)} → ${label(after.state)}`].filter(Boolean).join(' · ');
   }
   if (event.action.startsWith('requirement.')) {
     const after = (event.after ?? {}) as { position?: string; site?: string; credentialType?: string; effectiveDate?: string; active?: boolean };

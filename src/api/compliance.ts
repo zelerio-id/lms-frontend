@@ -31,6 +31,18 @@ export interface ComplianceJob {
   finishedAt: string | null;
 }
 
+/** Backend `ExpiryRun`: one day's expiry check for one time zone. */
+export interface ExpiryRun {
+  id: string;
+  timeZone: string;
+  /** The local day it is for, `YYYY-MM-DD`. */
+  runOn: string;
+  startedAt: string;
+  finishedAt: string | null;
+  engagements: number;
+  changed: number;
+}
+
 export interface ComplianceFilters {
   state?: ComplianceState;
   siteId?: string;
@@ -64,6 +76,14 @@ export function useComplianceJobs(tenantId: string, enabled: boolean) {
     enabled,
     queryFn: async () => (await api<ComplianceJob[]>(`/tenants/${tenantId}/compliance/jobs`)).data,
     refetchInterval: (query) => (query.state.data?.some((job) => job.status === 'QUEUED' || job.status === 'RUNNING') ? 1500 : false),
+  });
+}
+
+export function useExpiryRuns(tenantId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'expiry-runs'],
+    enabled,
+    queryFn: async () => (await api<ExpiryRun[]>(`/tenants/${tenantId}/compliance/expiry-runs`)).data,
   });
 }
 
