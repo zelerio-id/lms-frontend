@@ -108,7 +108,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
               )}
               {rows.map((person) => (
                 <TableRow key={person.id}>
-                  <TableCell className="font-mono text-sm whitespace-nowrap">{person.workerId}</TableCell>
+                  <TableCell className="max-w-36 font-mono text-sm break-all whitespace-normal">{person.workerId}</TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal sm:max-w-xs">
                     <Link
                       to="/tenants/$tenantId/persons/$personId"
@@ -130,7 +130,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
                       ))
                     )}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{person.badgeNumber ?? '–'}</TableCell>
+                  <TableCell className="text-muted-foreground max-w-32 break-all whitespace-normal">{person.badgeNumber ?? '–'}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -138,7 +138,8 @@ export function Persons({ tenantId }: { tenantId: string }) {
         </div>
         {meta && <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
       </Main>
-      <PersonDialog tenantId={tenantId} open={creating} onClose={() => setCreating(false)} />
+      {/* Its pickers need Organisation access a verifier lacks, so mount it only for those who register. */}
+      {canManage && <PersonDialog tenantId={tenantId} open={creating} onClose={() => setCreating(false)} />}
     </>
   );
 }

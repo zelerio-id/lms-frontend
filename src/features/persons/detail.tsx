@@ -52,7 +52,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
             <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="text-2xl font-bold tracking-tight break-words">{data.name}</h2>
-                <p className="text-muted-foreground font-mono text-sm">{data.workerId}</p>
+                <p className="text-muted-foreground font-mono text-sm break-all">{data.workerId}</p>
               </div>
               {canManage && (
                 <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
@@ -65,7 +65,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
               <dt className="text-muted-foreground">Organisasi</dt>
               <dd className="break-words">{data.organisation.name}</dd>
               <dt className="text-muted-foreground">Nomor badge</dt>
-              <dd>{data.badgeNumber ?? '–'}</dd>
+              <dd className="break-all">{data.badgeNumber ?? '–'}</dd>
               <dt className="text-muted-foreground">NIK</dt>
               <dd>{data.hasNik ? `•••• •••• •••• ${data.nikLast4 ?? '••••'}` : '–'}</dd>
               <dt className="text-muted-foreground">Foto wajah</dt>
@@ -148,16 +148,20 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                 </TableBody>
               </Table>
             </div>
-            <PersonDialog tenantId={tenantId} person={data} open={editing} onClose={() => setEditing(false)} />
+            {canManage && (
+              <PersonDialog tenantId={tenantId} person={data} open={editing} onClose={() => setEditing(false)} />
+            )}
           </>
         )}
-        <EngagementDialog
-          tenantId={tenantId}
-          personId={personId}
-          engagement={engagement && engagement !== 'new' ? engagement : undefined}
-          open={engagement !== null}
-          onClose={() => setEngagement(null)}
-        />
+        {canManage && (
+          <EngagementDialog
+            tenantId={tenantId}
+            personId={personId}
+            engagement={engagement && engagement !== 'new' ? engagement : undefined}
+            open={engagement !== null}
+            onClose={() => setEngagement(null)}
+          />
+        )}
       </Main>
     </>
   );
