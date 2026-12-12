@@ -1,6 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router';
 import { Building2 } from 'lucide-react';
-import { canViewOrganisations, canViewTenant, hasRole, hasRoleIn, isPlatformAdmin, tenantsWhere } from '@/lib/access';
+import { canViewOrganisations, canViewPersons, canViewTenant, hasRole, hasRoleIn, isPlatformAdmin, tenantsWhere } from '@/lib/access';
 import type { User } from '@/lib/session';
 import { sidebarData } from './data/sidebar-data';
 import type { NavGroup, NavItem } from './types';
@@ -59,6 +59,8 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   });
   const organisations = page('Organisasi', 'organisations');
   const persons = page('Pekerja', 'persons');
+  const matrix = page('Matriks kompetensi', 'competency-matrix');
+  const gaps = page('Laporan gap', 'gap-report');
   const endorsement = page('Pengesahan kredensial', 'credential-endorsement');
   // Master data is the tenant admin's; a contractor admin only has their subtree.
   const masterData = [
@@ -73,10 +75,10 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), organisations(tenant.id), persons(tenant.id), ...masterData.map((link) => link(tenant.id))]
+            ? [overview(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), ...masterData.map((link) => link(tenant.id))]
             : canViewOrganisations(user, tenant.id)
-              ? [organisations(tenant.id), persons(tenant.id)]
-              : [persons(tenant.id)]),
+              ? [organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id)]
+              : [persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id)] : [])]),
           // An approver endorses; the entry sits beside the workers.
           ...(hasRoleIn(user, tenant.id, ['APPROVER']) ? [endorsement(tenant.id)] : []),
         ],

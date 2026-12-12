@@ -26,6 +26,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'credential.reinstated': 'Kredensial diaktifkan kembali',
   'credential.revoked': 'Kredensial dicabut',
   'credential.superseded': 'Kredensial digantikan perpanjangan',
+  'requirement.created': 'Aturan matriks ditambah',
+  'requirement.updated': 'Aturan matriks diubah',
   'credential_type.created': 'Jenis kredensial ditambahkan',
   'credential_type.updated': 'Jenis kredensial diubah',
   'validity_policy.created': 'Aturan masa berlaku ditambahkan',
@@ -120,6 +122,10 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'attachment.uploaded' || event.action === 'attachment.downloaded') {
     const after = (event.after ?? {}) as { name?: string; sizeBytes?: number };
     return [after.name, after.sizeBytes !== undefined && formatBytes(after.sizeBytes)].filter(Boolean).join(' · ');
+  }
+  if (event.action.startsWith('requirement.')) {
+    const after = (event.after ?? {}) as { position?: string; site?: string; credentialType?: string; effectiveDate?: string; active?: boolean };
+    return [after.position, after.site, after.credentialType, after.effectiveDate, after.active === false && 'nonaktif'].filter(Boolean).join(' · ');
   }
   if (event.action === 'person.created') {
     const after = (event.after ?? {}) as { workerId?: string; name?: string; organisation?: string };

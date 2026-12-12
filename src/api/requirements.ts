@@ -1,0 +1,131 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import type { GapGroup, GapReason, RequirementState } from '@/lib/requirements';
+
+type Named = { id: string; name: string };
+
+/** Backend `Requirement`: one line of the Competency matrix. */
+export interface Requirement {
+  id: string;
+  position: Named;
+  site: Named;
+  area: Named | null;
+  unitClass: Named | null;
+  credentialType: Named;
+  /** `YYYY-MM-DD`. */
+  effectiveDate: string;
+  active: boolean;
+  state: RequirementState;
+  /** False when narrowed to an Area or Unit class: the gap report cannot check those yet. */
+  evaluated: boolean;
+  createdBy: Named;
+  createdAt: string;
+}
+
+export interface CreateRequirementInput {
+  positionId: string;
+  siteId: string;
+  areaId?: string;
+  unitClassId?: string;
+  credentialTypeId: string;
+  /** Defaults to today on the server. */
+  effectiveDate?: string;
+}
+
+/** Backend `GapLine`: one Credential a current Engagement lacks. */
+export interface GapLine {
+  engagementId: string;
+  person: { id: string; workerId: string; name: string };
+  organisation: Named;
+  site: Named;
+  position: Named;
+  credentialType: Named;
+  requirementId: string;
+  requirementEffectiveDate: string;
+  /** UNMET counts against the worker today; UPCOMING ("akan wajib") only from its date. */
+  kind: 'UNMET' | 'UPCOMING';
+  reason: GapReason;
+}
+
+export interface GapGroupRow {
+  id: string;
+  name: string;
+  engagements: number;
+  personsWithGaps: number;
+  gaps: number;
+  upcoming: number;
+}
+
+export interface GapFilters {
+  siteId?: string;
+  positionId?: string;
+  organisationId?: string;
+  personId?: string;
+  credentialTypeId?: string;
+}
+
+const root = (tenantId: string) => ['tenants', 'detail', tenantId, 'requirements'] as const;
+
+export function useRequirements(
+  tenantId: string,
+  params: { siteId?: string; positionId?: string; credentialTypeId?: string; state?: RequirementState; page: number },
+) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'list', params],
+    queryFn: () => api<Requirement[]>(`/tenants/${tenantId}/requirements`, { query: { ...params, limit: 20 } }),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** A change to the matrix also changes every gap, and adds audit events. */
+function useInvalidate(tenantId: string) {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: ['tenants', 'detail', tenantId] });
+}
+
+export function useCreateRequirement(tenantId: string) {
+  const invalidate = useInvalidate(tenantId);
+  return useMutation({
+    mutationFn: async (input: CreateRequirementInput) =>
+      (await api<Requirement>(`/tenants/${tenantId}/requirements`, { method: 'POST', body: input })).data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateRequirement(tenantId: string) {
+  const invalidate = useInvalidate(tenantId);
+  return useMutation({
+    mutationFn: async (input: { id: string; active?: boolean; effectiveDate?: string }) =>
+      (
+        await api<Requirement>(`/tenants/${tenantId}/requirements/${input.id}`, {
+          method: 'PATCH',
+          body: { active: input.active, effectiveDate: input.effectiveDate },
+        })
+      ).data,
+    onSuccess: invalidate,
+  });
+}
+
+/** Counts per Person, Position, Contractor or Site, worst first. */
+export function useGapSummary(tenantId: string, params: { by: GapGroup } & GapFilters) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'gap-summary', params],
+    queryFn: async () =>
+      (
+        await api<{ by: GapGroup; groups: GapGroupRow[]; notEvaluated: number }>(`/tenants/${tenantId}/gaps/summary`, {
+          query: { ...params },
+        })
+      ).data,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** One line per missing Credential of each current Engagement. */
+export function useGapLines(tenantId: string, params: GapFilters & { page: number; limit?: number }, enabled = true) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'gaps', params],
+    enabled,
+    queryFn: () => api<GapLine[]>(`/tenants/${tenantId}/gaps`, { query: { limit: 20, ...params } }),
+    placeholderData: keepPreviousData,
+  });
+}

@@ -88,12 +88,16 @@ describe('tenantGroup', () => {
           { label: 'PT A › Ringkasan', url: '/tenants/a' },
           { label: 'PT A › Organisasi', url: '/tenants/a/organisations' },
           { label: 'PT A › Pekerja', url: '/tenants/a/persons' },
+          { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
+          { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
           { label: 'PT A › Verifikasi kredensial', url: '/tenants/a/credential-verification' },
           { label: 'PT A › Jenis kredensial', url: '/tenants/a/credential-types' },
           { label: 'PT A › Site dan area', url: '/tenants/a/sites' },
           { label: 'PT A › Posisi', url: '/tenants/a/positions' },
           { label: 'PT A › Kelas unit', url: '/tenants/a/unit-classes' },
           { label: 'PT B › Pekerja', url: '/tenants/b/persons' },
+          { label: 'PT B › Matriks kompetensi', url: '/tenants/b/competency-matrix' },
+          { label: 'PT B › Laporan gap', url: '/tenants/b/gap-report' },
         ],
       },
     ]);
@@ -107,6 +111,8 @@ describe('tenantGroup', () => {
         targets: [
           { label: 'PT A › Organisasi', url: '/tenants/a/organisations' },
           { label: 'PT A › Pekerja', url: '/tenants/a/persons' },
+          { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
+          { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
         ],
       },
     ]);
@@ -115,7 +121,14 @@ describe('tenantGroup', () => {
   it('gives a verifier the workers only', () => {
     const groups = tenantGroup(userWith({ role: 'VERIFIER', scopeType: 'TENANT', tenant: tenantA }));
     expect(navTargets(groups)).toEqual([
-      { title: 'Tenant', targets: [{ label: 'PT A › Pekerja', url: '/tenants/a/persons' }] },
+      {
+        title: 'Tenant',
+        targets: [
+          { label: 'PT A › Pekerja', url: '/tenants/a/persons' },
+          { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
+          { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
+        ],
+      },
     ]);
   });
 
@@ -126,6 +139,8 @@ describe('tenantGroup', () => {
         title: 'Tenant',
         targets: [
           { label: 'PT A › Pekerja', url: '/tenants/a/persons' },
+          { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
+          { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
           { label: 'PT A › Pengesahan kredensial', url: '/tenants/a/credential-endorsement' },
         ],
       },

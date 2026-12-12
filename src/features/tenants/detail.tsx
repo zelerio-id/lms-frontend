@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, BadgeCheck, Briefcase, ClipboardCheck, Stamp, MapPin, Network, Truck, Users } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Briefcase, ClipboardCheck, Grid3x3, Stamp, TriangleAlert, MapPin, Network, Truck, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTenant, useTenantAuditEvents } from '@/api/tenants';
 import { ErrorBox } from '@/components/error-box';
@@ -26,6 +26,8 @@ import { InvitationsSection } from './components/invitations-section';
 const TENANT_PAGES = [
   { to: '/tenants/$tenantId/organisations', label: 'Organisasi', icon: Network },
   { to: '/tenants/$tenantId/persons', label: 'Pekerja', icon: Users },
+  { to: '/tenants/$tenantId/competency-matrix', label: 'Matriks kompetensi', icon: Grid3x3 },
+  { to: '/tenants/$tenantId/gap-report', label: 'Laporan gap', icon: TriangleAlert },
   { to: '/tenants/$tenantId/credential-verification', label: 'Verifikasi kredensial', icon: ClipboardCheck },
   { to: '/tenants/$tenantId/credential-endorsement', label: 'Pengesahan kredensial', icon: Stamp },
   { to: '/tenants/$tenantId/credential-types', label: 'Jenis kredensial', icon: BadgeCheck },
