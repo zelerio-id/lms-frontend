@@ -18,9 +18,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { canDecideDispensations, canViewTenant } from '@/lib/access';
+import { canDecideDispensations, canRequestDispensations, canViewTenant } from '@/lib/access';
 import { formatDay } from '@/lib/credentials';
-import { DISPENSATION_STATUSES, DISPENSATION_STATUS_LABELS, dispensationStatusLabel, type DispensationStatus } from '@/lib/dispensations';
+import { DISPENSATION_STATUSES, DISPENSATION_STATUS_LABELS, dispensationStatusLabel, withdrawLabel, type DispensationStatus } from '@/lib/dispensations';
 import { useSession } from '@/lib/use-session';
 import { DispensationDecisionDialog, type DecisionKind } from './components/decision-dialog';
 
@@ -28,6 +28,7 @@ import { DispensationDecisionDialog, type DecisionKind } from './components/deci
 export function DispensationList({ tenantId }: { tenantId: string }) {
   const user = useSession()?.user;
   const canDecide = canDecideDispensations(user, tenantId);
+  const canRequest = canRequestDispensations(user, tenantId);
   const isAdmin = canViewTenant(user, tenantId);
   const [status, setStatus] = useState<DispensationStatus | undefined>(canDecide ? 'PENDING' : undefined);
   const [page, setPage] = useState(1);
@@ -93,9 +94,7 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
                 </TableRow>
               )}
               {rows.map((row) => {
-                const live = row.status === 'PENDING' || row.status === 'APPROVED';
-                // An approver or admin may end any live one; a contractor admin only takes back one still waiting.
-                const mayWithdraw = row.status === 'PENDING' || (live && (canDecide || isAdmin));
+                const withdraw = withdrawLabel(row.status, { canDecide, canRequest, isAdmin });
                 return (
                   <TableRow key={row.id}>
                     <TableCell className="max-w-40 break-words whitespace-normal">
@@ -143,9 +142,9 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
                             </Button>
                           </>
                         )}
-                        {mayWithdraw && (
-                          <Button size="sm" variant="ghost" aria-label={`Cabut dispensasi ${row.person.name}`} onClick={() => setDeciding({ kind: 'withdraw', row })}>
-                            {row.status === 'PENDING' && !canDecide ? 'Tarik' : 'Cabut'}
+                        {withdraw && (
+                          <Button size="sm" variant="ghost" aria-label={`${withdraw} dispensasi ${row.person.name}`} onClick={() => setDeciding({ kind: 'withdraw', row })}>
+                            {withdraw}
                           </Button>
                         )}
                       </div>

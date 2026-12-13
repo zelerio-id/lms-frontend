@@ -41,6 +41,15 @@ export function useDispensationList(tenantId: string, params: { status?: Dispens
   });
 }
 
+/** One Person's Dispensations, newest first, to see which Requirements already have a live one. */
+export function usePersonDispensations(tenantId: string, personId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'person', personId],
+    queryFn: async () => (await api<Dispensation[]>(`/tenants/${tenantId}/dispensations`, { query: { personId, limit: 100 } })).data,
+    enabled,
+  });
+}
+
 export function useCreateDispensation(tenantId: string) {
   const invalidate = useInvalidate(tenantId);
   return useMutation({

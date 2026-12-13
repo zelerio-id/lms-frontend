@@ -21,3 +21,28 @@ export function dispensationStatusLabel(status: DispensationStatus, inForce: boo
   if (status === 'APPROVED') return inForce ? 'Berlaku' : 'Disetujui, belum mulai';
   return DISPENSATION_STATUS_LABELS[status];
 }
+
+/**
+ * The Dispensation that makes the API refuse a new request for this Requirement:
+ * one still waiting, or an approved one whose end has not passed.
+ */
+export function liveDispensation<T extends { status: DispensationStatus; endDate: string; requirement: { id: string } }>(
+  rows: T[],
+  requirementId: string,
+  today: string,
+): T | undefined {
+  return rows.find((row) => row.requirement.id === requirementId && (row.status === 'PENDING' || (row.status === 'APPROVED' && row.endDate >= today)));
+}
+
+/**
+ * The withdraw button for a row, or null for none: "Tarik" takes back a request
+ * still waiting (an approver decides it instead), "Cabut" ends an approved one.
+ */
+export function withdrawLabel(
+  status: DispensationStatus,
+  who: { canDecide: boolean; canRequest: boolean; isAdmin: boolean },
+): 'Tarik' | 'Cabut' | null {
+  if (status === 'PENDING') return who.canRequest && !who.canDecide ? 'Tarik' : null;
+  if (status === 'APPROVED') return who.canDecide || who.isAdmin ? 'Cabut' : null;
+  return null;
+}
