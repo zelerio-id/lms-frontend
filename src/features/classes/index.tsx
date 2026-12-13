@@ -177,7 +177,12 @@ function NewClass({ tenantId }: { tenantId: string }) {
       </div>
       <div className="sm:col-span-2">
         <ErrorBox error={create.error} />
-        <Button type="submit" disabled={create.isPending}>
+        {instructors.length === 0 && !access.isLoading && (
+          <p className="text-muted-foreground mb-2 text-sm">
+            Belum ada instruktur. Undang pengguna dengan peran Instruktur dari halaman tenant (Undangan), lalu kembali ke sini.
+          </p>
+        )}
+        <Button type="submit" disabled={create.isPending || instructors.length === 0}>
           Jadwalkan kelas
         </Button>
       </div>
