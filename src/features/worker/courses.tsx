@@ -1,6 +1,6 @@
 import { ArrowLeft, CheckCircle2, Circle, FileText, Film, Type } from 'lucide-react';
 import { useState } from 'react';
-import { useCompleteLesson, useLessonFile, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
+import { useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,33 +10,68 @@ import { WorkerQuiz } from './quiz';
 
 const icons = { TEXT: Type, PDF: FileText, VIDEO: Film } as const;
 
-/** "Kursusku" on a worker's page: what was assigned and how far along they are. */
+/** "Kursusku" on a worker's page: what was assigned, how far along they are, and what they may sign up for. */
 export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
   const list = useWorkerCourses();
   const rows = list.data ?? [];
   if (list.isLoading) return <Skeleton className="h-16 w-full" />;
   if (list.error) return <ErrorBox error={list.error} />;
-  if (rows.length === 0) {
-    return (
+  return (
+    <div className="grid gap-6">
       <section>
         <h3 className="mb-2 text-sm font-semibold">Kursusku</h3>
-        <p className="text-muted-foreground text-sm">Belum ada kursus untukmu. Admin kontraktor atau admin tenant yang menugaskan kursus.</p>
+        {rows.length === 0 ? (
+          <p className="text-muted-foreground text-sm">Belum ada kursus yang kamu ikuti. Pilih dari daftar di bawah, atau tunggu penugasan dari admin.</p>
+        ) : (
+          <ul className="grid gap-2">
+            {rows.map((row) => (
+              <li key={row.enrolmentId}>
+                <button type="button" className="hover:bg-muted w-full rounded-md border p-3 text-left" onClick={() => onOpen(row.enrolmentId)}>
+                  <p className="text-sm font-medium">{row.title}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
+                  </p>
+                  {row.waitingFor.length > 0 && <p className="text-muted-foreground text-xs">Selesaikan dulu: {row.waitingFor.join(', ')}</p>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-    );
-  }
+      <WorkerCatalog onOpen={onOpen} />
+    </div>
+  );
+}
+
+/** Courses the worker may take up on their own. */
+function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
+  const catalog = useWorkerCatalog();
+  const signUp = useSignUpForCourse();
+  const rows = catalog.data ?? [];
+  if (catalog.isLoading) return <Skeleton className="h-16 w-full" />;
+  if (catalog.error) return <ErrorBox error={catalog.error} />;
+  if (rows.length === 0) return null;
   return (
     <section>
-      <h3 className="mb-2 text-sm font-semibold">Kursusku</h3>
+      <h3 className="mb-2 text-sm font-semibold">Kursus tersedia</h3>
+      {signUp.error && <ErrorBox error={signUp.error} />}
       <ul className="grid gap-2">
         {rows.map((row) => (
-          <li key={row.enrolmentId}>
-            <button type="button" className="hover:bg-muted w-full rounded-md border p-3 text-left" onClick={() => onOpen(row.enrolmentId)}>
-              <p className="text-sm font-medium">{row.title}</p>
-              <p className="text-muted-foreground text-xs">
-                {row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
-              </p>
-              {row.waitingFor.length > 0 && <p className="text-muted-foreground text-xs">Selesaikan dulu: {row.waitingFor.join(', ')}</p>}
-            </button>
+          <li key={row.courseId} className="rounded-md border p-3">
+            <p className="text-sm font-medium">{row.title}</p>
+            {row.description && <p className="text-muted-foreground text-xs">{row.description}</p>}
+            <p className="text-muted-foreground mt-1 text-xs">
+              {row.lessonsTotal} pelajaran{row.hasQuiz ? ' + kuis' : ''}
+            </p>
+            {row.prerequisites.length > 0 && <p className="text-muted-foreground text-xs">Selesaikan dulu: {row.prerequisites.join(', ')}</p>}
+            <Button
+              size="sm"
+              className="mt-2 w-full"
+              disabled={signUp.isPending}
+              onClick={() => signUp.mutate(row.courseId, { onSuccess: (done) => onOpen(done.enrolmentId) })}
+            >
+              Ikuti kursus
+            </Button>
           </li>
         ))}
       </ul>

@@ -106,3 +106,29 @@ export function useSubmitAttempt(enrolmentId: string) {
     onSuccess: () => client.invalidateQueries({ queryKey: ['worker', 'courses'] }),
   });
 }
+
+export interface WorkerCatalogRow {
+  courseId: string;
+  title: string;
+  description: string | null;
+  lessonsTotal: number;
+  hasQuiz: boolean;
+  /** Titles of earlier courses; the worker may sign up, but lessons open after them. */
+  prerequisites: string[];
+}
+
+/** Published courses the worker may sign up for themselves. */
+export function useWorkerCatalog() {
+  return useQuery({
+    queryKey: ['worker', 'courses', 'available'],
+    queryFn: async () => (await workerApi<WorkerCatalogRow[]>('/worker/courses/available')).data,
+  });
+}
+
+export function useSignUpForCourse() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (courseId: string) => (await workerApi<{ enrolmentId: string }>(`/worker/courses/available/${courseId}/enrol`, { method: 'POST' })).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['worker', 'courses'] }),
+  });
+}
