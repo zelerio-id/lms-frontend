@@ -21,11 +21,23 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   const session = useWorkerSession();
   const mine = session && session.tenant.slug === tenantSlug ? session : null;
 
+  // The signed-in page sits at the top like an app; the sign-in forms stay centred.
+  if (mine && !mine.mustChangePin) {
+    return (
+      <div className="mx-auto min-h-svh w-full max-w-sm p-4">
+        <div className="mb-4 flex items-center justify-center gap-2">
+          <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
+          <h1 className="text-xl font-medium">LMS</h1>
+        </div>
+        <WorkerHome />
+      </div>
+    );
+  }
+
   return (
     <AuthLayout>
       {!mine && <WorkerSignIn tenantSlug={tenantSlug} />}
       {mine?.mustChangePin && <ChoosePin name={mine.person.name} />}
-      {mine && !mine.mustChangePin && <WorkerHome />}
     </AuthLayout>
   );
 }
