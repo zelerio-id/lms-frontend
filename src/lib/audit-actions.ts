@@ -22,6 +22,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'engagement.ended': 'Penempatan diakhiri',
   'import.persons': 'Impor pekerja',
   'import.credentials': 'Impor kredensial',
+  'import.matrix': 'Impor matriks kompetensi',
   'credential.created': 'Kredensial ditambahkan',
   'credential.verified': 'Kredensial diverifikasi',
   'credential.rejected': 'Kredensial ditolak',
@@ -182,6 +183,10 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'engagement.created') {
     const after = (event.after ?? {}) as EngagementSnapshot;
     return [after.person, after.organisation, after.site, after.position, periodText(after)].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'import.matrix') {
+    const after = (event.after ?? {}) as { file?: string; add?: number; change?: number; remove?: number; error?: number };
+    return `${after.file ?? 'berkas'} · ${after.add ?? 0} baru, ${after.change ?? 0} diubah, ${after.remove ?? 0} dinonaktifkan, ${after.error ?? 0} gagal`;
   }
   if (event.action === 'import.persons' || event.action === 'import.credentials') {
     const after = (event.after ?? {}) as { file?: string; rows?: number; create?: number; update?: number; unchanged?: number; error?: number };

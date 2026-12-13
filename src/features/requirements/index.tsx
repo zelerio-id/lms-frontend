@@ -62,6 +62,13 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
               </Link>
             </Button>
             {canManage && (
+              <Button size="sm" variant="outline" asChild>
+                <Link to="/tenants/$tenantId/matrix-import" params={{ tenantId }}>
+                  Impor / ekspor
+                </Link>
+              </Button>
+            )}
+            {canManage && (
               <Button size="sm" onClick={() => setCreating(true)}>
                 <Plus />
                 Tambah aturan

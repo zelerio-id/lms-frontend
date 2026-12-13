@@ -26,6 +26,7 @@ import { Route as AuthenticatedTenantsTenantIdCredentialVerificationRouteImport 
 import { Route as AuthenticatedTenantsTenantIdCredentialsImportRouteImport } from './routes/_authenticated/tenants/$tenantId_/credentials-import'
 import { Route as AuthenticatedTenantsTenantIdDispensationsRouteImport } from './routes/_authenticated/tenants/$tenantId_/dispensations'
 import { Route as AuthenticatedTenantsTenantIdGapReportRouteImport } from './routes/_authenticated/tenants/$tenantId_/gap-report'
+import { Route as AuthenticatedTenantsTenantIdMatrixImportRouteImport } from './routes/_authenticated/tenants/$tenantId_/matrix-import'
 import { Route as AuthenticatedTenantsTenantIdOrganisationsRouteImport } from './routes/_authenticated/tenants/$tenantId_/organisations'
 import { Route as AuthenticatedTenantsTenantIdPersonsImportRouteImport } from './routes/_authenticated/tenants/$tenantId_/persons-import'
 import { Route as AuthenticatedTenantsTenantIdPositionsRouteImport } from './routes/_authenticated/tenants/$tenantId_/positions'
@@ -130,6 +131,12 @@ const AuthenticatedTenantsTenantIdGapReportRoute =
     path: '/tenants/$tenantId/gap-report',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTenantsTenantIdMatrixImportRoute =
+  AuthenticatedTenantsTenantIdMatrixImportRouteImport.update({
+    id: '/tenants/$tenantId_/matrix-import',
+    path: '/tenants/$tenantId/matrix-import',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTenantsTenantIdOrganisationsRoute =
   AuthenticatedTenantsTenantIdOrganisationsRouteImport.update({
     id: '/tenants/$tenantId_/organisations',
@@ -202,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/tenants/$tenantId/credentials-import': typeof AuthenticatedTenantsTenantIdCredentialsImportRoute
   '/tenants/$tenantId/dispensations': typeof AuthenticatedTenantsTenantIdDispensationsRoute
   '/tenants/$tenantId/gap-report': typeof AuthenticatedTenantsTenantIdGapReportRoute
+  '/tenants/$tenantId/matrix-import': typeof AuthenticatedTenantsTenantIdMatrixImportRoute
   '/tenants/$tenantId/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/tenants/$tenantId/persons-import': typeof AuthenticatedTenantsTenantIdPersonsImportRoute
   '/tenants/$tenantId/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
@@ -229,6 +237,7 @@ export interface FileRoutesByTo {
   '/tenants/$tenantId/credentials-import': typeof AuthenticatedTenantsTenantIdCredentialsImportRoute
   '/tenants/$tenantId/dispensations': typeof AuthenticatedTenantsTenantIdDispensationsRoute
   '/tenants/$tenantId/gap-report': typeof AuthenticatedTenantsTenantIdGapReportRoute
+  '/tenants/$tenantId/matrix-import': typeof AuthenticatedTenantsTenantIdMatrixImportRoute
   '/tenants/$tenantId/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/tenants/$tenantId/persons-import': typeof AuthenticatedTenantsTenantIdPersonsImportRoute
   '/tenants/$tenantId/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
@@ -258,6 +267,7 @@ export interface FileRoutesById {
   '/_authenticated/tenants/$tenantId_/credentials-import': typeof AuthenticatedTenantsTenantIdCredentialsImportRoute
   '/_authenticated/tenants/$tenantId_/dispensations': typeof AuthenticatedTenantsTenantIdDispensationsRoute
   '/_authenticated/tenants/$tenantId_/gap-report': typeof AuthenticatedTenantsTenantIdGapReportRoute
+  '/_authenticated/tenants/$tenantId_/matrix-import': typeof AuthenticatedTenantsTenantIdMatrixImportRoute
   '/_authenticated/tenants/$tenantId_/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/_authenticated/tenants/$tenantId_/persons-import': typeof AuthenticatedTenantsTenantIdPersonsImportRoute
   '/_authenticated/tenants/$tenantId_/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/credentials-import'
     | '/tenants/$tenantId/dispensations'
     | '/tenants/$tenantId/gap-report'
+    | '/tenants/$tenantId/matrix-import'
     | '/tenants/$tenantId/organisations'
     | '/tenants/$tenantId/persons-import'
     | '/tenants/$tenantId/positions'
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/credentials-import'
     | '/tenants/$tenantId/dispensations'
     | '/tenants/$tenantId/gap-report'
+    | '/tenants/$tenantId/matrix-import'
     | '/tenants/$tenantId/organisations'
     | '/tenants/$tenantId/persons-import'
     | '/tenants/$tenantId/positions'
@@ -342,6 +354,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tenants/$tenantId_/credentials-import'
     | '/_authenticated/tenants/$tenantId_/dispensations'
     | '/_authenticated/tenants/$tenantId_/gap-report'
+    | '/_authenticated/tenants/$tenantId_/matrix-import'
     | '/_authenticated/tenants/$tenantId_/organisations'
     | '/_authenticated/tenants/$tenantId_/persons-import'
     | '/_authenticated/tenants/$tenantId_/positions'
@@ -483,6 +496,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdGapReportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tenants/$tenantId_/matrix-import': {
+      id: '/_authenticated/tenants/$tenantId_/matrix-import'
+      path: '/tenants/$tenantId/matrix-import'
+      fullPath: '/tenants/$tenantId/matrix-import'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdMatrixImportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tenants/$tenantId_/organisations': {
       id: '/_authenticated/tenants/$tenantId_/organisations'
       path: '/tenants/$tenantId/organisations'
@@ -561,6 +581,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTenantsTenantIdCredentialsImportRoute: typeof AuthenticatedTenantsTenantIdCredentialsImportRoute
   AuthenticatedTenantsTenantIdDispensationsRoute: typeof AuthenticatedTenantsTenantIdDispensationsRoute
   AuthenticatedTenantsTenantIdGapReportRoute: typeof AuthenticatedTenantsTenantIdGapReportRoute
+  AuthenticatedTenantsTenantIdMatrixImportRoute: typeof AuthenticatedTenantsTenantIdMatrixImportRoute
   AuthenticatedTenantsTenantIdOrganisationsRoute: typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   AuthenticatedTenantsTenantIdPersonsImportRoute: typeof AuthenticatedTenantsTenantIdPersonsImportRoute
   AuthenticatedTenantsTenantIdPositionsRoute: typeof AuthenticatedTenantsTenantIdPositionsRoute
@@ -592,6 +613,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedTenantsTenantIdDispensationsRoute,
   AuthenticatedTenantsTenantIdGapReportRoute:
     AuthenticatedTenantsTenantIdGapReportRoute,
+  AuthenticatedTenantsTenantIdMatrixImportRoute:
+    AuthenticatedTenantsTenantIdMatrixImportRoute,
   AuthenticatedTenantsTenantIdOrganisationsRoute:
     AuthenticatedTenantsTenantIdOrganisationsRoute,
   AuthenticatedTenantsTenantIdPersonsImportRoute:

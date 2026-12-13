@@ -64,3 +64,44 @@ export function useImportFile(tenantId: string, kind: ImportKind) {
     },
   });
 }
+
+/** Backend `MatrixImportResult`: what a matrix file would add, change and switch off. */
+export interface MatrixImportResult {
+  applied: boolean;
+  fileHash: string;
+  headers: string[];
+  removeMissing: boolean;
+  counts: { rows: number; add: number; change: number; remove: number; unchanged: number; error: number };
+  rows: { line: number; cells: Record<string, string>; outcome: 'ADD' | 'CHANGE' | 'UNCHANGED' | 'ERROR'; errors: string[]; note: string | null }[];
+  removed: {
+    id: string;
+    position: { id: string; name: string };
+    site: { id: string; name: string };
+    area: { id: string; name: string } | null;
+    unitClass: { id: string; name: string } | null;
+    credentialType: { id: string; name: string };
+    effectiveDate: string;
+  }[];
+  removalsHeld: boolean;
+  recompute: { engagements: number; jobId: string | null } | null;
+}
+
+/** The empty template, or the Tenant's current matrix in the same template. */
+export function useDownloadMatrix(tenantId: string) {
+  return useMutation({
+    mutationFn: async ({ what, format }: { what: 'template' | 'export'; format: 'xlsx' | 'csv' }) => {
+      saveBase64((await api<TemplateFile>(`/tenants/${tenantId}/imports/matrix/${what}`, { query: { format } })).data);
+    },
+  });
+}
+
+export function useImportMatrix(tenantId: string) {
+  return useMutation({
+    mutationFn: async ({ file, apply, removeMissing }: { file: File; apply: boolean; removeMissing: boolean }) => {
+      const body = new FormData();
+      body.append('file', file);
+      const path = apply ? 'matrix' : 'matrix/preview';
+      return (await api<MatrixImportResult>(`/tenants/${tenantId}/imports/${path}`, { method: 'POST', body, query: { removeMissing: String(removeMissing) } })).data;
+    },
+  });
+}
