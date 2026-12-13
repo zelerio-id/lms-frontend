@@ -92,7 +92,7 @@ export function CredentialDialog({
         onSuccess: (credential) => {
           toast.success(
             credential.status === 'PENDING'
-              ? 'Kredensial tersimpan, menunggu persetujuan. Yang lama tetap berlaku sampai itu.'
+              ? `Kredensial tersimpan, menunggu ${credential.awaiting === 'ENDORSEMENT' ? 'pengesahan' : 'verifikasi'}.${renewing ? ' Yang lama tetap berlaku sampai itu.' : ''}`
               : renewing
                 ? 'Perpanjangan tersimpan. Kredensial lama digantikan.'
                 : 'Kredensial tersimpan.',

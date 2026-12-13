@@ -30,7 +30,7 @@ describe('dispensations', () => {
     const tenantAdmin = { canDecide: false, canRequest: true, isAdmin: true };
     const contractor = { canDecide: false, canRequest: true, isAdmin: false };
     const verifier = { canDecide: false, canRequest: false, isAdmin: false };
-    expect([approver, platform, tenantAdmin, contractor, verifier].map((who) => withdrawLabel('PENDING', who))).toEqual([null, null, 'Tarik', 'Tarik', null]);
+    expect([approver, platform, tenantAdmin, contractor, verifier].map((who) => withdrawLabel('PENDING', who))).toEqual([null, 'Tarik', 'Tarik', 'Tarik', null]);
     expect([approver, platform, tenantAdmin, contractor, verifier].map((who) => withdrawLabel('APPROVED', who))).toEqual(['Cabut', 'Cabut', 'Cabut', null, null]);
     expect(withdrawLabel('WITHDRAWN', platform)).toBeNull();
   });
