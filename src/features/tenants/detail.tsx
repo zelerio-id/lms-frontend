@@ -154,6 +154,11 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                           <div className="text-muted-foreground text-xs">{event.actor.email}</div>
                         )}
                       </>
+                    ) : event.actorPerson ? (
+                      <>
+                        <div>{event.actorPerson.name}</div>
+                        <div className="text-muted-foreground text-xs">Pekerja {event.actorPerson.workerId}</div>
+                      </>
                     ) : (
                       <span className="text-muted-foreground">Sistem</span>
                     )}

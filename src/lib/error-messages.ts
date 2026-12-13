@@ -7,6 +7,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   // Sign in and sessions
   UNAUTHORIZED: 'Silakan masuk dulu.',
   INVALID_CREDENTIALS: 'Email atau kata sandi salah.',
+  INVALID_WORKER_CREDENTIALS: 'ID pekerja atau PIN salah. Setelah 5 kali salah, login dikunci sementara.',
+  WEAK_PIN: 'PIN terlalu mudah ditebak. Hindari angka yang sama semua atau berurutan, seperti 111111 atau 123456.',
+  PIN_UNCHANGED: 'PIN baru harus berbeda dari PIN sekarang.',
+  PIN_CHANGE_REQUIRED: 'Pilih PIN barumu dulu.',
+  WORKER_LOGIN_NOT_FOUND: 'Pekerja ini belum punya PIN.',
   INVALID_REFRESH_TOKEN: 'Sesi tidak valid. Silakan masuk lagi.',
   REFRESH_TOKEN_EXPIRED: 'Sesi sudah berakhir. Silakan masuk lagi.',
   REFRESH_TOKEN_REUSED: 'Sesi dicabut demi keamanan. Silakan masuk lagi.',

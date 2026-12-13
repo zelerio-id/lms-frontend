@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { canHoldCredentials, canManagePersons } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { CardSection } from '@/features/cards/components/card-section';
+import { WorkerLoginSection } from './components/worker-login-section';
 import { PersonCompliance } from '@/features/compliance/components/person-compliance';
 import { CredentialsSection } from '@/features/credentials/components/credentials-section';
 import { EndEngagementDialog } from './components/end-engagement-dialog';
@@ -165,6 +166,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
             </div>
             <PersonCompliance tenantId={tenantId} personId={personId} />
             <CardSection tenantId={tenantId} personId={personId} canManage={canManage} />
+            {canManage && <WorkerLoginSection tenantId={tenantId} personId={personId} workerId={data.workerId} />}
             <CredentialsSection tenantId={tenantId} personId={personId} canManage={canManage} canHold={canHoldCredentials(user, tenantId)} />
             {canManage && (
               <PersonDialog tenantId={tenantId} person={data} open={editing} onClose={() => setEditing(false)} />

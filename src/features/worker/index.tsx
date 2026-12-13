@@ -1,0 +1,166 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { ErrorBox } from '@/components/error-box';
+import { PasswordInput } from '@/components/password-input';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useWorkerSession } from '@/lib/use-worker-session';
+import { workerChangePin, workerLogout, workerSignIn } from '@/lib/worker-api';
+import { AuthLayout } from '../auth/auth-layout';
+
+/**
+ * A worker's own page at `/w/<tenant>` (ADR 0007): sign in with Worker ID and
+ * PIN, choose a PIN of their own the first time, then their page.
+ */
+export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
+  const session = useWorkerSession();
+  const mine = session && session.tenant.slug === tenantSlug ? session : null;
+
+  return (
+    <AuthLayout>
+      {!mine && <WorkerSignIn tenantSlug={tenantSlug} />}
+      {mine?.mustChangePin && <ChoosePin name={mine.person.name} />}
+      {mine && !mine.mustChangePin && <WorkerHome />}
+    </AuthLayout>
+  );
+}
+
+const signInSchema = z.object({
+  workerId: z.string().trim().min(1, 'ID pekerja wajib diisi.'),
+  pin: z.string().min(1, 'PIN wajib diisi.'),
+});
+
+function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
+  const form = useForm<z.infer<typeof signInSchema>>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: { workerId: '', pin: '' },
+  });
+  const signIn = useMutation({ mutationFn: (values: z.infer<typeof signInSchema>) => workerSignIn({ tenantSlug, ...values }) });
+
+  return (
+    <Card className="gap-4">
+      <CardHeader>
+        <CardTitle className="text-lg tracking-tight">Masuk sebagai pekerja</CardTitle>
+        <CardDescription>Masukkan ID pekerja dan PIN dari admin kontraktormu.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit((values) => signIn.mutate(values))} className="grid gap-4">
+            <FormField
+              control={form.control}
+              name="workerId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>ID pekerja</FormLabel>
+                  <FormControl>
+                    <Input autoComplete="off" autoCapitalize="characters" autoFocus {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="pin"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>PIN</FormLabel>
+                  <FormControl>
+                    <PasswordInput inputMode="numeric" autoComplete="current-password" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <ErrorBox error={signIn.error} />
+            <Button type="submit" className="mt-2" disabled={signIn.isPending}>
+              {signIn.isPending ? 'Masuk…' : 'Masuk'}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+}
+
+const pinSchema = z
+  .object({
+    currentPin: z.string().min(1, 'PIN dari admin wajib diisi.'),
+    newPin: z.string().regex(/^\d{6}$/, 'PIN baru terdiri dari 6 angka.'),
+    confirm: z.string(),
+  })
+  .refine((values) => values.newPin === values.confirm, { path: ['confirm'], message: 'PIN tidak sama.' });
+
+function ChoosePin({ name }: { name: string }) {
+  const form = useForm<z.infer<typeof pinSchema>>({
+    resolver: zodResolver(pinSchema),
+    defaultValues: { currentPin: '', newPin: '', confirm: '' },
+  });
+  const change = useMutation({ mutationFn: (values: z.infer<typeof pinSchema>) => workerChangePin(values) });
+
+  return (
+    <Card className="gap-4">
+      <CardHeader>
+        <CardTitle className="text-lg tracking-tight">Pilih PIN barumu</CardTitle>
+        <CardDescription>
+          Halo {name}. PIN dari admin hanya untuk masuk pertama kali. Pilih 6 angka yang mudah kamu ingat, bukan tanggal lahir atau angka berurutan.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit((values) => change.mutate(values))} className="grid gap-4">
+            {(['currentPin', 'newPin', 'confirm'] as const).map((name) => (
+              <FormField
+                key={name}
+                control={form.control}
+                name={name}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{{ currentPin: 'PIN dari admin', newPin: 'PIN baru', confirm: 'Ulangi PIN baru' }[name]}</FormLabel>
+                    <FormControl>
+                      <PasswordInput inputMode="numeric" autoComplete={name === 'currentPin' ? 'current-password' : 'new-password'} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ))}
+            <ErrorBox error={change.error} />
+            <Button type="submit" className="mt-2" disabled={change.isPending}>
+              {change.isPending ? 'Menyimpan…' : 'Simpan PIN'}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => void workerLogout()}>
+              Keluar
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Placeholder until "Halaman saya" (release 2, ticket 02): who is signed in, and a way out. */
+function WorkerHome() {
+  const session = useWorkerSession();
+  if (!session) return null;
+  return (
+    <Card className="gap-4">
+      <CardHeader>
+        <CardTitle className="text-lg tracking-tight">Halo, {session.person.name}</CardTitle>
+        <CardDescription>
+          {session.tenant.name} · ID pekerja {session.person.workerId}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        <p className="text-muted-foreground text-sm">Kamu sudah masuk. Status dan kredensialmu akan tampil di sini.</p>
+        <Button variant="outline" onClick={() => void workerLogout()}>
+          Keluar
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}

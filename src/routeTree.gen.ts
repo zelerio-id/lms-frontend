@@ -16,6 +16,7 @@ import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-pas
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as VerifyTokenRouteImport } from './routes/verify.$token'
+import { Route as WTenantSlugRouteImport } from './routes/w.$tenantSlug'
 import { Route as AuthenticatedTenantsIndexRouteImport } from './routes/_authenticated/tenants/index'
 import { Route as AuthenticatedTenantsTenantIdRouteImport } from './routes/_authenticated/tenants/$tenantId'
 import { Route as AuthenticatedTenantsTenantIdActionsRouteImport } from './routes/_authenticated/tenants/$tenantId_/actions'
@@ -71,6 +72,11 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
 const VerifyTokenRoute = VerifyTokenRouteImport.update({
   id: '/verify/$token',
   path: '/verify/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WTenantSlugRoute = WTenantSlugRouteImport.update({
+  id: '/w/$tenantSlug',
+  path: '/w/$tenantSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedTenantsIndexRoute =
@@ -213,6 +219,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/verify/$token': typeof VerifyTokenRoute
+  '/w/$tenantSlug': typeof WTenantSlugRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants/': typeof AuthenticatedTenantsIndexRoute
   '/tenants/$tenantId/actions': typeof AuthenticatedTenantsTenantIdActionsRoute
@@ -242,6 +249,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/verify/$token': typeof VerifyTokenRoute
+  '/w/$tenantSlug': typeof WTenantSlugRoute
   '/': typeof AuthenticatedIndexRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants': typeof AuthenticatedTenantsIndexRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/(auth)/reset-password': typeof authResetPasswordRoute
   '/(auth)/sign-in': typeof authSignInRoute
   '/verify/$token': typeof VerifyTokenRoute
+  '/w/$tenantSlug': typeof WTenantSlugRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/_authenticated/tenants/': typeof AuthenticatedTenantsIndexRoute
@@ -307,6 +316,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/verify/$token'
+    | '/w/$tenantSlug'
     | '/tenants/$tenantId'
     | '/tenants/'
     | '/tenants/$tenantId/actions'
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/verify/$token'
+    | '/w/$tenantSlug'
     | '/'
     | '/tenants/$tenantId'
     | '/tenants'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/(auth)/reset-password'
     | '/(auth)/sign-in'
     | '/verify/$token'
+    | '/w/$tenantSlug'
     | '/_authenticated/'
     | '/_authenticated/tenants/$tenantId'
     | '/_authenticated/tenants/'
@@ -399,6 +411,7 @@ export interface RootRouteChildren {
   authResetPasswordRoute: typeof authResetPasswordRoute
   authSignInRoute: typeof authSignInRoute
   VerifyTokenRoute: typeof VerifyTokenRoute
+  WTenantSlugRoute: typeof WTenantSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -450,6 +463,13 @@ declare module '@tanstack/react-router' {
       path: '/verify/$token'
       fullPath: '/verify/$token'
       preLoaderRoute: typeof VerifyTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/w/$tenantSlug': {
+      id: '/w/$tenantSlug'
+      path: '/w/$tenantSlug'
+      fullPath: '/w/$tenantSlug'
+      preLoaderRoute: typeof WTenantSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/tenants/': {
@@ -691,6 +711,7 @@ const rootRouteChildren: RootRouteChildren = {
   authResetPasswordRoute: authResetPasswordRoute,
   authSignInRoute: authSignInRoute,
   VerifyTokenRoute: VerifyTokenRoute,
+  WTenantSlugRoute: WTenantSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -21,6 +21,8 @@ export interface AuditEvent {
   targetType: string;
   targetId: string;
   actor: { id: string; name: string | null; email: string } | null;
+  /** A worker who acted on their own login (instead of a User). */
+  actorPerson?: { id: string; name: string; workerId: string } | null;
   before: unknown;
   after: unknown;
   ip: string | null;
