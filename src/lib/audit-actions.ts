@@ -42,6 +42,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'dispensation.withdrawn': 'Dispensasi dicabut',
   'dispensation.expired': 'Dispensasi berakhir',
   'dispensation.settings_updated': 'Batas dispensasi diubah',
+  'privacy.notice_accepted': 'Pemberitahuan privasi disetujui',
+  'retention.settings_updated': 'Masa retensi diubah',
   'compliance.status_changed': 'Status kepatuhan berubah',
   'compliance.recompute_requested': 'Hitung ulang status kepatuhan diminta',
   'requirement.created': 'Aturan matriks ditambah',
@@ -144,6 +146,14 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action.startsWith('card.')) {
     const after = (event.after ?? {}) as { person?: string; reason?: string };
     return [after.person, after.reason].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'privacy.notice_accepted') {
+    const after = (event.after ?? {}) as { version?: number };
+    return after.version ? `Versi ${after.version}` : '';
+  }
+  if (event.action === 'retention.settings_updated') {
+    const after = (event.after ?? {}) as { years?: number };
+    return after.years ? `${after.years} tahun` : '';
   }
   if (event.action === 'dispensation.settings_updated') {
     const after = (event.after ?? {}) as { maxDays?: number };

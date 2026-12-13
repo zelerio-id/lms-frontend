@@ -99,6 +99,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Posisi', url: '/tenants/a/positions' },
           { label: 'PT A › Kelas unit', url: '/tenants/a/unit-classes' },
           { label: 'PT A › Ekspor bukti audit', url: '/tenants/a/evidence-export' },
+          { label: 'PT A › Retensi data', url: '/tenants/a/retention' },
           { label: 'PT B › Perlu tindakan', url: '/tenants/b/actions' },
           { label: 'PT B › Pekerja', url: '/tenants/b/persons' },
           { label: 'PT B › Matriks kompetensi', url: '/tenants/b/competency-matrix' },

@@ -64,6 +64,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
 
   // Persons and Engagements
   PERSON_NOT_FOUND: 'Pekerja tidak ditemukan atau di luar cakupanmu.',
+  PRIVACY_NOTICE_OUTDATED: 'Pemberitahuan privasi sudah diperbarui. Muat ulang halaman, lalu baca versi terbarunya.',
   EXPORT_TOO_LARGE: 'Terlalu banyak data untuk satu berkas. Persempit filternya.',
 IMPORT_FILE_REQUIRED: 'Pilih berkas .xlsx atau .csv dulu.',
   IMPORT_FILE_TYPE: 'Berkas harus .xlsx atau .csv.',

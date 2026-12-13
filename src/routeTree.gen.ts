@@ -31,6 +31,7 @@ import { Route as AuthenticatedTenantsTenantIdMatrixImportRouteImport } from './
 import { Route as AuthenticatedTenantsTenantIdOrganisationsRouteImport } from './routes/_authenticated/tenants/$tenantId_/organisations'
 import { Route as AuthenticatedTenantsTenantIdPersonsImportRouteImport } from './routes/_authenticated/tenants/$tenantId_/persons-import'
 import { Route as AuthenticatedTenantsTenantIdPositionsRouteImport } from './routes/_authenticated/tenants/$tenantId_/positions'
+import { Route as AuthenticatedTenantsTenantIdRetentionRouteImport } from './routes/_authenticated/tenants/$tenantId_/retention'
 import { Route as AuthenticatedTenantsTenantIdSitesRouteImport } from './routes/_authenticated/tenants/$tenantId_/sites'
 import { Route as AuthenticatedTenantsTenantIdUnitClassesRouteImport } from './routes/_authenticated/tenants/$tenantId_/unit-classes'
 import { Route as AuthenticatedTenantsTenantIdCredentialTypesIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-types/index'
@@ -162,6 +163,12 @@ const AuthenticatedTenantsTenantIdPositionsRoute =
     path: '/tenants/$tenantId/positions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTenantsTenantIdRetentionRoute =
+  AuthenticatedTenantsTenantIdRetentionRouteImport.update({
+    id: '/tenants/$tenantId_/retention',
+    path: '/tenants/$tenantId/retention',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTenantsTenantIdSitesRoute =
   AuthenticatedTenantsTenantIdSitesRouteImport.update({
     id: '/tenants/$tenantId_/sites',
@@ -221,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/tenants/$tenantId/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/tenants/$tenantId/persons-import': typeof AuthenticatedTenantsTenantIdPersonsImportRoute
   '/tenants/$tenantId/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
+  '/tenants/$tenantId/retention': typeof AuthenticatedTenantsTenantIdRetentionRoute
   '/tenants/$tenantId/sites': typeof AuthenticatedTenantsTenantIdSitesRoute
   '/tenants/$tenantId/unit-classes': typeof AuthenticatedTenantsTenantIdUnitClassesRoute
   '/tenants/$tenantId/credential-types/$typeId': typeof AuthenticatedTenantsTenantIdCredentialTypesTypeIdRoute
@@ -250,6 +258,7 @@ export interface FileRoutesByTo {
   '/tenants/$tenantId/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/tenants/$tenantId/persons-import': typeof AuthenticatedTenantsTenantIdPersonsImportRoute
   '/tenants/$tenantId/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
+  '/tenants/$tenantId/retention': typeof AuthenticatedTenantsTenantIdRetentionRoute
   '/tenants/$tenantId/sites': typeof AuthenticatedTenantsTenantIdSitesRoute
   '/tenants/$tenantId/unit-classes': typeof AuthenticatedTenantsTenantIdUnitClassesRoute
   '/tenants/$tenantId/credential-types/$typeId': typeof AuthenticatedTenantsTenantIdCredentialTypesTypeIdRoute
@@ -281,6 +290,7 @@ export interface FileRoutesById {
   '/_authenticated/tenants/$tenantId_/organisations': typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   '/_authenticated/tenants/$tenantId_/persons-import': typeof AuthenticatedTenantsTenantIdPersonsImportRoute
   '/_authenticated/tenants/$tenantId_/positions': typeof AuthenticatedTenantsTenantIdPositionsRoute
+  '/_authenticated/tenants/$tenantId_/retention': typeof AuthenticatedTenantsTenantIdRetentionRoute
   '/_authenticated/tenants/$tenantId_/sites': typeof AuthenticatedTenantsTenantIdSitesRoute
   '/_authenticated/tenants/$tenantId_/unit-classes': typeof AuthenticatedTenantsTenantIdUnitClassesRoute
   '/_authenticated/tenants/$tenantId_/credential-types/$typeId': typeof AuthenticatedTenantsTenantIdCredentialTypesTypeIdRoute
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/organisations'
     | '/tenants/$tenantId/persons-import'
     | '/tenants/$tenantId/positions'
+    | '/tenants/$tenantId/retention'
     | '/tenants/$tenantId/sites'
     | '/tenants/$tenantId/unit-classes'
     | '/tenants/$tenantId/credential-types/$typeId'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/organisations'
     | '/tenants/$tenantId/persons-import'
     | '/tenants/$tenantId/positions'
+    | '/tenants/$tenantId/retention'
     | '/tenants/$tenantId/sites'
     | '/tenants/$tenantId/unit-classes'
     | '/tenants/$tenantId/credential-types/$typeId'
@@ -371,6 +383,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tenants/$tenantId_/organisations'
     | '/_authenticated/tenants/$tenantId_/persons-import'
     | '/_authenticated/tenants/$tenantId_/positions'
+    | '/_authenticated/tenants/$tenantId_/retention'
     | '/_authenticated/tenants/$tenantId_/sites'
     | '/_authenticated/tenants/$tenantId_/unit-classes'
     | '/_authenticated/tenants/$tenantId_/credential-types/$typeId'
@@ -544,6 +557,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdPositionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tenants/$tenantId_/retention': {
+      id: '/_authenticated/tenants/$tenantId_/retention'
+      path: '/tenants/$tenantId/retention'
+      fullPath: '/tenants/$tenantId/retention'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdRetentionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tenants/$tenantId_/sites': {
       id: '/_authenticated/tenants/$tenantId_/sites'
       path: '/tenants/$tenantId/sites'
@@ -606,6 +626,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTenantsTenantIdOrganisationsRoute: typeof AuthenticatedTenantsTenantIdOrganisationsRoute
   AuthenticatedTenantsTenantIdPersonsImportRoute: typeof AuthenticatedTenantsTenantIdPersonsImportRoute
   AuthenticatedTenantsTenantIdPositionsRoute: typeof AuthenticatedTenantsTenantIdPositionsRoute
+  AuthenticatedTenantsTenantIdRetentionRoute: typeof AuthenticatedTenantsTenantIdRetentionRoute
   AuthenticatedTenantsTenantIdSitesRoute: typeof AuthenticatedTenantsTenantIdSitesRoute
   AuthenticatedTenantsTenantIdUnitClassesRoute: typeof AuthenticatedTenantsTenantIdUnitClassesRoute
   AuthenticatedTenantsTenantIdCredentialTypesTypeIdRoute: typeof AuthenticatedTenantsTenantIdCredentialTypesTypeIdRoute
@@ -644,6 +665,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedTenantsTenantIdPersonsImportRoute,
   AuthenticatedTenantsTenantIdPositionsRoute:
     AuthenticatedTenantsTenantIdPositionsRoute,
+  AuthenticatedTenantsTenantIdRetentionRoute:
+    AuthenticatedTenantsTenantIdRetentionRoute,
   AuthenticatedTenantsTenantIdSitesRoute:
     AuthenticatedTenantsTenantIdSitesRoute,
   AuthenticatedTenantsTenantIdUnitClassesRoute:

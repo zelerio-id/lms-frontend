@@ -1,5 +1,6 @@
 import { Outlet, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { PrivacyNoticeGate } from '@/components/privacy-notice-gate';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { SearchProvider } from '@/context/search-provider';
 import { useSession } from '@/lib/use-session';
@@ -34,6 +35,7 @@ export function AuthenticatedLayout() {
           <Outlet />
         </SidebarInset>
       </SidebarProvider>
+      <PrivacyNoticeGate />
     </SearchProvider>
   );
 }

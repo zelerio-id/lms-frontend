@@ -65,6 +65,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const compliance = page('Status kepatuhan', 'compliance');
   const dispensations = page('Dispensasi', 'dispensations');
   const evidence = page('Ekspor bukti audit', 'evidence-export');
+  const retention = page('Retensi data', 'retention');
   const endorsement = page('Pengesahan kredensial', 'credential-endorsement');
   // Master data is the tenant admin's; a contractor admin only has their subtree.
   const masterData = [
@@ -79,7 +80,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id)]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
             : canViewOrganisations(user, tenant.id)
               ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)]
               : canExportEvidence(user, tenant.id) && !canViewPersons(user, tenant.id)
