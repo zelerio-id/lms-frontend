@@ -4,7 +4,8 @@ import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { canViewOrganisations, canViewTenant, roleLabel } from '@/lib/access';
+import { canViewOrganisations, canViewTenant, roleLabel, tenantsWhere } from '@/lib/access';
+import { ComplianceDashboard } from './compliance-dashboard';
 import { accessPeriodText } from '@/lib/audit-actions';
 import { api } from '@/lib/api';
 import type { User } from '@/lib/session';
@@ -26,9 +27,15 @@ export function Dashboard() {
           <h2 className="text-2xl font-bold tracking-tight">
             Selamat datang{me.data?.name ? `, ${me.data.name}` : ''}
           </h2>
-          <p className="text-muted-foreground">Ringkasan akunmu.</p>
+          <p className="text-muted-foreground">Ringkasan kepatuhan dan akunmu.</p>
         </div>
         <ErrorBox error={me.error} />
+        {tenantsWhere(me.data, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']).map((tenant) => (
+          <section key={tenant.id} className="mb-10">
+            <h3 className="mb-3 text-xl font-semibold">{tenant.name}</h3>
+            <ComplianceDashboard tenantId={tenant.id} />
+          </section>
+        ))}
         {me.data && (
           <Card className="max-w-md">
             <CardHeader>
