@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { useWorkerSession } from '@/lib/use-worker-session';
 import { workerChangePin, workerLogout, workerSignIn } from '@/lib/worker-api';
 import { AuthLayout } from '../auth/auth-layout';
+import { WorkerHome } from './home';
 
 /**
  * A worker's own page at `/w/<tenant>` (ADR 0007): sign in with Worker ID and
@@ -138,28 +139,6 @@ function ChoosePin({ name }: { name: string }) {
             </Button>
           </form>
         </Form>
-      </CardContent>
-    </Card>
-  );
-}
-
-/** Placeholder until "Halaman saya" (release 2, ticket 02): who is signed in, and a way out. */
-function WorkerHome() {
-  const session = useWorkerSession();
-  if (!session) return null;
-  return (
-    <Card className="gap-4">
-      <CardHeader>
-        <CardTitle className="text-lg tracking-tight">Halo, {session.person.name}</CardTitle>
-        <CardDescription>
-          {session.tenant.name} · ID pekerja {session.person.workerId}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        <p className="text-muted-foreground text-sm">Kamu sudah masuk. Status dan kredensialmu akan tampil di sini.</p>
-        <Button variant="outline" onClick={() => void workerLogout()}>
-          Keluar
-        </Button>
       </CardContent>
     </Card>
   );

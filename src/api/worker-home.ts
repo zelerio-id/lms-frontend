@@ -1,0 +1,56 @@
+import { useQuery } from '@tanstack/react-query';
+import type { ComplianceState, ReasonKind } from '@/lib/compliance';
+import type { Awaiting, CredentialStatus } from '@/lib/credentials';
+import { workerApi } from '@/lib/worker-api';
+
+type Named = { id: string; name: string };
+
+export interface WorkerHome {
+  person: { id: string; workerId: string; name: string; organisation: Named };
+  tenant: { id: string; name: string; slug: string };
+  state: ComplianceState | null;
+  statuses: {
+    engagementId: string;
+    organisation: Named;
+    site: Named;
+    position: Named;
+    state: ComplianceState;
+    reasons: { credentialType: Named; kind: ReasonKind; expiryDate: string | null }[];
+    evaluatedOn: string;
+  }[];
+  credentials: {
+    id: string;
+    credentialType: Named;
+    number: string | null;
+    status: CredentialStatus;
+    awaiting: Awaiting | null;
+    issueDate: string;
+    expiryDate: string | null;
+  }[];
+  card: { active: boolean; issuedAt: string | null };
+}
+
+export interface WorkerPass {
+  token: string;
+  verifyUrl: string;
+  qrSvg: string;
+  expiresAt: string;
+}
+
+export function useWorkerHome() {
+  return useQuery({
+    queryKey: ['worker', 'home'],
+    queryFn: async () => (await workerApi<WorkerHome>('/worker/home')).data,
+  });
+}
+
+/** The gate QR. A pass lasts five minutes, so it is renewed every four while the page is open. */
+export function useWorkerPass(enabled: boolean) {
+  return useQuery({
+    queryKey: ['worker', 'pass'],
+    enabled,
+    refetchInterval: 4 * 60 * 1000,
+    refetchIntervalInBackground: false,
+    queryFn: async () => (await workerApi<WorkerPass>('/worker/pass')).data,
+  });
+}
