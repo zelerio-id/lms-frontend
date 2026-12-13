@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Download, FileSpreadsheet, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { saveBlob, useDownloadPersonsTemplate, useImportPersons, type ImportOutcome, type PersonsImportResult } from '@/api/imports';
+import { saveBlob, useDownloadTemplate, useImportFile, type ImportKind, type ImportOutcome, type PersonsImportResult } from '@/api/imports';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -24,13 +24,35 @@ const OUTCOME_VARIANTS: Record<ImportOutcome, 'default' | 'secondary' | 'outline
 };
 const SHOWN = 200;
 
+const KINDS: Record<ImportKind, { title: string; heading: string; intro: string; back: 'persons'; second: { header: string; label: string }; failedFile: string }> = {
+  persons: {
+    title: 'Impor pekerja',
+    heading: 'Impor pekerja dan penempatan',
+    intro:
+      'Isi templatenya, periksa hasilnya baris demi baris, lalu impor. Mengimpor ulang memperbarui pekerja dengan nomor induk yang sama, tidak menggandakan.',
+    back: 'persons',
+    second: { header: 'Nama', label: 'Nama' },
+    failedFile: 'baris-gagal-pekerja.csv',
+  },
+  credentials: {
+    title: 'Impor kredensial',
+    heading: 'Impor kredensial',
+    intro:
+      'Cocokkan dengan pekerja lewat nomor induk (impor pekerja dulu). Hasil impor tenant admin langsung aktif; hasil admin kontraktor mengikuti aturan verifikasi. Data yang sama (pekerja, jenis, dan nomor) dilewati.',
+    back: 'persons',
+    second: { header: 'Jenis kredensial', label: 'Jenis kredensial' },
+    failedFile: 'baris-gagal-kredensial.csv',
+  },
+};
+
 /** Import of workers and placements from the fixed template (PRD R13): check first, then import. */
-export function PersonsImportPage({ tenantId }: { tenantId: string }) {
+export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportKind }) {
+  const config = KINDS[kind];
   const [file, setFile] = useState<File | undefined>();
   const [result, setResult] = useState<PersonsImportResult | undefined>();
   const input = useRef<HTMLInputElement>(null);
-  const template = useDownloadPersonsTemplate(tenantId);
-  const run = useImportPersons(tenantId);
+  const template = useDownloadTemplate(tenantId, kind);
+  const run = useImportFile(tenantId, kind);
 
   const check = (apply: boolean) => {
     if (file) run.mutate({ file, apply }, { onSuccess: setResult });
@@ -41,17 +63,15 @@ export function PersonsImportPage({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Impor pekerja</h1>
+        <h1 className="text-base font-medium">{config.title}</h1>
       </Header>
       <Main>
         <Link to="/tenants/$tenantId/persons" params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">
           ← Pekerja
         </Link>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Impor pekerja dan penempatan</h2>
-          <p className="text-muted-foreground">
-            Isi templatenya, periksa hasilnya baris demi baris, lalu impor. Mengimpor ulang memperbarui pekerja dengan nomor induk yang sama, tidak menggandakan.
-          </p>
+          <h2 className="text-2xl font-bold tracking-tight">{config.heading}</h2>
+          <p className="text-muted-foreground">{config.intro}</p>
         </div>
 
         <section className="mb-6 flex flex-wrap items-center gap-2">
@@ -106,7 +126,7 @@ export function PersonsImportPage({ tenantId }: { tenantId: string }) {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => saveBlob(new Blob([failedRowsCsv(result.headers, failed)], { type: 'text/csv;charset=utf-8' }), 'baris-gagal.csv')}
+                  onClick={() => saveBlob(new Blob([failedRowsCsv(result.headers, failed)], { type: 'text/csv;charset=utf-8' }), config.failedFile)}
                 >
                   <Download />
                   Unduh {failed.length} baris gagal
@@ -122,7 +142,7 @@ export function PersonsImportPage({ tenantId }: { tenantId: string }) {
                   <TableRow>
                     <TableHead className="w-16">Baris</TableHead>
                     <TableHead>Nomor induk</TableHead>
-                    <TableHead>Nama</TableHead>
+                    <TableHead>{config.second.label}</TableHead>
                     <TableHead>Hasil</TableHead>
                     <TableHead>Keterangan</TableHead>
                   </TableRow>
@@ -132,16 +152,17 @@ export function PersonsImportPage({ tenantId }: { tenantId: string }) {
                     <TableRow key={row.line}>
                       <TableCell>{row.line}</TableCell>
                       <TableCell className="font-mono text-xs">{row.cells['Nomor induk']}</TableCell>
-                      <TableCell className="whitespace-normal">{row.cells['Nama']}</TableCell>
+                      <TableCell className="whitespace-normal">{row.cells[config.second.header]}</TableCell>
                       <TableCell>
                         <Badge variant={OUTCOME_VARIANTS[row.outcome]}>{OUTCOME_LABELS[row.outcome]}</Badge>
                       </TableCell>
                       <TableCell className="text-muted-foreground whitespace-normal text-sm">
                         {row.errors.length > 0
                           ? row.errors.join('; ')
-                          : [row.person === 'NEW' && 'pekerja baru', row.person === 'UPDATED' && 'data pekerja diperbarui', row.engagement === 'NEW' && 'penempatan baru', row.engagement === 'UPDATED' && 'penempatan diperbarui']
+                          : (row.note ??
+                            [row.person === 'NEW' && 'pekerja baru', row.person === 'UPDATED' && 'data pekerja diperbarui', row.engagement === 'NEW' && 'penempatan baru', row.engagement === 'UPDATED' && 'penempatan diperbarui']
                               .filter(Boolean)
-                              .join(', ')}
+                              .join(', '))}
                       </TableCell>
                     </TableRow>
                   ))}

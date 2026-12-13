@@ -16,6 +16,7 @@ export interface PersonsImportResult {
     person: 'NEW' | 'UPDATED' | 'SAME' | null;
     engagement: 'NEW' | 'UPDATED' | 'SAME' | null;
     errors: string[];
+    note: string | null;
   }[];
 }
 
@@ -40,22 +41,25 @@ export function saveBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export function useDownloadPersonsTemplate(tenantId: string) {
+/** Which spreadsheet import: the path under `.../imports/` and the file the template is saved as. */
+export type ImportKind = 'persons' | 'credentials';
+
+export function useDownloadTemplate(tenantId: string, kind: ImportKind) {
   return useMutation({
     mutationFn: async (format: 'xlsx' | 'csv') => {
-      const file = (await api<TemplateFile>(`/tenants/${tenantId}/imports/persons/template`, { query: { format } })).data;
+      const file = (await api<TemplateFile>(`/tenants/${tenantId}/imports/${kind}/template`, { query: { format } })).data;
       saveBase64(file);
     },
   });
 }
 
 /** `apply` false checks every row and saves nothing. */
-export function useImportPersons(tenantId: string) {
+export function useImportFile(tenantId: string, kind: ImportKind) {
   return useMutation({
     mutationFn: async ({ file, apply }: { file: File; apply: boolean }) => {
       const body = new FormData();
       body.append('file', file);
-      const path = apply ? 'persons' : 'persons/preview';
+      const path = apply ? kind : `${kind}/preview`;
       return (await api<PersonsImportResult>(`/tenants/${tenantId}/imports/${path}`, { method: 'POST', body })).data;
     },
   });

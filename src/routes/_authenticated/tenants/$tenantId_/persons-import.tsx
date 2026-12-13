@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
-import { PersonsImportPage } from '@/features/imports/persons-import';
+import { ImportPage } from '@/features/imports/import-page';
 import { canManagePersons } from '@/lib/access';
 import { loadSession } from '@/lib/session';
 
@@ -11,6 +11,6 @@ export const Route = createFileRoute('/_authenticated/tenants/$tenantId_/persons
   },
   component: function PersonsImportRoute() {
     const { tenantId } = Route.useParams();
-    return <PersonsImportPage key={tenantId} tenantId={tenantId} />;
+    return <ImportPage key={tenantId} tenantId={tenantId} kind="persons" />;
   },
 });

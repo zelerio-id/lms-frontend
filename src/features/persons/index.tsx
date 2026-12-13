@@ -65,7 +65,13 @@ export function Persons({ tenantId }: { tenantId: string }) {
               <Button size="sm" variant="outline" asChild>
                 <Link to="/tenants/$tenantId/persons-import" params={{ tenantId }}>
                   <Upload />
-                  Impor
+                  Impor pekerja
+                </Link>
+              </Button>
+              <Button size="sm" variant="outline" asChild>
+                <Link to="/tenants/$tenantId/credentials-import" params={{ tenantId }}>
+                  <Upload />
+                  Impor kredensial
                 </Link>
               </Button>
               <Button size="sm" onClick={() => setCreating(true)}>
