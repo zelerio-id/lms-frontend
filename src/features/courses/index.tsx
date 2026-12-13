@@ -68,6 +68,7 @@ export function Courses({ tenantId }: { tenantId: string }) {
                         {course.title}
                       </Link>
                       {!course.active && <Badge variant="outline" className="ml-2">Nonaktif</Badge>}
+                      {course.earns && <span className="text-muted-foreground block text-xs">Menghasilkan kredensial: {course.earns.name}</span>}
                     </TableCell>
                     <TableCell>
                       {course.published ? `v${course.published.version} terbit` : 'Belum terbit'}

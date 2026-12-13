@@ -16,7 +16,10 @@ export interface Credential {
   expiryOverridden: boolean;
   attachment: { id: string; name: string; contentType: string } | null;
   status: CredentialStatus;
-  enteredBy: { id: string; name: string };
+  /** Null when the system entered it for a finished course; see `origin`. */
+  enteredBy: { id: string; name: string } | null;
+  /** The course whose completion earned it, or null when entered from a document. */
+  origin: { enrolmentId: string; courseId: string; courseTitle: string; version: number } | null;
   verifiedBy: { id: string; name: string } | null;
   verifiedAt: string | null;
   /** The Credential this renews. */

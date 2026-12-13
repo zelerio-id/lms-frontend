@@ -64,7 +64,14 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
               <PersonLink tenantId={tenantId} person={item.person} />
             </TableCell>
             <TableCell className="whitespace-normal">{item.organisation.name}</TableCell>
-            <TableCell className="whitespace-normal">{item.credentialType.name}</TableCell>
+            <TableCell className="whitespace-normal">
+              {item.credentialType.name}
+              {item.course && (
+                <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: item.course.id }} className="text-muted-foreground block text-xs underline">
+                  Kursus: {item.course.title}
+                </Link>
+              )}
+            </TableCell>
             <TableCell className="whitespace-nowrap">
               {showAwaiting && item.awaiting ? (
                 <Badge variant="outline">{AWAITING_LABELS[item.awaiting]}</Badge>

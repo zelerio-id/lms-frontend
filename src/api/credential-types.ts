@@ -41,6 +41,8 @@ interface TypeFields {
   needsVerification: boolean;
   needsEndorsement: boolean;
   employerBound: boolean;
+  /** The course whose completion earns this type, or null. */
+  earnedByCourse: { id: string; title: string } | null;
   active: boolean;
   /** The rule in force today; null means the type has none yet and cannot be used. */
   currentPolicy: ValidityPolicy | null;
@@ -83,6 +85,7 @@ export interface CreateCredentialTypeInput {
   needsVerification: boolean;
   needsEndorsement: boolean;
   employerBound: boolean;
+  earnedByCourseId?: string | null;
   policy?: PolicyInput;
 }
 
@@ -93,6 +96,7 @@ export interface UpdateCredentialTypeInput {
   needsVerification?: boolean;
   needsEndorsement?: boolean;
   employerBound?: boolean;
+  earnedByCourseId?: string | null;
   active?: boolean;
 }
 

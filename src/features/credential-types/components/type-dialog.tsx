@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { useCourses } from '@/api/courses';
 import {
   CATEGORY_LABELS,
   useCreateCredentialType,
@@ -28,6 +29,7 @@ const schema = z.object({
   needsVerification: z.boolean(),
   needsEndorsement: z.boolean(),
   employerBound: z.boolean(),
+  earnedByCourseId: z.string(),
 });
 type Values = z.infer<typeof schema>;
 
@@ -55,8 +57,9 @@ export function TypeDialog({
   const [serverError, setServerError] = useState<unknown>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', category: '', issuer: '', needsVerification: true, needsEndorsement: false, employerBound: false },
+    defaultValues: { name: '', category: '', issuer: '', needsVerification: true, needsEndorsement: false, employerBound: false, earnedByCourseId: '' },
   });
+  const courses = useCourses(tenantId);
 
   useEffect(() => {
     if (!open) return;
@@ -68,6 +71,7 @@ export function TypeDialog({
       needsVerification: type?.needsVerification ?? true,
       needsEndorsement: type?.needsEndorsement ?? false,
       employerBound: type?.employerBound ?? false,
+      earnedByCourseId: type?.earnedByCourse?.id ?? '',
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, type?.id]);
@@ -92,6 +96,7 @@ export function TypeDialog({
           needsVerification: values.needsVerification,
           needsEndorsement: values.needsEndorsement,
           employerBound: values.employerBound,
+          earnedByCourseId: values.earnedByCourseId || null,
         },
         {
           onSuccess: (created) => {
@@ -112,6 +117,7 @@ export function TypeDialog({
         needsVerification: values.needsVerification,
         needsEndorsement: values.needsEndorsement,
         employerBound: values.employerBound,
+        earnedByCourseId: values.earnedByCourseId || null,
       },
       {
         onSuccess: () => {
@@ -198,6 +204,31 @@ export function TypeDialog({
                 )}
               />
             ))}
+            <FormField
+              control={form.control}
+              name="earnedByCourseId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Diperoleh lewat kursus (opsional)</FormLabel>
+                  <select
+                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                    value={field.value}
+                    onChange={(event) => field.onChange(event.target.value)}
+                  >
+                    <option value="">Tidak ada, hanya diinput dari dokumen</option>
+                    {(courses.data ?? []).map((course) => (
+                      <option key={course.id} value={course.id} disabled={course.earns !== null && course.earns.id !== type?.id}>
+                        {course.title}
+                        {course.earns && course.earns.id !== type?.id ? ` (sudah dipakai ${course.earns.name})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <FormDescription>
+                    Menyelesaikan kursus ini otomatis mencatat kredensialnya, tanpa pemeriksaan dokumen. Input manual dari dokumen tetap bisa.
+                  </FormDescription>
+                </FormItem>
+              )}
+            />
             <ErrorBox error={serverError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>

@@ -9,6 +9,8 @@ export interface ActionCredential {
   person: { id: string; workerId: string; name: string };
   organisation: Named;
   credentialType: Named;
+  /** The course that earns this type, so retraining is one assignment away. */
+  course: { id: string; title: string } | null;
   expiryDate: string | null;
   /** Negative once expired. */
   daysLeft: number | null;

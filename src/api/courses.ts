@@ -32,6 +32,8 @@ export interface CourseSummary {
   title: string;
   latest: { id: string; version: number; status: VersionStatus };
   published: { id: string; version: number } | null;
+  /** The Credential type finishing it earns, or null. */
+  earns: { id: string; name: string } | null;
   lessonCount: number;
   enrolments: number;
   completed: number;

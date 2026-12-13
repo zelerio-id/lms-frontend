@@ -94,7 +94,7 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
                     {row.expiryDate ? formatDay(row.expiryDate) : 'Tanpa kedaluwarsa'}
                     {row.expiryOverridden && <div className="text-muted-foreground text-xs">sesuai dokumen</div>}
                   </TableCell>
-                  <TableCell className="hidden max-w-32 break-words whitespace-normal xl:table-cell">{row.enteredBy.name}</TableCell>
+                  <TableCell className="hidden max-w-32 break-words whitespace-normal xl:table-cell">{row.enteredBy?.name ?? 'Sistem (kursus)'}</TableCell>
                   <TableCell>
                     <div className="flex min-w-36 flex-wrap justify-end gap-1">
                       {row.attachment && (

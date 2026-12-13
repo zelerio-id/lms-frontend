@@ -25,6 +25,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   COURSE_DRAFT_EXISTS: 'Kursus ini sudah punya draf. Selesaikan atau terbitkan draf itu dulu.',
   COURSE_VERSION_NOT_PUBLISHED: 'Hanya versi yang sudah terbit yang bisa ditugaskan.',
   COURSE_INACTIVE: 'Kursus ini sedang dinonaktifkan.',
+  COURSE_CREDENTIAL_UNAVAILABLE: 'Kredensial yang dihasilkan kursus ini nonaktif atau belum punya aturan masa berlaku. Perbaiki dulu di Jenis kredensial.',
+  COURSE_ALREADY_EARNS: 'Kursus ini sudah menghasilkan jenis kredensial lain.',
   ENROLMENT_NOT_FOUND: 'Kursus ini tidak ada di daftarmu.',
   INVALID_REFRESH_TOKEN: 'Sesi tidak valid. Silakan masuk lagi.',
   REFRESH_TOKEN_EXPIRED: 'Sesi sudah berakhir. Silakan masuk lagi.',

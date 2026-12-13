@@ -1,4 +1,5 @@
 import { FileText, MoreHorizontal, Plus } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useOpenAttachment } from '@/api/attachments';
@@ -120,6 +121,15 @@ export function CredentialsSection({
                     {row.supersedesId && (
                       <div className="text-muted-foreground text-xs">
                         memperpanjang {previousLabel(byId.get(row.supersedesId))}
+                      </div>
+                    )}
+                    {row.origin && (
+                      <div className="text-muted-foreground text-xs">
+                        diselesaikan lewat kursus{' '}
+                        <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: row.origin.courseId }} className="underline">
+                          {row.origin.courseTitle}
+                        </Link>{' '}
+                        (v{row.origin.version})
                       </div>
                     )}
                     {row.renewedById && row.status !== 'SUPERSEDED' && (
