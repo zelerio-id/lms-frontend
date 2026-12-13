@@ -61,7 +61,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
             <p className="text-muted-foreground">Karyawan dan pekerja kontraktor beserta penempatannya.</p>
           </div>
           {canManage && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" asChild>
                 <Link to="/tenants/$tenantId/persons-import" params={{ tenantId }}>
                   <Upload />
