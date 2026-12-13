@@ -20,6 +20,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'engagement.created': 'Penempatan ditambahkan',
   'engagement.updated': 'Penempatan diubah',
   'engagement.ended': 'Penempatan diakhiri',
+  'import.persons': 'Impor pekerja',
   'credential.created': 'Kredensial ditambahkan',
   'credential.verified': 'Kredensial diverifikasi',
   'credential.rejected': 'Kredensial ditolak',
@@ -180,6 +181,10 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'engagement.created') {
     const after = (event.after ?? {}) as EngagementSnapshot;
     return [after.person, after.organisation, after.site, after.position, periodText(after)].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'import.persons') {
+    const after = (event.after ?? {}) as { file?: string; rows?: number; create?: number; update?: number; unchanged?: number; error?: number };
+    return `${after.file ?? 'berkas'} · ${after.rows ?? 0} baris: ${after.create ?? 0} baru, ${after.update ?? 0} diperbarui, ${after.unchanged ?? 0} tetap, ${after.error ?? 0} gagal`;
   }
   if (event.action === 'engagement.ended') {
     const after = (event.after ?? {}) as EngagementSnapshot & { revokedCredentials?: number; cardRevoked?: boolean };

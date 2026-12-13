@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Plus, Search } from 'lucide-react';
+import { ArrowLeft, Plus, Search, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePersons } from '@/api/persons';
 import { ErrorBox } from '@/components/error-box';
@@ -61,10 +61,18 @@ export function Persons({ tenantId }: { tenantId: string }) {
             <p className="text-muted-foreground">Karyawan dan pekerja kontraktor beserta penempatannya.</p>
           </div>
           {canManage && (
-            <Button size="sm" onClick={() => setCreating(true)}>
-              <Plus />
-              Daftarkan pekerja
-            </Button>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" asChild>
+                <Link to="/tenants/$tenantId/persons-import" params={{ tenantId }}>
+                  <Upload />
+                  Impor
+                </Link>
+              </Button>
+              <Button size="sm" onClick={() => setCreating(true)}>
+                <Plus />
+                Daftarkan pekerja
+              </Button>
+            </div>
           )}
         </div>
         <div className="relative mb-4 max-w-sm">

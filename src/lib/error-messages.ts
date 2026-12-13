@@ -64,6 +64,12 @@ export const ERROR_MESSAGES: Record<string, string> = {
 
   // Persons and Engagements
   PERSON_NOT_FOUND: 'Pekerja tidak ditemukan atau di luar cakupanmu.',
+  IMPORT_FILE_REQUIRED: 'Pilih berkas .xlsx atau .csv dulu.',
+  IMPORT_FILE_TYPE: 'Berkas harus .xlsx atau .csv.',
+  IMPORT_FILE_UNREADABLE: 'Berkas tidak bisa dibaca. Pakai templat dari halaman ini.',
+  IMPORT_FILE_EMPTY: 'Berkas tidak berisi baris data.',
+  IMPORT_TEMPLATE_MISMATCH: 'Baris judul berkas berbeda dari templat. Unduh templat lalu isi ulang.',
+  IMPORT_TOO_MANY_ROWS: 'Satu berkas paling banyak 2.000 baris. Bagi menjadi beberapa berkas.',
   WORKER_ID_TAKEN: 'ID pekerja ini sudah dipakai pekerja lain di tenant ini.',
   WORKER_ID_EXHAUSTED: 'ID pekerja otomatis tidak bisa dibuat. Isi ID pekerja sendiri.',
   PHOTO_NOT_IMAGE: 'Foto harus berupa gambar (JPEG, PNG atau WebP).',
