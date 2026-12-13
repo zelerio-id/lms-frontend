@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { User, UserRole } from '@/lib/session';
-import { navTargets, tenantGroup, visibleGroups } from './nav-links';
+import { navTargets, sidebarGroupsFor, soleTenantName, tenantGroup, visibleGroups } from './nav-links';
 
 const userWith = (...roles: Omit<UserRole, 'id' | 'scopeId'>[]): User => ({
   id: 'u',
@@ -174,5 +174,35 @@ describe('tenantGroup', () => {
     expect(navTargets(groups)).toEqual([
       { title: 'Tenant', targets: [{ label: 'PT A › Ekspor bukti audit', url: '/tenants/a/evidence-export' }] },
     ]);
+  });
+});
+
+describe('sidebarGroupsFor', () => {
+  it('puts the pages of a lone Tenant straight in the menu and names the Tenant for the title', () => {
+    const user = userWith({ role: 'VERIFIER', scopeType: 'TENANT', tenant: tenantA });
+    expect(soleTenantName(user)).toBe('PT A');
+    const groups = sidebarGroupsFor(user);
+    const menu = groups.flatMap((group) => group.items);
+    expect(menu.every((item) => !item.items && item.icon)).toBe(true);
+    expect(groups.find((group) => group.title === 'Tenaga kerja')!.items.map((item) => item.title)).toContain('Pekerja');
+    expect(groups[0]!.items.map((item) => item.title).slice(0, 2)).toEqual(['Dashboard', 'Perlu tindakan']);
+    expect(groups.some((group) => group.items.some((item) => item.items))).toBe(false);
+  });
+
+  it('groups a tenant admin\'s pages by function, in order, without empty groups', () => {
+    const groups = sidebarGroupsFor(userWith({ role: 'TENANT_ADMIN', scopeType: 'TENANT', tenant: tenantA }));
+    expect(groups.map((group) => group.title)).toEqual(['Utama', 'Tenaga kerja', 'Kepatuhan', 'Kredensial', 'Data master', 'Audit dan data']);
+    const verifier = sidebarGroupsFor(userWith({ role: 'VERIFIER', scopeType: 'TENANT', tenant: tenantA }));
+    expect(verifier.map((group) => group.title)).toEqual(['Utama', 'Tenaga kerja', 'Kepatuhan']);
+  });
+
+  it('keeps a list per Tenant when there are several, and for a platform admin', () => {
+    const two = userWith(
+      { role: 'VERIFIER', scopeType: 'TENANT', tenant: tenantA },
+      { role: 'VERIFIER', scopeType: 'TENANT', tenant: { id: 'b', name: 'PT B', slug: 'pt-b' } },
+    );
+    expect(soleTenantName(two)).toBeNull();
+    expect(sidebarGroupsFor(two).find((group) => group.title === 'Tenant')!.items).toHaveLength(2);
+    expect(soleTenantName(platformAdmin)).toBeNull();
   });
 });

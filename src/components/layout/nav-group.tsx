@@ -144,5 +144,7 @@ export function isActive(pathname: string, item: NavItem | { url: string }): boo
     return item.items.some((sub) => isActive(pathname, { url: String(sub.url) }));
   }
   const url = String(item.url);
-  return url === '/' ? pathname === '/' : pathname === url || pathname.startsWith(`${url}/`);
+  // The root and a Tenant's overview are parents of other pages in the menu, so they match only themselves.
+  if (url === '/' || /^\/tenants\/[^/]+$/.test(url)) return pathname === url;
+  return pathname === url || pathname.startsWith(`${url}/`);
 }

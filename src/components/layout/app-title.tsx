@@ -6,8 +6,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
-/** The app's mark and name at the top of the sidebar; links home. */
-export function AppTitle() {
+/** The app's mark and name at the top of the sidebar, with the user's Tenant under it when they have one; links home. */
+export function AppTitle({ tenantName }: { tenantName?: string | null }) {
   const { setOpenMobile } = useSidebar();
   return (
     <SidebarMenu>
@@ -18,7 +18,7 @@ export function AppTitle() {
             <div className="grid flex-1 text-start text-sm leading-tight">
               <span className="truncate font-semibold">LMS</span>
               <span className="text-muted-foreground truncate text-xs">
-                Learning Management System
+                {tenantName ?? 'Learning Management System'}
               </span>
             </div>
           </Link>

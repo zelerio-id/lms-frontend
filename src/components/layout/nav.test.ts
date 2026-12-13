@@ -8,6 +8,12 @@ describe('isActive', () => {
     expect(isActive('/courses', { url: '/' })).toBe(false);
   });
 
+  it("matches a Tenant's overview only on itself, so it is not lit on its other pages", () => {
+    expect(isActive('/tenants/a', { url: '/tenants/a' })).toBe(true);
+    expect(isActive('/tenants/a/persons', { url: '/tenants/a' })).toBe(false);
+    expect(isActive('/tenants/a/persons', { url: '/tenants/a/persons' })).toBe(true);
+  });
+
   it('matches a link and the pages beneath it, not a sibling with the same prefix', () => {
     expect(isActive('/courses', { url: '/courses' })).toBe(true);
     expect(isActive('/courses/42', { url: '/courses' })).toBe(true);

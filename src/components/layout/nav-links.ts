@@ -1,9 +1,30 @@
 import type { LinkProps } from '@tanstack/react-router';
-import { Building2 } from 'lucide-react';
+import {
+  Archive,
+  Award,
+  BadgeCheck,
+  BellRing,
+  Briefcase,
+  Building2,
+  ChartNoAxesColumn,
+  FileSpreadsheet,
+  Gauge,
+  MapPin,
+  Network,
+  ShieldAlert,
+  ShieldCheck,
+  Stamp,
+  Table2,
+  Truck,
+  Users,
+} from 'lucide-react';
+import type { ElementType } from 'react';
 import { canExportEvidence, canViewOrganisations, canViewPersons, canViewTenant, hasRole, hasRoleIn, isPlatformAdmin, tenantsWhere } from '@/lib/access';
 import type { User } from '@/lib/session';
 import { sidebarData } from './data/sidebar-data';
 import type { NavGroup, NavItem } from './types';
+
+type NavLinkUrl = LinkProps['to'];
 
 export interface NavTarget {
   /** Shown in the search list: "Kelas › Semua" for a link inside a collapsible. */
@@ -52,26 +73,30 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER', 'AUDITOR']);
   if (tenants.length === 0) return [];
   // Concrete paths: the menu has no params to fill in.
-  const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'] });
-  const page = (title: string, path: string) => (id: string) => ({
+  const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'], icon: Gauge });
+  const page = (title: string, path: string, icon: ElementType) => (id: string) => ({
     title,
     url: `/tenants/${id}/${path}` as LinkProps['to'],
+    icon,
   });
-  const actions = page('Perlu tindakan', 'actions');
-  const organisations = page('Organisasi', 'organisations');
-  const persons = page('Pekerja', 'persons');
-  const matrix = page('Matriks kompetensi', 'competency-matrix');
-  const gaps = page('Laporan gap', 'gap-report');
-  const compliance = page('Status kepatuhan', 'compliance');
-  const dispensations = page('Dispensasi', 'dispensations');
-  const evidence = page('Ekspor bukti audit', 'evidence-export');
-  const retention = page('Retensi data', 'retention');
-  const endorsement = page('Pengesahan kredensial', 'credential-endorsement');
+  const actions = page('Perlu tindakan', 'actions', BellRing);
+  const organisations = page('Organisasi', 'organisations', Network);
+  const persons = page('Pekerja', 'persons', Users);
+  const matrix = page('Matriks kompetensi', 'competency-matrix', Table2);
+  const gaps = page('Laporan gap', 'gap-report', ChartNoAxesColumn);
+  const compliance = page('Status kepatuhan', 'compliance', ShieldCheck);
+  const dispensations = page('Dispensasi', 'dispensations', ShieldAlert);
+  const evidence = page('Ekspor bukti audit', 'evidence-export', FileSpreadsheet);
+  const retention = page('Retensi data', 'retention', Archive);
+  const endorsement = page('Pengesahan kredensial', 'credential-endorsement', Stamp);
   // Master data is the tenant admin's; a contractor admin only has their subtree.
   const masterData = [
-    page('Verifikasi kredensial', 'credential-verification'),
-    page('Jenis kredensial', 'credential-types'),
-    page('Site dan area', 'sites'), page('Posisi', 'positions'), page('Kelas unit', 'unit-classes')];
+    page('Verifikasi kredensial', 'credential-verification', BadgeCheck),
+    page('Jenis kredensial', 'credential-types', Award),
+    page('Site dan area', 'sites', MapPin),
+    page('Posisi', 'positions', Briefcase),
+    page('Kelas unit', 'unit-classes', Truck),
+  ];
   return [
     {
       title: 'Tenant',
@@ -97,4 +122,51 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
 /** Everything the sidebar and the command menu show this user. */
 export function navGroupsFor(user: User | undefined): NavGroup[] {
   return [...visibleGroups(sidebarData.navGroups, user), ...tenantGroup(user)];
+}
+
+/** The Tenant's name when the user works in exactly one, for the sidebar title. */
+export function soleTenantName(user: User | undefined): string | null {
+  const items = tenantGroup(user)[0]?.items;
+  return items?.length === 1 ? items[0]!.title : null;
+}
+
+/**
+ * The sidebar's groups. With one Tenant its pages sit directly in the menu (the
+ * name is in the title instead), so nobody opens a list to reach the only one
+ * they have. Several Tenants stay as lists; the command menu always uses
+ * `navGroupsFor`, which keeps the Tenant in each label.
+ */
+export function sidebarGroupsFor(user: User | undefined): NavGroup[] {
+  const groups = navGroupsFor(user);
+  if (soleTenantName(user) === null) return groups;
+  const grouped = groups.flatMap((group) => {
+    const only = group.items.length === 1 ? group.items[0] : undefined;
+    return only?.items ? byFunction(only.items) : [group];
+  });
+  // The dashboard heads the first section instead of sitting alone in "Umum".
+  const general = grouped.find((group) => group.title === 'Umum');
+  const main = grouped.find((group) => group.title === 'Utama');
+  if (!general || !main) return grouped;
+  return grouped.filter((group) => group !== general).map((group) => (group === main ? { ...main, items: [...general.items, ...main.items] } : group));
+}
+
+/** The Tenant's pages grouped by what they are for; a group a user has no page in is dropped. */
+const SECTIONS: { title: string; pages: string[] }[] = [
+  { title: 'Utama', pages: ['Ringkasan', 'Perlu tindakan'] },
+  { title: 'Tenaga kerja', pages: ['Pekerja', 'Organisasi'] },
+  { title: 'Kepatuhan', pages: ['Status kepatuhan', 'Dispensasi', 'Laporan gap', 'Matriks kompetensi'] },
+  { title: 'Kredensial', pages: ['Verifikasi kredensial', 'Pengesahan kredensial', 'Jenis kredensial'] },
+  { title: 'Data master', pages: ['Site dan area', 'Posisi', 'Kelas unit'] },
+  { title: 'Audit dan data', pages: ['Ekspor bukti audit', 'Retensi data'] },
+];
+
+function byFunction(pages: { title: string; url: NavLinkUrl; icon?: ElementType }[]): NavGroup[] {
+  const sections = SECTIONS.map((section) => ({
+    title: section.title,
+    items: section.pages.flatMap((title) => pages.filter((page) => page.title === title).map((page) => ({ title: page.title, url: page.url, icon: page.icon }))),
+  }));
+  // A page no section knows still shows, under the last one, rather than vanishing.
+  const known = new Set(SECTIONS.flatMap((section) => section.pages));
+  sections[sections.length - 1]!.items.push(...pages.filter((page) => !known.has(page.title)).map((page) => ({ title: page.title, url: page.url, icon: page.icon })));
+  return sections.filter((section) => section.items.length > 0);
 }
