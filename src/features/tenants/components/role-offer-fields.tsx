@@ -20,7 +20,7 @@ const WHOLE_TENANT = 'tenant';
 export const offerSchema = z
   .object({
     email: z.string().trim().email('Masukkan email yang valid.'),
-    role: z.enum(['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR', 'INSTRUCTOR'], {
+    role: z.enum(['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR', 'INSTRUCTOR', 'ASSESSOR'], {
       message: 'Pilih peran.',
     }),
     /** An Organisation id, or WHOLE_TENANT (auditor only). */
@@ -90,6 +90,7 @@ const SCOPE_HINT: Record<OfferRole, string> = {
   CONTRACTOR_ADMIN: 'Untuk organisasi yang dipilih beserta subkontraktor di bawahnya.',
   AUDITOR: 'Hanya bisa membaca, selama masa akses yang ditentukan.',
   INSTRUCTOR: 'Menjalankan kelas tatap muka: kehadiran dan hasil.',
+  ASSESSOR: 'Menilai kemampuan praktik di lapangan, sesuai wewenang yang diberikan admin.',
 };
 
 /** Email, role, and the scope and period fields that role needs. Shared by invite and grant. */

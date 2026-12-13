@@ -25,7 +25,7 @@ export interface RoleAssignment {
 }
 
 /** Roles held across the whole tenant, with no scope to pick. */
-export const TENANT_WIDE_ROLES = ['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'INSTRUCTOR'] as const satisfies Role[];
+export const TENANT_WIDE_ROLES = ['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'INSTRUCTOR', 'ASSESSOR'] as const satisfies Role[];
 export type TenantWideRole = (typeof TENANT_WIDE_ROLES)[number];
 
 /**
