@@ -61,6 +61,14 @@ export function WorkerHome() {
                 <li key={`${reason.credentialType.id}-${reason.kind}`} className="text-sm">
                   <span className="font-medium">{reasonText(reason)}</span>
                   <span className="text-muted-foreground block text-xs">{nextStep(reason.kind)}</span>
+                  {reason.course &&
+                    (reason.course.enrolmentId ? (
+                      <Button size="sm" variant="secondary" className="mt-1" onClick={() => setCourse(reason.course!.enrolmentId)}>
+                        Buka kursus: {reason.course.title}
+                      </Button>
+                    ) : (
+                      <span className="text-muted-foreground block text-xs">Kursus: {reason.course.title} (minta admin menugaskan)</span>
+                    ))}
                 </li>
               ))}
             </ul>

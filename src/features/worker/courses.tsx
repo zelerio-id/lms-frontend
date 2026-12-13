@@ -28,6 +28,7 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
               <p className="text-muted-foreground text-xs">
                 {row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
               </p>
+              {row.waitingFor.length > 0 && <p className="text-muted-foreground text-xs">Selesaikan dulu: {row.waitingFor.join(', ')}</p>}
             </button>
           </li>
         ))}
@@ -56,6 +57,11 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
         {data.description && <p className="text-muted-foreground text-sm">{data.description}</p>}
         <p className="text-muted-foreground mt-1 text-xs">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
       </div>
+      {data.waitingFor.length > 0 && (
+        <p className="bg-muted rounded-md p-3 text-sm" role="status">
+          Kursus ini terbuka setelah kamu menyelesaikan: {data.waitingFor.join(', ')}.
+        </p>
+      )}
       {data.completedOn && (
         <p className="rounded-md bg-emerald-600 p-3 text-sm font-medium text-white" role="status">
           Kamu sudah menyelesaikan kursus ini.

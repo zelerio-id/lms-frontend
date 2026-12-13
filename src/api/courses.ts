@@ -84,6 +84,9 @@ export interface CourseSummary {
 export interface CourseDetail {
   id: string;
   active: boolean;
+  visitorBriefing: boolean;
+  prerequisites: { id: string; title: string }[];
+  targets: { site: { id: string; name: string } | null; position: { id: string; name: string } | null }[];
   createdAt: string;
   versions: {
     id: string;
@@ -261,5 +264,40 @@ export function useQuizReport(tenantId: string, courseId: string, versionId: str
     queryKey: [...root(tenantId), 'quiz-report', versionId],
     enabled,
     queryFn: async () => (await api<QuizReport>(`${quizBase(tenantId, courseId, versionId)}/report`)).data,
+  });
+}
+
+export interface CourseRulesInput {
+  prerequisiteIds: string[];
+  targets: { siteId?: string; positionId?: string }[];
+  visitorBriefing: boolean;
+}
+
+/** Replaces the course's prerequisites, auto-enrolment targets and visitor-briefing flag. */
+export function useSetCourseRules(tenantId: string, courseId: string) {
+  return useChange(tenantId, async (input: CourseRulesInput) =>
+    (await api<CourseDetail>(`${base(tenantId)}/${courseId}/rules`, { method: 'POST', body: input })).data,
+  );
+}
+
+export interface OverdueRow {
+  person: { id: string; workerId: string; name: string };
+  organisation: { id: string; name: string };
+  site: { id: string; name: string };
+  course: { id: string; title: string };
+  credentialType: { id: string; name: string };
+  reason: 'MISSING' | 'EXPIRED';
+  enrolment: { id: string; assignedAt: string; lessonsDone: number; lessonsTotal: number } | null;
+}
+
+/** Workers still lacking a Credential that a course earns. */
+export function useOverdue(tenantId: string, filters: { siteId?: string; organisationId?: string }) {
+  const params = new URLSearchParams();
+  if (filters.siteId) params.set('siteId', filters.siteId);
+  if (filters.organisationId) params.set('organisationId', filters.organisationId);
+  const query = params.toString();
+  return useQuery({
+    queryKey: [...root(tenantId), 'overdue', query],
+    queryFn: async () => (await api<OverdueRow[]>(`${base(tenantId)}/overdue${query ? `?${query}` : ''}`)).data,
   });
 }

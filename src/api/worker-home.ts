@@ -15,7 +15,7 @@ export interface WorkerHome {
     site: Named;
     position: Named;
     state: ComplianceState;
-    reasons: { credentialType: Named; kind: ReasonKind; expiryDate: string | null }[];
+    reasons: { credentialType: Named; kind: ReasonKind; expiryDate: string | null; course: { id: string; title: string; enrolmentId: string | null } | null }[];
     evaluatedOn: string;
   }[];
   credentials: {

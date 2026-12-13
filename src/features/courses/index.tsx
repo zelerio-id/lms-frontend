@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useSession } from '@/lib/use-session';
 import { canManageCourses } from '@/lib/access';
 import { VERSION_STATUS_LABELS } from '@/lib/courses';
+import { OverduePanel } from './overdue-panel';
 
 /** The tenant's courses: authored by its admins, handed out to workers by them and by contractor admins. */
 export function Courses({ tenantId }: { tenantId: string }) {
@@ -87,6 +88,7 @@ export function Courses({ tenantId }: { tenantId: string }) {
             </TableBody>
           </Table>
         </div>
+        <OverduePanel tenantId={tenantId} />
       </Main>
     </>
   );

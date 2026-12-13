@@ -20,6 +20,7 @@ import {
   type LessonType,
 } from '@/api/courses';
 import { usePersons } from '@/api/persons';
+import { RulesPanel } from './rules-panel';
 import { QuizPanel } from './quiz-panel';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
@@ -97,6 +98,7 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
               {!course.data.active && <Badge variant="outline">Nonaktif</Badge>}
             </div>
             {version.data && <VersionPanel tenantId={tenantId} courseId={courseId} version={version.data} canManage={canManage} active={course.data.active} />}
+            {canManage && <RulesPanel key={JSON.stringify([course.data.prerequisites, course.data.targets, course.data.visitorBriefing])} tenantId={tenantId} course={course.data} />}
             <Enrolments tenantId={tenantId} courseId={courseId} />
           </>
         )}

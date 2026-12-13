@@ -16,6 +16,7 @@ import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-pas
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as VerifyTokenRouteImport } from './routes/verify.$token'
+import { Route as VisitTokenRouteImport } from './routes/visit.$token'
 import { Route as WTenantSlugRouteImport } from './routes/w.$tenantSlug'
 import { Route as AuthenticatedTenantsIndexRouteImport } from './routes/_authenticated/tenants/index'
 import { Route as AuthenticatedTenantsTenantIdRouteImport } from './routes/_authenticated/tenants/$tenantId'
@@ -41,6 +42,7 @@ import { Route as AuthenticatedTenantsTenantIdCredentialTypesIndexRouteImport } 
 import { Route as AuthenticatedTenantsTenantIdCredentialTypesTypeIdRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-types/$typeId'
 import { Route as AuthenticatedTenantsTenantIdPersonsIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/persons/index'
 import { Route as AuthenticatedTenantsTenantIdPersonsPersonIdRouteImport } from './routes/_authenticated/tenants/$tenantId_/persons/$personId'
+import { Route as AuthenticatedTenantsTenantIdVisitorsIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/visitors/index'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -74,6 +76,11 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
 const VerifyTokenRoute = VerifyTokenRouteImport.update({
   id: '/verify/$token',
   path: '/verify/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisitTokenRoute = VisitTokenRouteImport.update({
+  id: '/visit/$token',
+  path: '/visit/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WTenantSlugRoute = WTenantSlugRouteImport.update({
@@ -225,6 +232,12 @@ const AuthenticatedTenantsTenantIdPersonsPersonIdRoute =
     path: '/tenants/$tenantId/persons/$personId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTenantsTenantIdVisitorsIndexRoute =
+  AuthenticatedTenantsTenantIdVisitorsIndexRouteImport.update({
+    id: '/tenants/$tenantId_/visitors/',
+    path: '/tenants/$tenantId/visitors/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -233,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/verify/$token': typeof VerifyTokenRoute
+  '/visit/$token': typeof VisitTokenRoute
   '/w/$tenantSlug': typeof WTenantSlugRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants/': typeof AuthenticatedTenantsIndexRoute
@@ -258,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/tenants/$tenantId/courses/': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/tenants/$tenantId/credential-types/': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
   '/tenants/$tenantId/persons/': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
+  '/tenants/$tenantId/visitors/': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 export interface FileRoutesByTo {
   '/accept-invitation': typeof authAcceptInvitationRoute
@@ -265,6 +280,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/verify/$token': typeof VerifyTokenRoute
+  '/visit/$token': typeof VisitTokenRoute
   '/w/$tenantSlug': typeof WTenantSlugRoute
   '/': typeof AuthenticatedIndexRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
@@ -291,6 +307,7 @@ export interface FileRoutesByTo {
   '/tenants/$tenantId/courses': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/tenants/$tenantId/credential-types': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
   '/tenants/$tenantId/persons': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
+  '/tenants/$tenantId/visitors': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -300,6 +317,7 @@ export interface FileRoutesById {
   '/(auth)/reset-password': typeof authResetPasswordRoute
   '/(auth)/sign-in': typeof authSignInRoute
   '/verify/$token': typeof VerifyTokenRoute
+  '/visit/$token': typeof VisitTokenRoute
   '/w/$tenantSlug': typeof WTenantSlugRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
@@ -326,6 +344,7 @@ export interface FileRoutesById {
   '/_authenticated/tenants/$tenantId_/courses/': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/_authenticated/tenants/$tenantId_/credential-types/': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
   '/_authenticated/tenants/$tenantId_/persons/': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
+  '/_authenticated/tenants/$tenantId_/visitors/': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -336,6 +355,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/verify/$token'
+    | '/visit/$token'
     | '/w/$tenantSlug'
     | '/tenants/$tenantId'
     | '/tenants/'
@@ -361,6 +381,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/courses/'
     | '/tenants/$tenantId/credential-types/'
     | '/tenants/$tenantId/persons/'
+    | '/tenants/$tenantId/visitors/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/accept-invitation'
@@ -368,6 +389,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/verify/$token'
+    | '/visit/$token'
     | '/w/$tenantSlug'
     | '/'
     | '/tenants/$tenantId'
@@ -394,6 +416,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/courses'
     | '/tenants/$tenantId/credential-types'
     | '/tenants/$tenantId/persons'
+    | '/tenants/$tenantId/visitors'
   id:
     | '__root__'
     | '/_authenticated'
@@ -402,6 +425,7 @@ export interface FileRouteTypes {
     | '/(auth)/reset-password'
     | '/(auth)/sign-in'
     | '/verify/$token'
+    | '/visit/$token'
     | '/w/$tenantSlug'
     | '/_authenticated/'
     | '/_authenticated/tenants/$tenantId'
@@ -428,6 +452,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tenants/$tenantId_/courses/'
     | '/_authenticated/tenants/$tenantId_/credential-types/'
     | '/_authenticated/tenants/$tenantId_/persons/'
+    | '/_authenticated/tenants/$tenantId_/visitors/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -437,6 +462,7 @@ export interface RootRouteChildren {
   authResetPasswordRoute: typeof authResetPasswordRoute
   authSignInRoute: typeof authSignInRoute
   VerifyTokenRoute: typeof VerifyTokenRoute
+  VisitTokenRoute: typeof VisitTokenRoute
   WTenantSlugRoute: typeof WTenantSlugRoute
 }
 
@@ -489,6 +515,13 @@ declare module '@tanstack/react-router' {
       path: '/verify/$token'
       fullPath: '/verify/$token'
       preLoaderRoute: typeof VerifyTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visit/$token': {
+      id: '/visit/$token'
+      path: '/visit/$token'
+      fullPath: '/visit/$token'
+      preLoaderRoute: typeof VisitTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/w/$tenantSlug': {
@@ -666,6 +699,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdPersonsPersonIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tenants/$tenantId_/visitors/': {
+      id: '/_authenticated/tenants/$tenantId_/visitors/'
+      path: '/tenants/$tenantId/visitors'
+      fullPath: '/tenants/$tenantId/visitors/'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdVisitorsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -695,6 +735,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTenantsTenantIdCoursesIndexRoute: typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   AuthenticatedTenantsTenantIdCredentialTypesIndexRoute: typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
   AuthenticatedTenantsTenantIdPersonsIndexRoute: typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
+  AuthenticatedTenantsTenantIdVisitorsIndexRoute: typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -745,6 +786,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedTenantsTenantIdCredentialTypesIndexRoute,
   AuthenticatedTenantsTenantIdPersonsIndexRoute:
     AuthenticatedTenantsTenantIdPersonsIndexRoute,
+  AuthenticatedTenantsTenantIdVisitorsIndexRoute:
+    AuthenticatedTenantsTenantIdVisitorsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -757,6 +800,7 @@ const rootRouteChildren: RootRouteChildren = {
   authResetPasswordRoute: authResetPasswordRoute,
   authSignInRoute: authSignInRoute,
   VerifyTokenRoute: VerifyTokenRoute,
+  VisitTokenRoute: VisitTokenRoute,
   WTenantSlugRoute: WTenantSlugRoute,
 }
 export const routeTree = rootRouteImport
