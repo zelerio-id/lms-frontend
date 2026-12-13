@@ -16,7 +16,14 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
   const rows = list.data ?? [];
   if (list.isLoading) return <Skeleton className="h-16 w-full" />;
   if (list.error) return <ErrorBox error={list.error} />;
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    return (
+      <section>
+        <h3 className="mb-2 text-sm font-semibold">Kursusku</h3>
+        <p className="text-muted-foreground text-sm">Belum ada kursus untukmu. Admin kontraktor atau admin tenant yang menugaskan kursus.</p>
+      </section>
+    );
+  }
   return (
     <section>
       <h3 className="mb-2 text-sm font-semibold">Kursusku</h3>

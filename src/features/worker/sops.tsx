@@ -15,7 +15,14 @@ export function WorkerSopList() {
   if (list.isLoading) return <Skeleton className="h-16 w-full" />;
   if (list.error) return <ErrorBox error={list.error} />;
   if (open) return <SopReader sop={rows.find((r) => r.id === open.id) ?? open} onBack={() => setOpen(null)} />;
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    return (
+      <section>
+        <h3 className="mb-2 text-sm font-semibold">Dokumen yang harus dibaca</h3>
+        <p className="text-muted-foreground text-sm">Tidak ada SOP yang perlu kamu baca.</p>
+      </section>
+    );
+  }
   return (
     <section>
       <h3 className="mb-2 text-sm font-semibold">Dokumen yang harus dibaca</h3>

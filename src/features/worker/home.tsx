@@ -1,4 +1,4 @@
-import { QrCode } from 'lucide-react';
+import { BookOpen, FileText, Home, QrCode, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { ErrorBox } from '@/components/error-box';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { svgDataUrl } from '@/lib/verification';
 import { bannerText, nextStep } from '@/lib/worker-guidance';
 import { workerLogout } from '@/lib/worker-api';
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
 import { WorkerCourseList, WorkerCoursePlayer } from './courses';
 import { WorkerSopList } from './sops';
 
@@ -19,15 +20,25 @@ export function WorkerHome() {
   const data = home.data;
   const pass = useWorkerPass(Boolean(data?.card.active));
   const [course, setCourse] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabId>('home');
 
   if (home.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={home.error} />;
-  if (course) return <WorkerCoursePlayer enrolmentId={course} onBack={() => setCourse(null)} />;
-
   const banner = bannerText(data.state);
 
+  const openCourse = (id: string) => {
+    setCourse(id);
+    setTab('courses');
+  };
+  const choose = (next: TabId) => {
+    setCourse(null);
+    setTab(next);
+  };
+
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 pb-24">
+      {tab === 'home' && (
+        <>
       <div>
         <h2 className="text-lg font-semibold">{data.person.name}</h2>
         <p className="text-muted-foreground text-sm">
@@ -64,7 +75,7 @@ export function WorkerHome() {
                   <span className="text-muted-foreground block text-xs">{nextStep(reason.kind)}</span>
                   {reason.course &&
                     (reason.course.enrolmentId ? (
-                      <Button size="sm" variant="secondary" className="mt-1" onClick={() => setCourse(reason.course!.enrolmentId)}>
+                      <Button size="sm" variant="secondary" className="mt-1" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>
                         Buka kursus: {reason.course.title}
                       </Button>
                     ) : (
@@ -77,6 +88,13 @@ export function WorkerHome() {
         </section>
       ))}
 
+      <Button variant="outline" onClick={() => void workerLogout()}>
+        Keluar
+      </Button>
+        </>
+      )}
+      {tab === 'credentials' && (
+        <>
       <section>
         <h3 className="mb-2 text-sm font-semibold">Kredensialku</h3>
         {data.credentials.length === 0 ? (
@@ -104,10 +122,12 @@ export function WorkerHome() {
         )}
       </section>
 
-      <WorkerSopList />
-
-      <WorkerCourseList onOpen={setCourse} />
-
+        </>
+      )}
+      {tab === 'sops' && <WorkerSopList />}
+      {tab === 'courses' &&
+        (course ? <WorkerCoursePlayer enrolmentId={course} onBack={() => setCourse(null)} /> : <WorkerCourseList onOpen={setCourse} />)}
+      {tab === 'qr' && (
       <section className="rounded-md border p-3">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
           <QrCode className="size-4" aria-hidden />
@@ -125,9 +145,44 @@ export function WorkerHome() {
         )}
       </section>
 
-      <Button variant="outline" onClick={() => void workerLogout()}>
-        Keluar
-      </Button>
+      )}
+      <BottomNav tab={tab} onChoose={choose} />
     </div>
+  );
+}
+
+type TabId = 'home' | 'courses' | 'sops' | 'credentials' | 'qr';
+
+const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
+  { id: 'home', label: 'Beranda', icon: Home },
+  { id: 'courses', label: 'Kursus', icon: BookOpen },
+  { id: 'sops', label: 'SOP', icon: FileText },
+  { id: 'credentials', label: 'Kredensial', icon: ShieldCheck },
+  { id: 'qr', label: 'QR', icon: QrCode },
+];
+
+/** Fixed to the bottom of the phone, where a thumb reaches. */
+function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => void }) {
+  return (
+    <nav aria-label="Menu pekerja" className="bg-background fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)]">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <li key={id}>
+            <button
+              type="button"
+              aria-current={tab === id ? 'page' : undefined}
+              onClick={() => onChoose(id)}
+              className={cn(
+                'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs',
+                tab === id ? 'text-primary font-semibold' : 'text-muted-foreground',
+              )}
+            >
+              <Icon className="size-5" aria-hidden />
+              {label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
