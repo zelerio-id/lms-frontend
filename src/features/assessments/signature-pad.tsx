@@ -10,6 +10,9 @@ export function SignaturePad({ label, onChange }: { label: string; onChange: (fi
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
     if (ctx) {
+      // White paper, dark ink: the saved PNG reads the same in either theme.
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 600, 220);
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#0f172a';
@@ -44,7 +47,11 @@ export function SignaturePad({ label, onChange }: { label: string; onChange: (fi
   };
   const clear = () => {
     const el = canvas.current;
-    el?.getContext('2d')?.clearRect(0, 0, el.width, el.height);
+    const ctx = el?.getContext('2d');
+    if (el && ctx) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, el.width, el.height);
+    }
     setSigned(false);
     onChange(null);
   };
@@ -57,7 +64,7 @@ export function SignaturePad({ label, onChange }: { label: string; onChange: (fi
         width={600}
         height={220}
         aria-label={label}
-        className="bg-background w-full max-w-md touch-none rounded-md border"
+        className="w-full max-w-md touch-none rounded-md border bg-white"
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}

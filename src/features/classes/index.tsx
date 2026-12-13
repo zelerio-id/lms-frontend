@@ -24,7 +24,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canViewTenant } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 
@@ -52,62 +51,40 @@ export function Classes({ tenantId }: { tenantId: string }) {
         </p>
         {isAdmin && <NewClass tenantId={tenantId} />}
         <ErrorBox error={list.error ?? cancel.error} />
-        <div className="mt-4 overflow-x-auto rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Kelas</TableHead>
-                <TableHead>Waktu</TableHead>
-                <TableHead>Instruktur</TableHead>
-                <TableHead>Peserta</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {list.isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={5}>
-                    <Skeleton className="h-5 w-full" />
-                  </TableCell>
-                </TableRow>
-              ) : rows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-muted-foreground text-center">
-                    Belum ada kelas.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                rows.map((c) => (
-                  <TableRow key={c.id}>
-                    <TableCell>
-                      {c.title}
-                      {c.cancelledAt && <Badge variant="outline" className="ml-2">Dibatalkan</Badge>}
-                      <span className="text-muted-foreground block text-xs">
-                        {c.site.name}
-                        {c.credentialType && ` · memberi ${c.credentialType.name}`}
-                      </span>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">{when(c.startsAt)}</TableCell>
-                    <TableCell>{c.instructor.name}</TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {c.enrolled}/{c.capacity} · hadir {c.attended} · lulus {c.passed}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button size="sm" variant="ghost" onClick={() => setOpenId(openId === c.id ? null : c.id)}>
-                        Buka
-                      </Button>
-                      {isAdmin && !c.cancelledAt && (
-                        <Button size="sm" variant="ghost" onClick={() => cancel.mutate(c.id)}>
-                          Batalkan
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <ul className="mt-4 grid gap-2">
+          {list.isLoading && <Skeleton className="h-16 w-full" />}
+          {!list.isLoading && rows.length === 0 && <li className="text-muted-foreground rounded-md border p-4 text-center text-sm">Belum ada kelas.</li>}
+          {rows.map((c) => (
+            <li key={c.id} className="grid gap-2 rounded-md border p-3 text-sm">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium">
+                    {c.title}
+                    {c.cancelledAt && <Badge variant="outline" className="ml-2">Dibatalkan</Badge>}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {c.site.name}
+                    {c.credentialType && ` · memberi ${c.credentialType.name}`}
+                  </p>
+                </div>
+                <p className="text-muted-foreground text-xs">{when(c.startsAt)}</p>
+              </div>
+              <p className="text-muted-foreground text-xs">
+                Oleh {c.instructor.name} · {c.enrolled}/{c.capacity} peserta · hadir {c.attended} · lulus {c.passed}
+              </p>
+              <div className="flex gap-2">
+                <Button size="sm" variant="secondary" onClick={() => setOpenId(openId === c.id ? null : c.id)}>
+                  {openId === c.id ? 'Tutup' : 'Buka'}
+                </Button>
+                {isAdmin && !c.cancelledAt && (
+                  <Button size="sm" variant="ghost" onClick={() => cancel.mutate(c.id)}>
+                    Batalkan
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
         {openId && <Session key={openId} tenantId={tenantId} classId={openId} isAdmin={isAdmin} />}
       </Main>
     </>
@@ -270,51 +247,32 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
           )}
         </div>
       )}
-      <div className="overflow-x-auto rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Pekerja</TableHead>
-              <TableHead>Kontraktor</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.roster.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="text-muted-foreground text-center">
-                  Belum ada peserta.
-                </TableCell>
-              </TableRow>
+      <ul className="grid gap-2">
+        {data.roster.length === 0 && <li className="text-muted-foreground rounded-md border p-4 text-center text-sm">Belum ada peserta.</li>}
+        {data.roster.map((r) => (
+          <li key={r.person.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+            <div>
+              <p className="font-medium">
+                {r.person.name} <span className="text-muted-foreground text-xs">{r.person.workerId}</span>
+              </p>
+              <p className="text-muted-foreground text-xs">
+                {r.organisation.name} · {OUTCOME_LABELS[r.outcome]}
+                {r.attendedVia && ` (via ${r.attendedVia === 'QR' ? 'QR' : 'ID pekerja'})`}
+              </p>
+            </div>
+            {open && r.outcome === 'ATTENDED' && (
+              <div className="flex gap-1">
+                <Button size="sm" onClick={() => decide.mutate({ personId: r.person.id, outcome: 'PASSED' })}>
+                  Lulus
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => decide.mutate({ personId: r.person.id, outcome: 'FAILED' })}>
+                  Tidak lulus
+                </Button>
+              </div>
             )}
-            {data.roster.map((r) => (
-              <TableRow key={r.person.id}>
-                <TableCell>
-                  {r.person.name} <span className="text-muted-foreground text-xs">{r.person.workerId}</span>
-                </TableCell>
-                <TableCell>{r.organisation.name}</TableCell>
-                <TableCell>
-                  {OUTCOME_LABELS[r.outcome]}
-                  {r.attendedVia && <span className="text-muted-foreground block text-xs">via {r.attendedVia === 'QR' ? 'QR' : 'ID pekerja'}</span>}
-                </TableCell>
-                <TableCell className="text-right">
-                  {open && r.outcome === 'ATTENDED' && (
-                    <div className="flex justify-end gap-1">
-                      <Button size="sm" onClick={() => decide.mutate({ personId: r.person.id, outcome: 'PASSED' })}>
-                        Lulus
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => decide.mutate({ personId: r.person.id, outcome: 'FAILED' })}>
-                        Tidak lulus
-                      </Button>
-                    </div>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
