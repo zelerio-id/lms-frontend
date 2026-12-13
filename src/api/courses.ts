@@ -24,6 +24,47 @@ export interface CourseVersion {
   publishedAt: string | null;
   createdAt: string;
   lessons: Lesson[];
+  quiz: Quiz | null;
+}
+
+export type QuestionKind = 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE';
+
+export interface QuizQuestion {
+  id: string;
+  position: number;
+  kind: QuestionKind;
+  text: string;
+  options: { id: string; text: string; correct: boolean }[];
+}
+
+export interface Quiz {
+  id: string;
+  title: string;
+  passMark: number;
+  timeLimitMinutes: number | null;
+  maxAttempts: number | null;
+  cooldownMinutes: number;
+  drawCount: number | null;
+  showWrongAnswers: boolean;
+  questions: QuizQuestion[];
+}
+
+export type QuizSettings = Omit<Quiz, 'id' | 'questions'>;
+
+export interface QuestionInput {
+  kind: QuestionKind;
+  text: string;
+  options?: { text: string; correct: boolean }[];
+  answer?: boolean;
+}
+
+export interface QuizReport {
+  attempts: number;
+  workers: number;
+  passedWorkers: number;
+  passRate: number | null;
+  averageScore: number | null;
+  hardest: { questionId: string; text: string; asked: number; right: number; rightRate: number }[];
 }
 
 export interface CourseSummary {
@@ -182,5 +223,43 @@ export function useUploadLessonFile(tenantId: string) {
       body.append('file', file);
       return (await api<Attachment>(`/tenants/${tenantId}/attachments?purpose=lesson`, { method: 'POST', body })).data;
     },
+  });
+}
+
+const quizBase = (tenantId: string, courseId: string, versionId: string) => `${base(tenantId)}/${courseId}/versions/${versionId}/quiz`;
+
+export function useSetQuiz(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async (input: QuizSettings) =>
+    (await api<CourseVersion>(quizBase(tenantId, courseId, versionId), { method: 'POST', body: input })).data,
+  );
+}
+
+export function useRemoveQuiz(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async () => (await api<CourseVersion>(quizBase(tenantId, courseId, versionId), { method: 'DELETE' })).data);
+}
+
+export function useAddQuestion(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async (input: QuestionInput) =>
+    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId)}/questions`, { method: 'POST', body: input })).data,
+  );
+}
+
+export function useUpdateQuestion(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async ({ questionId, ...input }: QuestionInput & { questionId: string }) =>
+    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId)}/questions/${questionId}`, { method: 'PATCH', body: input })).data,
+  );
+}
+
+export function useRemoveQuestion(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async (questionId: string) =>
+    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId)}/questions/${questionId}`, { method: 'DELETE' })).data,
+  );
+}
+
+export function useQuizReport(tenantId: string, courseId: string, versionId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'quiz-report', versionId],
+    enabled,
+    queryFn: async () => (await api<QuizReport>(`${quizBase(tenantId, courseId, versionId)}/report`)).data,
   });
 }

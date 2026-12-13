@@ -31,3 +31,19 @@ export function moved<T>(items: readonly T[], index: number, by: -1 | 1): T[] {
   copy.splice(target, 0, item as T);
   return copy;
 }
+
+export const QUESTION_KIND_LABELS = { SINGLE: 'Pilihan tunggal', MULTIPLE: 'Pilihan ganda', TRUE_FALSE: 'Benar / salah' } as const;
+
+/** `Lulus minimal 60%, 3 kesempatan, 10 menit`: the rules a worker reads before starting. */
+export function quizRulesText(quiz: { passMark: number; maxAttempts: number | null; timeLimitMinutes: number | null }): string {
+  const parts = [`Lulus minimal ${quiz.passMark}%`];
+  parts.push(quiz.maxAttempts === null ? 'kesempatan tidak dibatasi' : `${quiz.maxAttempts} kesempatan`);
+  if (quiz.timeLimitMinutes !== null) parts.push(`${quiz.timeLimitMinutes} menit`);
+  return parts.join(', ');
+}
+
+/** `04:09` left until `deadline`; `00:00` once past. */
+export function countdown(deadline: string, now: number): string {
+  const seconds = Math.max(0, Math.ceil((new Date(deadline).getTime() - now) / 1000));
+  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { progressText } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
+import { WorkerQuiz } from './quiz';
 
 const icons = { TEXT: Type, PDF: FileText, VIDEO: Film } as const;
 
@@ -59,6 +60,9 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
         <p className="rounded-md bg-emerald-600 p-3 text-sm font-medium text-white" role="status">
           Kamu sudah menyelesaikan kursus ini.
         </p>
+      )}
+      {!lesson && data.quiz && (
+        <WorkerQuiz enrolmentId={enrolmentId} quiz={data.quiz} lessonsDone={done === data.lessons.length} completed={data.completedOn !== null} />
       )}
       {lesson ? (
         <LessonView key={lesson.id} enrolmentId={enrolmentId} lesson={lesson} onDone={() => setOpenId(null)} />

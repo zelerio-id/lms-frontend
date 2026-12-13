@@ -20,6 +20,7 @@ import {
   type LessonType,
 } from '@/api/courses';
 import { usePersons } from '@/api/persons';
+import { QuizPanel } from './quiz-panel';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -183,6 +184,7 @@ function VersionPanel({ tenantId, courseId, version, canManage, active }: { tena
           })}
         </ol>
       )}
+      <QuizPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />
       {editing && <LessonDialog tenantId={tenantId} courseId={courseId} versionId={version.id} lesson={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
       {assigning && <AssignDialog tenantId={tenantId} courseId={courseId} version={version} onClose={() => setAssigning(false)} />}
     </section>

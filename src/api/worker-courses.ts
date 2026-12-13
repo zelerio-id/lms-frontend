@@ -20,6 +20,39 @@ export interface WorkerCourse {
   version: number;
   completedOn: string | null;
   lessons: { id: string; position: number; title: string; type: LessonType; body: string | null; hasFile: boolean; completed: boolean }[];
+  quiz: WorkerQuizSummary | null;
+}
+
+export interface WorkerQuizSummary {
+  title: string;
+  passMark: number;
+  timeLimitMinutes: number | null;
+  maxAttempts: number | null;
+  attemptsLeft: number | null;
+  passed: boolean;
+  availableAt: string | null;
+  open: { id: string; number: number; deadline: string | null } | null;
+  attempts: { number: number; score: number; passed: boolean; timedOut: boolean; submittedAt: string }[];
+}
+
+/** An attempt as the worker gets it: no key anywhere. */
+export interface WorkerAttempt {
+  id: string;
+  number: number;
+  startedAt: string;
+  deadline: string | null;
+  questions: { id: string; kind: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE'; text: string; options: { id: string; text: string }[] }[];
+}
+
+export interface AttemptResult {
+  number: number;
+  score: number;
+  passMark: number;
+  passed: boolean;
+  timedOut: boolean;
+  attemptsLeft: number | null;
+  completedOn: string | null;
+  wrong: { questionId: string; text: string; correct: string[] }[] | null;
 }
 
 export function useWorkerCourses() {
@@ -52,6 +85,21 @@ export function useCompleteLesson(enrolmentId: string) {
         `/worker/courses/${enrolmentId}/lessons/${lessonId}/complete`,
         { method: 'POST' },
       )).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['worker', 'courses'] }),
+  });
+}
+
+export function useStartAttempt(enrolmentId: string) {
+  return useMutation({
+    mutationFn: async () => (await workerApi<WorkerAttempt>(`/worker/courses/${enrolmentId}/quiz/attempts`, { method: 'POST' })).data,
+  });
+}
+
+export function useSubmitAttempt(enrolmentId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ attemptId, answers }: { attemptId: string; answers: Record<string, string[]> }) =>
+      (await workerApi<AttemptResult>(`/worker/courses/${enrolmentId}/quiz/attempts/${attemptId}/submit`, { method: 'POST', body: { answers } })).data,
     onSuccess: () => client.invalidateQueries({ queryKey: ['worker', 'courses'] }),
   });
 }

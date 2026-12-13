@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moved, progressText } from './courses';
+import { countdown, moved, progressText, quizRulesText } from './courses';
 
 describe('moved', () => {
   it('moves an item up or down by one and leaves the ends alone', () => {
@@ -18,5 +18,18 @@ describe('moved', () => {
 describe('progressText', () => {
   it('says how far along a worker is', () => {
     expect(progressText(2, 5)).toBe('2 dari 5 pelajaran');
+  });
+});
+
+describe('quiz helpers', () => {
+  it('reads the rules out in Indonesian', () => {
+    expect(quizRulesText({ passMark: 60, maxAttempts: 3, timeLimitMinutes: 10 })).toBe('Lulus minimal 60%, 3 kesempatan, 10 menit');
+    expect(quizRulesText({ passMark: 80, maxAttempts: null, timeLimitMinutes: null })).toBe('Lulus minimal 80%, kesempatan tidak dibatasi');
+  });
+
+  it('counts down to the deadline and stops at zero', () => {
+    const deadline = '2026-12-14T01:05:00.000Z';
+    expect(countdown(deadline, new Date('2026-12-14T01:00:51.000Z').getTime())).toBe('04:09');
+    expect(countdown(deadline, new Date('2026-12-14T02:00:00.000Z').getTime())).toBe('00:00');
   });
 });
