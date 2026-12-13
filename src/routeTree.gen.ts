@@ -18,6 +18,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as VerifyTokenRouteImport } from './routes/verify.$token'
 import { Route as AuthenticatedTenantsIndexRouteImport } from './routes/_authenticated/tenants/index'
 import { Route as AuthenticatedTenantsTenantIdRouteImport } from './routes/_authenticated/tenants/$tenantId'
+import { Route as AuthenticatedTenantsTenantIdActionsRouteImport } from './routes/_authenticated/tenants/$tenantId_/actions'
 import { Route as AuthenticatedTenantsTenantIdCompetencyMatrixRouteImport } from './routes/_authenticated/tenants/$tenantId_/competency-matrix'
 import { Route as AuthenticatedTenantsTenantIdComplianceRouteImport } from './routes/_authenticated/tenants/$tenantId_/compliance'
 import { Route as AuthenticatedTenantsTenantIdCredentialEndorsementRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-endorsement'
@@ -77,6 +78,12 @@ const AuthenticatedTenantsTenantIdRoute =
   AuthenticatedTenantsTenantIdRouteImport.update({
     id: '/tenants/$tenantId',
     path: '/tenants/$tenantId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTenantsTenantIdActionsRoute =
+  AuthenticatedTenantsTenantIdActionsRouteImport.update({
+    id: '/tenants/$tenantId_/actions',
+    path: '/tenants/$tenantId/actions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedTenantsTenantIdCompetencyMatrixRoute =
@@ -173,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/verify/$token': typeof VerifyTokenRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants/': typeof AuthenticatedTenantsIndexRoute
+  '/tenants/$tenantId/actions': typeof AuthenticatedTenantsTenantIdActionsRoute
   '/tenants/$tenantId/competency-matrix': typeof AuthenticatedTenantsTenantIdCompetencyMatrixRoute
   '/tenants/$tenantId/compliance': typeof AuthenticatedTenantsTenantIdComplianceRoute
   '/tenants/$tenantId/credential-endorsement': typeof AuthenticatedTenantsTenantIdCredentialEndorsementRoute
@@ -197,6 +205,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/tenants': typeof AuthenticatedTenantsIndexRoute
+  '/tenants/$tenantId/actions': typeof AuthenticatedTenantsTenantIdActionsRoute
   '/tenants/$tenantId/competency-matrix': typeof AuthenticatedTenantsTenantIdCompetencyMatrixRoute
   '/tenants/$tenantId/compliance': typeof AuthenticatedTenantsTenantIdComplianceRoute
   '/tenants/$tenantId/credential-endorsement': typeof AuthenticatedTenantsTenantIdCredentialEndorsementRoute
@@ -223,6 +232,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/tenants/$tenantId': typeof AuthenticatedTenantsTenantIdRoute
   '/_authenticated/tenants/': typeof AuthenticatedTenantsIndexRoute
+  '/_authenticated/tenants/$tenantId_/actions': typeof AuthenticatedTenantsTenantIdActionsRoute
   '/_authenticated/tenants/$tenantId_/competency-matrix': typeof AuthenticatedTenantsTenantIdCompetencyMatrixRoute
   '/_authenticated/tenants/$tenantId_/compliance': typeof AuthenticatedTenantsTenantIdComplianceRoute
   '/_authenticated/tenants/$tenantId_/credential-endorsement': typeof AuthenticatedTenantsTenantIdCredentialEndorsementRoute
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/verify/$token'
     | '/tenants/$tenantId'
     | '/tenants/'
+    | '/tenants/$tenantId/actions'
     | '/tenants/$tenantId/competency-matrix'
     | '/tenants/$tenantId/compliance'
     | '/tenants/$tenantId/credential-endorsement'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/'
     | '/tenants/$tenantId'
     | '/tenants'
+    | '/tenants/$tenantId/actions'
     | '/tenants/$tenantId/competency-matrix'
     | '/tenants/$tenantId/compliance'
     | '/tenants/$tenantId/credential-endorsement'
@@ -298,6 +310,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/tenants/$tenantId'
     | '/_authenticated/tenants/'
+    | '/_authenticated/tenants/$tenantId_/actions'
     | '/_authenticated/tenants/$tenantId_/competency-matrix'
     | '/_authenticated/tenants/$tenantId_/compliance'
     | '/_authenticated/tenants/$tenantId_/credential-endorsement'
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/tenants/$tenantId'
       fullPath: '/tenants/$tenantId'
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tenants/$tenantId_/actions': {
+      id: '/_authenticated/tenants/$tenantId_/actions'
+      path: '/tenants/$tenantId/actions'
+      fullPath: '/tenants/$tenantId/actions'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdActionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tenants/$tenantId_/competency-matrix': {
@@ -493,6 +513,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedTenantsTenantIdRoute: typeof AuthenticatedTenantsTenantIdRoute
   AuthenticatedTenantsIndexRoute: typeof AuthenticatedTenantsIndexRoute
+  AuthenticatedTenantsTenantIdActionsRoute: typeof AuthenticatedTenantsTenantIdActionsRoute
   AuthenticatedTenantsTenantIdCompetencyMatrixRoute: typeof AuthenticatedTenantsTenantIdCompetencyMatrixRoute
   AuthenticatedTenantsTenantIdComplianceRoute: typeof AuthenticatedTenantsTenantIdComplianceRoute
   AuthenticatedTenantsTenantIdCredentialEndorsementRoute: typeof AuthenticatedTenantsTenantIdCredentialEndorsementRoute
@@ -513,6 +534,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedTenantsTenantIdRoute: AuthenticatedTenantsTenantIdRoute,
   AuthenticatedTenantsIndexRoute: AuthenticatedTenantsIndexRoute,
+  AuthenticatedTenantsTenantIdActionsRoute:
+    AuthenticatedTenantsTenantIdActionsRoute,
   AuthenticatedTenantsTenantIdCompetencyMatrixRoute:
     AuthenticatedTenantsTenantIdCompetencyMatrixRoute,
   AuthenticatedTenantsTenantIdComplianceRoute:

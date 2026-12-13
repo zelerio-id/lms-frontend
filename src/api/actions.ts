@@ -1,0 +1,47 @@
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+
+type Named = { id: string; name: string };
+
+/** Backend `ActionCredentialItem`. */
+export interface ActionCredential {
+  credentialId: string;
+  person: { id: string; workerId: string; name: string };
+  organisation: Named;
+  credentialType: Named;
+  expiryDate: string | null;
+  /** Negative once expired. */
+  daysLeft: number | null;
+  awaiting: 'VERIFICATION' | 'ENDORSEMENT' | null;
+}
+
+export interface ActionDispensation {
+  id: string;
+  person: { id: string; workerId: string; name: string };
+  site: Named;
+  credentialType: Named;
+  startDate: string;
+  endDate: string;
+}
+
+export interface ActionList<T> {
+  total: number;
+  items: T[];
+}
+
+/** Backend `Actions`: the lists behind the daily digest, for the caller's own scope. */
+export interface Actions {
+  asOf: string;
+  expiring: ActionList<ActionCredential>;
+  expired: ActionList<ActionCredential>;
+  pending: ActionList<ActionCredential>;
+  dispensations: ActionList<ActionDispensation>;
+  byOrganisation: { organisation: Named; expiring: number; expired: number; pending: number }[] | null;
+}
+
+export function useActions(tenantId: string) {
+  return useQuery({
+    queryKey: ['tenants', 'detail', tenantId, 'actions'],
+    queryFn: async () => (await api<Actions>(`/tenants/${tenantId}/actions`)).data,
+  });
+}

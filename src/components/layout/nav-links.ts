@@ -57,6 +57,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
     title,
     url: `/tenants/${id}/${path}` as LinkProps['to'],
   });
+  const actions = page('Perlu tindakan', 'actions');
   const organisations = page('Organisasi', 'organisations');
   const persons = page('Pekerja', 'persons');
   const matrix = page('Matriks kompetensi', 'competency-matrix');
@@ -77,10 +78,10 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), ...masterData.map((link) => link(tenant.id))]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), ...masterData.map((link) => link(tenant.id))]
             : canViewOrganisations(user, tenant.id)
-              ? [organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)]
-              : [persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
+              ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)]
+              : [actions(tenant.id), persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
           // An approver endorses; the entry sits beside the workers.
           ...(hasRoleIn(user, tenant.id, ['APPROVER']) ? [endorsement(tenant.id)] : []),
         ],
