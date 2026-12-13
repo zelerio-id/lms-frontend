@@ -94,7 +94,7 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
 export function ActionsPage({ tenantId }: { tenantId: string }) {
   const actions = useActions(tenantId);
   const data = actions.data;
-  const empty = data && data.expiring.total + data.expired.total + data.pending.total + data.dispensations.total === 0;
+  const empty = data && data.expiring.total + data.expired.total + data.pending.total + data.dispensations.total + data.sops.total === 0;
 
   return (
     <>
@@ -150,6 +150,37 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
             </Section>
             <Section title="Menunggu verifikasi atau pengesahan" total={data.pending.total} shown={data.pending.items.length}>
               <CredentialTable tenantId={tenantId} items={data.pending.items} showAwaiting />
+            </Section>
+            <Section title="SOP belum diakui (lewat batas)" total={data.sops.total} shown={data.sops.items.length}>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Pekerja</TableHead>
+                    <TableHead>SOP</TableHead>
+                    <TableHead>Batas</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.sops.items.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-muted-foreground h-16 text-center">
+                        Tidak ada.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {data.sops.items.map((item) => (
+                    <TableRow key={`${item.sopId}-${item.person.id}`}>
+                      <TableCell>
+                        <PersonLink tenantId={tenantId} person={item.person} />
+                      </TableCell>
+                      <TableCell className="whitespace-normal">
+                        {item.title} v{item.version}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">{formatDay(item.dueDate)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </Section>
             <Section title="Dispensasi menunggu keputusan" total={data.dispensations.total} shown={data.dispensations.items.length}>
               <Table>

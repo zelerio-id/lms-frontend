@@ -132,6 +132,11 @@ export function CredentialsSection({
                         (v{row.origin.version})
                       </div>
                     )}
+                    {row.sopOrigin && (
+                      <div className="text-muted-foreground text-xs">
+                        diakui lewat SOP {row.sopOrigin.title} (v{row.sopOrigin.version})
+                      </div>
+                    )}
                     {row.renewedById && row.status !== 'SUPERSEDED' && (
                       <div className="text-muted-foreground text-xs">perpanjangan menunggu</div>
                     )}

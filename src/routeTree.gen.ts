@@ -42,6 +42,7 @@ import { Route as AuthenticatedTenantsTenantIdCredentialTypesIndexRouteImport } 
 import { Route as AuthenticatedTenantsTenantIdCredentialTypesTypeIdRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-types/$typeId'
 import { Route as AuthenticatedTenantsTenantIdPersonsIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/persons/index'
 import { Route as AuthenticatedTenantsTenantIdPersonsPersonIdRouteImport } from './routes/_authenticated/tenants/$tenantId_/persons/$personId'
+import { Route as AuthenticatedTenantsTenantIdSopsIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/sops/index'
 import { Route as AuthenticatedTenantsTenantIdVisitorsIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/visitors/index'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -232,6 +233,12 @@ const AuthenticatedTenantsTenantIdPersonsPersonIdRoute =
     path: '/tenants/$tenantId/persons/$personId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTenantsTenantIdSopsIndexRoute =
+  AuthenticatedTenantsTenantIdSopsIndexRouteImport.update({
+    id: '/tenants/$tenantId_/sops/',
+    path: '/tenants/$tenantId/sops/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTenantsTenantIdVisitorsIndexRoute =
   AuthenticatedTenantsTenantIdVisitorsIndexRouteImport.update({
     id: '/tenants/$tenantId_/visitors/',
@@ -272,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/tenants/$tenantId/courses/': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/tenants/$tenantId/credential-types/': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
   '/tenants/$tenantId/persons/': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
+  '/tenants/$tenantId/sops/': typeof AuthenticatedTenantsTenantIdSopsIndexRoute
   '/tenants/$tenantId/visitors/': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -307,6 +315,7 @@ export interface FileRoutesByTo {
   '/tenants/$tenantId/courses': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/tenants/$tenantId/credential-types': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
   '/tenants/$tenantId/persons': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
+  '/tenants/$tenantId/sops': typeof AuthenticatedTenantsTenantIdSopsIndexRoute
   '/tenants/$tenantId/visitors': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 export interface FileRoutesById {
@@ -344,6 +353,7 @@ export interface FileRoutesById {
   '/_authenticated/tenants/$tenantId_/courses/': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/_authenticated/tenants/$tenantId_/credential-types/': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
   '/_authenticated/tenants/$tenantId_/persons/': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
+  '/_authenticated/tenants/$tenantId_/sops/': typeof AuthenticatedTenantsTenantIdSopsIndexRoute
   '/_authenticated/tenants/$tenantId_/visitors/': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 export interface FileRouteTypes {
@@ -381,6 +391,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/courses/'
     | '/tenants/$tenantId/credential-types/'
     | '/tenants/$tenantId/persons/'
+    | '/tenants/$tenantId/sops/'
     | '/tenants/$tenantId/visitors/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -416,6 +427,7 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/courses'
     | '/tenants/$tenantId/credential-types'
     | '/tenants/$tenantId/persons'
+    | '/tenants/$tenantId/sops'
     | '/tenants/$tenantId/visitors'
   id:
     | '__root__'
@@ -452,6 +464,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tenants/$tenantId_/courses/'
     | '/_authenticated/tenants/$tenantId_/credential-types/'
     | '/_authenticated/tenants/$tenantId_/persons/'
+    | '/_authenticated/tenants/$tenantId_/sops/'
     | '/_authenticated/tenants/$tenantId_/visitors/'
   fileRoutesById: FileRoutesById
 }
@@ -699,6 +712,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdPersonsPersonIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tenants/$tenantId_/sops/': {
+      id: '/_authenticated/tenants/$tenantId_/sops/'
+      path: '/tenants/$tenantId/sops'
+      fullPath: '/tenants/$tenantId/sops/'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdSopsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tenants/$tenantId_/visitors/': {
       id: '/_authenticated/tenants/$tenantId_/visitors/'
       path: '/tenants/$tenantId/visitors'
@@ -735,6 +755,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTenantsTenantIdCoursesIndexRoute: typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   AuthenticatedTenantsTenantIdCredentialTypesIndexRoute: typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
   AuthenticatedTenantsTenantIdPersonsIndexRoute: typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
+  AuthenticatedTenantsTenantIdSopsIndexRoute: typeof AuthenticatedTenantsTenantIdSopsIndexRoute
   AuthenticatedTenantsTenantIdVisitorsIndexRoute: typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 
@@ -786,6 +807,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedTenantsTenantIdCredentialTypesIndexRoute,
   AuthenticatedTenantsTenantIdPersonsIndexRoute:
     AuthenticatedTenantsTenantIdPersonsIndexRoute,
+  AuthenticatedTenantsTenantIdSopsIndexRoute:
+    AuthenticatedTenantsTenantIdSopsIndexRoute,
   AuthenticatedTenantsTenantIdVisitorsIndexRoute:
     AuthenticatedTenantsTenantIdVisitorsIndexRoute,
 }

@@ -20,6 +20,8 @@ export interface Credential {
   enteredBy: { id: string; name: string } | null;
   /** The course whose completion earned it, or null when entered from a document. */
   origin: { enrolmentId: string; courseId: string; courseTitle: string; version: number } | null;
+  /** The SOP whose acknowledgement earned it, or null. */
+  sopOrigin: { sopId: string; title: string; version: number } | null;
   verifiedBy: { id: string; name: string } | null;
   verifiedAt: string | null;
   /** The Credential this renews. */

@@ -43,6 +43,8 @@ interface TypeFields {
   employerBound: boolean;
   /** The course whose completion earns this type, or null. */
   earnedByCourse: { id: string; title: string } | null;
+  /** The SOP whose acknowledgement earns it, or null. */
+  earnedBySop: { id: string; title: string } | null;
   active: boolean;
   /** The rule in force today; null means the type has none yet and cannot be used. */
   currentPolicy: ValidityPolicy | null;

@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Stamp,
+  ScrollText,
   Table2,
   Truck,
   UserCheck,
@@ -91,6 +92,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const evidence = page('Ekspor bukti audit', 'evidence-export', FileSpreadsheet);
   const courses = page('Kursus', 'courses', GraduationCap);
   const visitors = page('Tamu', 'visitors', UserCheck);
+  const sops = page('SOP', 'sops', ScrollText);
   const retention = page('Retensi data', 'retention', Archive);
   const endorsement = page('Pengesahan kredensial', 'credential-endorsement', Stamp);
   // Master data is the tenant admin's; a contractor admin only has their subtree.
@@ -109,7 +111,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), sops(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
             : canViewOrganisations(user, tenant.id)
               ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id)]
               : canExportEvidence(user, tenant.id) && !canViewPersons(user, tenant.id)
@@ -159,7 +161,7 @@ const SECTIONS: { title: string; pages: string[] }[] = [
   { title: 'Utama', pages: ['Ringkasan', 'Perlu tindakan'] },
   { title: 'Tenaga kerja', pages: ['Pekerja', 'Organisasi'] },
   { title: 'Kepatuhan', pages: ['Status kepatuhan', 'Dispensasi', 'Laporan gap', 'Matriks kompetensi'] },
-  { title: 'Pembelajaran', pages: ['Kursus', 'Tamu'] },
+  { title: 'Pembelajaran', pages: ['Kursus', 'Tamu', 'SOP'] },
   { title: 'Kredensial', pages: ['Verifikasi kredensial', 'Pengesahan kredensial', 'Jenis kredensial'] },
   { title: 'Data master', pages: ['Site dan area', 'Posisi', 'Kelas unit'] },
   { title: 'Audit dan data', pages: ['Ekspor bukti audit', 'Retensi data'] },

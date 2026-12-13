@@ -31,6 +31,15 @@ export interface ActionList<T> {
   items: T[];
 }
 
+export interface ActionSop {
+  sopId: string;
+  title: string;
+  version: number;
+  dueDate: string;
+  person: { id: string; workerId: string; name: string };
+  organisation: Named;
+}
+
 /** Backend `Actions`: the lists behind the daily digest, for the caller's own scope. */
 export interface Actions {
   asOf: string;
@@ -38,6 +47,7 @@ export interface Actions {
   expired: ActionList<ActionCredential>;
   pending: ActionList<ActionCredential>;
   dispensations: ActionList<ActionDispensation>;
+  sops: ActionList<ActionSop>;
   byOrganisation: { organisation: Named; expiring: number; expired: number; pending: number }[] | null;
 }
 

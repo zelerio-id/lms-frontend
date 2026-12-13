@@ -11,6 +11,7 @@ import { bannerText, nextStep } from '@/lib/worker-guidance';
 import { workerLogout } from '@/lib/worker-api';
 import { useState } from 'react';
 import { WorkerCourseList, WorkerCoursePlayer } from './courses';
+import { WorkerSopList } from './sops';
 
 /** "Halaman saya" (release 2, ticket 02): may I work, why not, my Credentials, and my QR. For a phone. */
 export function WorkerHome() {
@@ -102,6 +103,8 @@ export function WorkerHome() {
           </ul>
         )}
       </section>
+
+      <WorkerSopList />
 
       <WorkerCourseList onOpen={setCourse} />
 
