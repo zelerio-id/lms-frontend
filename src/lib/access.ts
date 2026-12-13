@@ -49,6 +49,11 @@ export function canViewPersons(user: User | undefined, tenantId: string): boolea
   return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']);
 }
 
+/** Exports the evidence package: the platform admin, the tenant's admin, or an Auditor there (the API narrows them to their scope and period). */
+export function canExportEvidence(user: User | undefined, tenantId: string): boolean {
+  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'AUDITOR']);
+}
+
 /** Endorses verified Credentials: an approver, or the platform admin. */
 export function canEndorse(user: User | undefined, tenantId: string): boolean {
   return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['APPROVER']);

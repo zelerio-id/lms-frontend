@@ -1,6 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router';
 import { Building2 } from 'lucide-react';
-import { canViewOrganisations, canViewPersons, canViewTenant, hasRole, hasRoleIn, isPlatformAdmin, tenantsWhere } from '@/lib/access';
+import { canExportEvidence, canViewOrganisations, canViewPersons, canViewTenant, hasRole, hasRoleIn, isPlatformAdmin, tenantsWhere } from '@/lib/access';
 import type { User } from '@/lib/session';
 import { sidebarData } from './data/sidebar-data';
 import type { NavGroup, NavItem } from './types';
@@ -49,7 +49,7 @@ export function visibleGroups(groups: NavGroup[], user: User | undefined): NavGr
  */
 export function tenantGroup(user: User | undefined): NavGroup[] {
   if (isPlatformAdmin(user)) return [];
-  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']);
+  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER', 'AUDITOR']);
   if (tenants.length === 0) return [];
   // Concrete paths: the menu has no params to fill in.
   const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'] });
@@ -64,6 +64,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const gaps = page('Laporan gap', 'gap-report');
   const compliance = page('Status kepatuhan', 'compliance');
   const dispensations = page('Dispensasi', 'dispensations');
+  const evidence = page('Ekspor bukti audit', 'evidence-export');
   const endorsement = page('Pengesahan kredensial', 'credential-endorsement');
   // Master data is the tenant admin's; a contractor admin only has their subtree.
   const masterData = [
@@ -78,10 +79,12 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), ...masterData.map((link) => link(tenant.id))]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id)]
             : canViewOrganisations(user, tenant.id)
               ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)]
-              : [actions(tenant.id), persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
+              : canExportEvidence(user, tenant.id) && !canViewPersons(user, tenant.id)
+                ? [evidence(tenant.id)]
+                : [actions(tenant.id), persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
           // An approver endorses; the entry sits beside the workers.
           ...(hasRoleIn(user, tenant.id, ['APPROVER']) ? [endorsement(tenant.id)] : []),
         ],

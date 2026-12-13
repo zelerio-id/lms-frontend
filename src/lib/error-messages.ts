@@ -64,7 +64,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
 
   // Persons and Engagements
   PERSON_NOT_FOUND: 'Pekerja tidak ditemukan atau di luar cakupanmu.',
-  IMPORT_FILE_REQUIRED: 'Pilih berkas .xlsx atau .csv dulu.',
+  EXPORT_TOO_LARGE: 'Terlalu banyak data untuk satu berkas. Persempit filternya.',
+IMPORT_FILE_REQUIRED: 'Pilih berkas .xlsx atau .csv dulu.',
   IMPORT_FILE_TYPE: 'Berkas harus .xlsx atau .csv.',
   IMPORT_FILE_UNREADABLE: 'Berkas tidak bisa dibaca. Pakai templat dari halaman ini.',
   IMPORT_FILE_EMPTY: 'Berkas tidak berisi baris data.',

@@ -98,6 +98,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Site dan area', url: '/tenants/a/sites' },
           { label: 'PT A › Posisi', url: '/tenants/a/positions' },
           { label: 'PT A › Kelas unit', url: '/tenants/a/unit-classes' },
+          { label: 'PT A › Ekspor bukti audit', url: '/tenants/a/evidence-export' },
           { label: 'PT B › Perlu tindakan', url: '/tenants/b/actions' },
           { label: 'PT B › Pekerja', url: '/tenants/b/persons' },
           { label: 'PT B › Matriks kompetensi', url: '/tenants/b/competency-matrix' },
@@ -165,5 +166,12 @@ describe('tenantGroup', () => {
   it('is empty for the platform admin and for a user with no tenant', () => {
     expect(tenantGroup(platformAdmin)).toEqual([]);
     expect(tenantGroup(noRole)).toEqual([]);
+  });
+
+  it('gives an auditor only the evidence export', () => {
+    const groups = tenantGroup(userWith({ role: 'AUDITOR', scopeType: 'TENANT', tenant: tenantA }));
+    expect(navTargets(groups)).toEqual([
+      { title: 'Tenant', targets: [{ label: 'PT A › Ekspor bukti audit', url: '/tenants/a/evidence-export' }] },
+    ]);
   });
 });
