@@ -116,3 +116,13 @@ export function ownOrganisationIds(user: User | undefined, tenantId: string): st
     .filter((grant) => grant.tenant?.id === tenantId && grant.role === 'CONTRACTOR_ADMIN' && grant.scopeId)
     .map((grant) => grant.scopeId!);
 }
+
+/** Writes courses and publishes them: the platform admin or the tenant's admin. Mirrors the API. */
+export function canManageCourses(user: User | undefined, tenantId: string): boolean {
+  return canViewTenant(user, tenantId);
+}
+
+/** Opens the course list and hands courses to workers: the admins above, and contractor admins for their own workers. */
+export function canAssignCourses(user: User | undefined, tenantId: string): boolean {
+  return isPlatformAdmin(user) || hasRoleIn(user, tenantId, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN']);
+}

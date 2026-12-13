@@ -1,0 +1,121 @@
+import { ArrowLeft, CheckCircle2, Circle, FileText, Film, Type } from 'lucide-react';
+import { useState } from 'react';
+import { useCompleteLesson, useLessonFile, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
+import { ErrorBox } from '@/components/error-box';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { progressText } from '@/lib/courses';
+import { formatDay } from '@/lib/credentials';
+
+const icons = { TEXT: Type, PDF: FileText, VIDEO: Film } as const;
+
+/** "Kursusku" on a worker's page: what was assigned and how far along they are. */
+export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
+  const list = useWorkerCourses();
+  const rows = list.data ?? [];
+  if (list.isLoading) return <Skeleton className="h-16 w-full" />;
+  if (list.error) return <ErrorBox error={list.error} />;
+  if (rows.length === 0) return null;
+  return (
+    <section>
+      <h3 className="mb-2 text-sm font-semibold">Kursusku</h3>
+      <ul className="grid gap-2">
+        {rows.map((row) => (
+          <li key={row.enrolmentId}>
+            <button type="button" className="hover:bg-muted w-full rounded-md border p-3 text-left" onClick={() => onOpen(row.enrolmentId)}>
+              <p className="text-sm font-medium">{row.title}</p>
+              <p className="text-muted-foreground text-xs">
+                {row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
+              </p>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The course player: lessons in order, each opened and marked done by the worker. */
+export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: string; onBack: () => void }) {
+  const course = useWorkerCourse(enrolmentId);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const data = course.data;
+  if (course.isLoading) return <Skeleton className="h-64 w-full" />;
+  if (!data) return <ErrorBox error={course.error} />;
+  const done = data.lessons.filter((l) => l.completed).length;
+  const lesson = data.lessons.find((l) => l.id === openId) ?? null;
+
+  return (
+    <div className="grid gap-4">
+      <Button variant="ghost" size="sm" className="justify-self-start" onClick={lesson ? () => setOpenId(null) : onBack}>
+        <ArrowLeft className="size-4" aria-hidden /> {lesson ? 'Daftar pelajaran' : 'Kembali'}
+      </Button>
+      <div>
+        <h2 className="text-lg font-semibold">{data.title}</h2>
+        {data.description && <p className="text-muted-foreground text-sm">{data.description}</p>}
+        <p className="text-muted-foreground mt-1 text-xs">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
+      </div>
+      {data.completedOn && (
+        <p className="rounded-md bg-emerald-600 p-3 text-sm font-medium text-white" role="status">
+          Kamu sudah menyelesaikan kursus ini.
+        </p>
+      )}
+      {lesson ? (
+        <LessonView key={lesson.id} enrolmentId={enrolmentId} lesson={lesson} onDone={() => setOpenId(null)} />
+      ) : (
+        <ol className="grid gap-2">
+          {data.lessons.map((l, index) => {
+            const Icon = icons[l.type];
+            return (
+              <li key={l.id}>
+                <button type="button" className="hover:bg-muted flex w-full items-center gap-3 rounded-md border p-3 text-left" onClick={() => setOpenId(l.id)}>
+                  {l.completed ? <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-label="Selesai" /> : <Circle className="text-muted-foreground size-5 shrink-0" aria-label="Belum" />}
+                  <span className="flex-1 text-sm font-medium">
+                    {index + 1}. {l.title}
+                  </span>
+                  <Icon className="text-muted-foreground size-4" aria-hidden />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; lesson: { id: string; title: string; type: 'TEXT' | 'PDF' | 'VIDEO'; body: string | null; completed: boolean }; onDone: () => void }) {
+  const file = useLessonFile(enrolmentId);
+  const complete = useCompleteLesson(enrolmentId);
+  return (
+    <div className="grid gap-3">
+      <h3 className="text-base font-semibold">{lesson.title}</h3>
+      <ErrorBox error={file.error ?? complete.error} />
+      {lesson.type === 'TEXT' && <p className="text-sm whitespace-pre-wrap">{lesson.body}</p>}
+      {lesson.type === 'PDF' && (
+        <Button
+          variant="outline"
+          disabled={file.isPending}
+          onClick={() => file.mutate(lesson.id, { onSuccess: (link) => window.open(link.url, '_blank', 'noopener') })}
+        >
+          Buka PDF
+        </Button>
+      )}
+      {lesson.type === 'VIDEO' &&
+        (file.data ? (
+          // A link that lives a few minutes; no download button, and a refresh asks for a new one.
+          <video src={file.data.url} controls controlsList="nodownload" playsInline className="w-full rounded-md bg-black" />
+        ) : (
+          <Button variant="outline" disabled={file.isPending} onClick={() => file.mutate(lesson.id)}>
+            Putar video
+          </Button>
+        ))}
+      <Button
+        disabled={complete.isPending || lesson.completed}
+        onClick={() => complete.mutate(lesson.id, { onSuccess: onDone })}
+      >
+        {lesson.completed ? 'Sudah selesai' : 'Tandai selesai'}
+      </Button>
+    </div>
+  );
+}

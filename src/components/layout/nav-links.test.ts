@@ -93,6 +93,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
           { label: 'PT A › Status kepatuhan', url: '/tenants/a/compliance' },
           { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
+          { label: 'PT A › Kursus', url: '/tenants/a/courses' },
           { label: 'PT A › Verifikasi kredensial', url: '/tenants/a/credential-verification' },
           { label: 'PT A › Jenis kredensial', url: '/tenants/a/credential-types' },
           { label: 'PT A › Site dan area', url: '/tenants/a/sites' },
@@ -124,6 +125,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Laporan gap', url: '/tenants/a/gap-report' },
           { label: 'PT A › Status kepatuhan', url: '/tenants/a/compliance' },
           { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
+          { label: 'PT A › Kursus', url: '/tenants/a/courses' },
         ],
       },
     ]);
@@ -191,7 +193,7 @@ describe('sidebarGroupsFor', () => {
 
   it('groups a tenant admin\'s pages by function, in order, without empty groups', () => {
     const groups = sidebarGroupsFor(userWith({ role: 'TENANT_ADMIN', scopeType: 'TENANT', tenant: tenantA }));
-    expect(groups.map((group) => group.title)).toEqual(['Utama', 'Tenaga kerja', 'Kepatuhan', 'Kredensial', 'Data master', 'Audit dan data']);
+    expect(groups.map((group) => group.title)).toEqual(['Utama', 'Tenaga kerja', 'Kepatuhan', 'Pembelajaran', 'Kredensial', 'Data master', 'Audit dan data']);
     const verifier = sidebarGroupsFor(userWith({ role: 'VERIFIER', scopeType: 'TENANT', tenant: tenantA }));
     expect(verifier.map((group) => group.title)).toEqual(['Utama', 'Tenaga kerja', 'Kepatuhan']);
   });

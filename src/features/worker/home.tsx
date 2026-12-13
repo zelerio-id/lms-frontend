@@ -9,15 +9,19 @@ import { credentialBadge, credentialChains, formatDay } from '@/lib/credentials'
 import { svgDataUrl } from '@/lib/verification';
 import { bannerText, nextStep } from '@/lib/worker-guidance';
 import { workerLogout } from '@/lib/worker-api';
+import { useState } from 'react';
+import { WorkerCourseList, WorkerCoursePlayer } from './courses';
 
 /** "Halaman saya" (release 2, ticket 02): may I work, why not, my Credentials, and my QR. For a phone. */
 export function WorkerHome() {
   const home = useWorkerHome();
   const data = home.data;
   const pass = useWorkerPass(Boolean(data?.card.active));
+  const [course, setCourse] = useState<string | null>(null);
 
   if (home.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={home.error} />;
+  if (course) return <WorkerCoursePlayer enrolmentId={course} onBack={() => setCourse(null)} />;
 
   const banner = bannerText(data.state);
 
@@ -90,6 +94,8 @@ export function WorkerHome() {
           </ul>
         )}
       </section>
+
+      <WorkerCourseList onOpen={setCourse} />
 
       <section className="rounded-md border p-3">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
