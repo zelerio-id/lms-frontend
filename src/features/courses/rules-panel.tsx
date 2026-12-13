@@ -18,6 +18,7 @@ export function RulesPanel({ tenantId, course }: { tenantId: string; course: Cou
   const [required, setRequired] = useState<string[]>(course.prerequisites.map((p) => p.id));
   const [targets, setTargets] = useState<Target[]>(course.targets.map((t) => ({ siteId: t.site?.id ?? '', positionId: t.position?.id ?? '' })));
   const [briefing, setBriefing] = useState(course.visitorBriefing);
+  const [selfEnrolment, setSelfEnrolment] = useState(course.selfEnrolment);
   const others = (courses.data ?? []).filter((c) => c.id !== course.id);
 
   const toggle = (id: string) => setRequired((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
@@ -73,6 +74,10 @@ export function RulesPanel({ tenantId, course }: { tenantId: string; course: Cou
         <input type="checkbox" checked={briefing} onChange={(e) => setBriefing(e.target.checked)} />
         Pakai sebagai briefing tamu (hanya satu per tenant; versi terbit berisi teks saja, tanpa kuis)
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={selfEnrolment} onChange={(e) => setSelfEnrolment(e.target.checked)} />
+        Pekerja boleh mendaftar sendiri (jika dimatikan, hanya lewat penugasan admin)
+      </label>
       <ErrorBox error={save.error} />
       <Button
         className="justify-self-start"
@@ -83,6 +88,7 @@ export function RulesPanel({ tenantId, course }: { tenantId: string; course: Cou
               prerequisiteIds: required,
               targets: targets.map((t) => ({ ...(t.siteId ? { siteId: t.siteId } : {}), ...(t.positionId ? { positionId: t.positionId } : {}) })),
               visitorBriefing: briefing,
+              selfEnrolment,
             },
             { onSuccess: () => toast.success('Aturan kursus disimpan.') },
           )

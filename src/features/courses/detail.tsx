@@ -98,7 +98,7 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
               {!course.data.active && <Badge variant="outline">Nonaktif</Badge>}
             </div>
             {version.data && <VersionPanel tenantId={tenantId} courseId={courseId} version={version.data} canManage={canManage} active={course.data.active} />}
-            {canManage && <RulesPanel key={JSON.stringify([course.data.prerequisites, course.data.targets, course.data.visitorBriefing])} tenantId={tenantId} course={course.data} />}
+            {canManage && <RulesPanel key={JSON.stringify([course.data.prerequisites, course.data.targets, course.data.visitorBriefing, course.data.selfEnrolment])} tenantId={tenantId} course={course.data} />}
             <Enrolments tenantId={tenantId} courseId={courseId} />
           </>
         )}

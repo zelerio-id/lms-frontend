@@ -85,6 +85,7 @@ export interface CourseDetail {
   id: string;
   active: boolean;
   visitorBriefing: boolean;
+  selfEnrolment: boolean;
   prerequisites: { id: string; title: string }[];
   targets: { site: { id: string; name: string } | null; position: { id: string; name: string } | null }[];
   createdAt: string;
@@ -271,6 +272,7 @@ export interface CourseRulesInput {
   prerequisiteIds: string[];
   targets: { siteId?: string; positionId?: string }[];
   visitorBriefing: boolean;
+  selfEnrolment: boolean;
 }
 
 /** Replaces the course's prerequisites, auto-enrolment targets and visitor-briefing flag. */
