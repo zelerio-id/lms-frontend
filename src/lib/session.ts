@@ -5,7 +5,8 @@ export type Role =
   | 'APPROVER'
   | 'CONTRACTOR_ADMIN'
   | 'VERIFIER'
-  | 'AUDITOR';
+  | 'AUDITOR'
+  | 'INSTRUCTOR';
 
 export type ScopeType = 'PLATFORM' | 'TENANT' | 'ORGANISATION' | 'SITE';
 

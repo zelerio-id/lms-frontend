@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Stamp,
+  School,
   ScrollText,
   Table2,
   Truck,
@@ -73,7 +74,7 @@ export function visibleGroups(groups: NavGroup[], user: User | undefined): NavGr
  */
 export function tenantGroup(user: User | undefined): NavGroup[] {
   if (isPlatformAdmin(user)) return [];
-  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER', 'AUDITOR']);
+  const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER', 'AUDITOR', 'INSTRUCTOR']);
   if (tenants.length === 0) return [];
   // Concrete paths: the menu has no params to fill in.
   const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'], icon: Gauge });
@@ -93,6 +94,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const courses = page('Kursus', 'courses', GraduationCap);
   const visitors = page('Tamu', 'visitors', UserCheck);
   const sops = page('SOP', 'sops', ScrollText);
+  const classes = page('Kelas', 'classes', School);
   const retention = page('Retensi data', 'retention', Archive);
   const endorsement = page('Pengesahan kredensial', 'credential-endorsement', Stamp);
   // Master data is the tenant admin's; a contractor admin only has their subtree.
@@ -111,10 +113,12 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), sops(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), sops(tenant.id), classes(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
             : canViewOrganisations(user, tenant.id)
               ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id)]
-              : canExportEvidence(user, tenant.id) && !canViewPersons(user, tenant.id)
+              : hasRoleIn(user, tenant.id, ['INSTRUCTOR']) && !canViewPersons(user, tenant.id)
+                ? [classes(tenant.id)]
+                : canExportEvidence(user, tenant.id) && !canViewPersons(user, tenant.id)
                 ? [evidence(tenant.id)]
                 : [actions(tenant.id), persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
           // An approver endorses; the entry sits beside the workers.
@@ -161,7 +165,7 @@ const SECTIONS: { title: string; pages: string[] }[] = [
   { title: 'Utama', pages: ['Ringkasan', 'Perlu tindakan'] },
   { title: 'Tenaga kerja', pages: ['Pekerja', 'Organisasi'] },
   { title: 'Kepatuhan', pages: ['Status kepatuhan', 'Dispensasi', 'Laporan gap', 'Matriks kompetensi'] },
-  { title: 'Pembelajaran', pages: ['Kursus', 'Tamu', 'SOP'] },
+  { title: 'Pembelajaran', pages: ['Kursus', 'Kelas', 'Tamu', 'SOP'] },
   { title: 'Kredensial', pages: ['Verifikasi kredensial', 'Pengesahan kredensial', 'Jenis kredensial'] },
   { title: 'Data master', pages: ['Site dan area', 'Posisi', 'Kelas unit'] },
   { title: 'Audit dan data', pages: ['Ekspor bukti audit', 'Retensi data'] },

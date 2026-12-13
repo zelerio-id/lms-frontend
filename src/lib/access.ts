@@ -7,6 +7,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   CONTRACTOR_ADMIN: 'Admin kontraktor',
   VERIFIER: 'Verifikator',
   AUDITOR: 'Auditor',
+  INSTRUCTOR: 'Instruktur',
 };
 
 /** An unknown role (from a newer backend) shows as its raw code. */
@@ -94,9 +95,9 @@ export function tenantsWhere(user: User | undefined, roles: readonly Role[]) {
 }
 
 /** Roles an invitation or a grant can offer. PLATFORM_ADMIN never is. */
-export type OfferRole = 'TENANT_ADMIN' | 'APPROVER' | 'VERIFIER' | 'CONTRACTOR_ADMIN' | 'AUDITOR';
+export type OfferRole = 'TENANT_ADMIN' | 'APPROVER' | 'VERIFIER' | 'CONTRACTOR_ADMIN' | 'AUDITOR' | 'INSTRUCTOR';
 
-const ALL_OFFER_ROLES: readonly OfferRole[] = ['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR'];
+const ALL_OFFER_ROLES: readonly OfferRole[] = ['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR', 'INSTRUCTOR'];
 
 /**
  * The roles the user may invite in a tenant (PRD section 3, mirrored by the

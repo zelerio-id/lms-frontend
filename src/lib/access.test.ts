@@ -83,11 +83,12 @@ describe('invitableRoles', () => {
       'VERIFIER',
       'CONTRACTOR_ADMIN',
       'AUDITOR',
+      'INSTRUCTOR',
     ]);
   });
 
   it('lets a tenant admin invite everyone but another tenant admin, only in their tenant', () => {
-    expect(invitableRoles(adminOfA, 'a')).toEqual(['APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR']);
+    expect(invitableRoles(adminOfA, 'a')).toEqual(['APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR', 'INSTRUCTOR']);
     expect(invitableRoles(adminOfA, 'b')).toEqual([]);
   });
 
