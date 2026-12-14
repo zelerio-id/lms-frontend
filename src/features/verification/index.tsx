@@ -3,6 +3,7 @@ import { useVerificationDetails, usePublicVerification } from '@/api/cards';
 import { ApiError } from '@/lib/api';
 import { COMPLIANCE_STATE_LABELS, reasonText } from '@/lib/compliance';
 import { formatDay } from '@/lib/credentials';
+import { initialsOf } from '@/lib/initials';
 import { useSession } from '@/lib/use-session';
 import { VERIFICATION_CLASSES, VERIFICATION_LABELS, verifyPath } from '@/lib/verification';
 import { StatusBadge } from '@/features/compliance/components/status-badge';
@@ -56,7 +57,14 @@ export function Verification({ token }: { token: string }) {
         {view.photoUrl ? (
           <img src={view.photoUrl} alt={`Foto ${view.name}`} width={96} height={128} className="h-32 w-24 rounded-md border object-cover" />
         ) : (
-          <div className="bg-muted text-muted-foreground grid h-32 w-24 place-items-center rounded-md border text-xs">Tanpa foto</div>
+          <div className="bg-muted text-muted-foreground grid h-32 w-24 place-items-center rounded-md border">
+            <span className="grid justify-items-center gap-1">
+              <span className="text-foreground text-3xl font-semibold" aria-hidden>
+                {initialsOf(view.name)}
+              </span>
+              <span className="text-xs">Tanpa foto</span>
+            </span>
+          </div>
         )}
         <div className="min-w-0">
           <h2 className="text-xl font-semibold break-words">{view.name}</h2>

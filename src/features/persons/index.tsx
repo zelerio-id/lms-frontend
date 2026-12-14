@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PersonAvatar } from '@/components/person-avatar';
 import { canManagePersons, canViewTenant } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { PersonDialog } from './components/person-dialog';
@@ -124,13 +125,16 @@ export function Persons({ tenantId }: { tenantId: string }) {
                 <TableRow key={person.id}>
                   <TableCell className="max-w-36 font-mono text-sm break-all whitespace-normal">{person.workerId}</TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal sm:max-w-xs">
-                    <Link
-                      to="/tenants/$tenantId/persons/$personId"
-                      params={{ tenantId, personId: person.id }}
-                      className="font-medium hover:underline"
-                    >
-                      {person.name}
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <PersonAvatar name={person.name} className="size-8 shrink-0 text-xs" />
+                      <Link
+                        to="/tenants/$tenantId/persons/$personId"
+                        params={{ tenantId, personId: person.id }}
+                        className="font-medium hover:underline"
+                      >
+                        {person.name}
+                      </Link>
+                    </div>
                   </TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal">{person.organisation.name}</TableCell>
                   <TableCell className="max-w-48 whitespace-normal">

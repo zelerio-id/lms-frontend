@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
 /** Backend `Attachment`: what a stored file is; its bytes are fetched through a link. */
@@ -33,5 +33,27 @@ export function useOpenAttachment(tenantId: string) {
       ).data;
       window.open(url, '_blank', 'noopener');
     },
+  });
+}
+
+/**
+ * A short-lived link to an image, for showing it in the page (a face photo).
+ * Each fetch is an audited download, so use it only where one worker is shown,
+ * and the link is kept for two minutes instead of being asked for again.
+ */
+export function useAttachmentUrl(tenantId: string, attachmentId: string | undefined) {
+  return useQuery({
+    queryKey: ['tenants', 'detail', tenantId, 'attachment-url', attachmentId],
+    enabled: Boolean(attachmentId),
+    staleTime: 2 * 60_000,
+    gcTime: 2 * 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: async () =>
+      (
+        await api<{ url: string; expiresAt: string }>(`/tenants/${tenantId}/attachments/${attachmentId}/download`, {
+          method: 'POST',
+        })
+      ).data.url,
   });
 }

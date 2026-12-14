@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, FileImage, Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
-import { useOpenAttachment } from '@/api/attachments';
+import { useAttachmentUrl, useOpenAttachment } from '@/api/attachments';
 import { ENGAGEMENT_STATUS_LABELS, usePerson, type Engagement } from '@/api/persons';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
@@ -16,6 +16,7 @@ import { CardSection } from '@/features/cards/components/card-section';
 import { WorkerLoginSection } from './components/worker-login-section';
 import { PersonCompliance } from '@/features/compliance/components/person-compliance';
 import { CredentialsSection } from '@/features/credentials/components/credentials-section';
+import { PersonAvatar } from '@/components/person-avatar';
 import { EndEngagementDialog } from './components/end-engagement-dialog';
 import { EngagementDialog } from './components/engagement-dialog';
 import { PersonDialog } from './components/person-dialog';
@@ -32,6 +33,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
   const canManage = canManagePersons(user, tenantId);
   const person = usePerson(tenantId, personId);
   const open = useOpenAttachment(tenantId);
+  const photoUrl = useAttachmentUrl(tenantId, person.data?.photo?.id);
   const [editing, setEditing] = useState(false);
   const [engagement, setEngagement] = useState<Engagement | 'new' | null>(null);
   const [ending, setEnding] = useState<Engagement | null>(null);
@@ -56,9 +58,12 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
         {data && (
           <>
             <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="text-2xl font-bold tracking-tight break-words">{data.name}</h2>
-                <p className="text-muted-foreground font-mono text-sm break-all">{data.workerId}</p>
+              <div className="flex min-w-0 items-center gap-4">
+                <PersonAvatar name={data.name} photoUrl={photoUrl.data} className="size-16 text-xl" />
+                <div className="min-w-0">
+                  <h2 className="text-2xl font-bold tracking-tight break-words">{data.name}</h2>
+                  <p className="text-muted-foreground font-mono text-sm break-all">{data.workerId}</p>
+                </div>
               </div>
               {canManage && (
                 <Button size="sm" variant="outline" onClick={() => setEditing(true)}>

@@ -10,6 +10,7 @@ import { svgDataUrl } from '@/lib/verification';
 import { bannerText, nextStep } from '@/lib/worker-guidance';
 import { workerLogout } from '@/lib/worker-api';
 import { useState } from 'react';
+import { PersonAvatar } from '@/components/person-avatar';
 import { cn } from '@/lib/utils';
 import { WorkerCourseList, WorkerCoursePlayer } from './courses';
 import { WorkerSopList } from './sops';
@@ -39,11 +40,14 @@ export function WorkerHome() {
     <div className="grid gap-4 pb-24">
       {tab === 'home' && (
         <>
-      <div>
-        <h2 className="text-lg font-semibold">{data.person.name}</h2>
-        <p className="text-muted-foreground text-sm">
-          {data.person.organisation.name} · ID {data.person.workerId}
-        </p>
+      <div className="flex items-center gap-3">
+        <PersonAvatar name={data.person.name} className="size-12 shrink-0 text-base" />
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold break-words">{data.person.name}</h2>
+          <p className="text-muted-foreground text-sm">
+            {data.person.organisation.name} · ID {data.person.workerId}
+          </p>
+        </div>
       </div>
 
       <div
