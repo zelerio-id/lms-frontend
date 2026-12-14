@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { usePersonPhotoUrls } from '@/api/attachments';
 import { PersonAvatar } from '@/components/person-avatar';
 import { canManagePersons, canViewTenant } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
@@ -36,6 +37,10 @@ export function Persons({ tenantId }: { tenantId: string }) {
   const persons = usePersons(tenantId, { page, q });
   const meta = persons.data?.meta;
   const rows = persons.data?.data ?? [];
+  const photos = usePersonPhotoUrls(
+    tenantId,
+    rows.filter((person) => person.hasPhoto).map((person) => person.id),
+  );
 
   // A new search starts on its first page.
   useEffect(() => setPage(1), [q]);
@@ -126,7 +131,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
                   <TableCell className="max-w-36 font-mono text-sm break-all whitespace-normal">{person.workerId}</TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal sm:max-w-xs">
                     <div className="flex items-center gap-2">
-                      <PersonAvatar name={person.name} className="size-8 shrink-0 text-xs" />
+                      <PersonAvatar name={person.name} photoUrl={photos.data?.[person.id]} className="size-8 shrink-0 text-xs" />
                       <Link
                         to="/tenants/$tenantId/persons/$personId"
                         params={{ tenantId, personId: person.id }}

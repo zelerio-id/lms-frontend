@@ -57,3 +57,29 @@ export function useAttachmentUrl(tenantId: string, attachmentId: string | undefi
       ).data.url,
   });
 }
+
+/**
+ * Photo links for the workers of one list page, in a single request (one audit
+ * event for the lot). Pass only the ids that have a photo; the answer maps
+ * worker id to link, and a worker out of scope is simply missing.
+ */
+export function usePersonPhotoUrls(tenantId: string, personIds: string[]) {
+  const ids = [...personIds].sort();
+  return useQuery({
+    queryKey: ['tenants', 'detail', tenantId, 'person-photo-urls', ids],
+    enabled: ids.length > 0,
+    staleTime: 2 * 60_000,
+    gcTime: 2 * 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { photos } = (
+        await api<{ photos: { personId: string; url: string }[]; expiresAt: string }>(
+          `/tenants/${tenantId}/attachments/person-photos`,
+          { method: 'POST', body: { personIds: ids } },
+        )
+      ).data;
+      return Object.fromEntries(photos.map((photo) => [photo.personId, photo.url])) as Record<string, string>;
+    },
+  });
+}

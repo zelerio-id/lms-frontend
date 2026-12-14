@@ -85,6 +85,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   'validity_policy.created': 'Aturan masa berlaku ditambahkan',
   'attachment.uploaded': 'Lampiran diunggah',
   'attachment.downloaded': 'Lampiran dibuka',
+  'attachment.photos_viewed': 'Foto pekerja dibuka di daftar',
   'site.created': 'Site ditambahkan',
   'site.updated': 'Site diubah',
   'area.created': 'Area ditambahkan',
@@ -174,6 +175,10 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'attachment.uploaded' || event.action === 'attachment.downloaded') {
     const after = (event.after ?? {}) as { name?: string; sizeBytes?: number };
     return [after.name, after.sizeBytes !== undefined && formatBytes(after.sizeBytes)].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'attachment.photos_viewed') {
+    const after = (event.after ?? {}) as { count?: number };
+    return after.count !== undefined ? `${after.count} foto` : '';
   }
   if (event.action.startsWith('card.')) {
     const after = (event.after ?? {}) as { person?: string; reason?: string };
