@@ -4,16 +4,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useWorkerHome, useWorkerPass } from '@/api/worker-home';
-import { COMPLIANCE_STATE_CLASSES, COMPLIANCE_STATE_LABELS, reasonText } from '@/lib/compliance';
+import { reasonText } from '@/lib/compliance';
 import { credentialBadge, credentialChains, formatDay } from '@/lib/credentials';
 import { svgDataUrl } from '@/lib/verification';
-import { bannerText, nextStep } from '@/lib/worker-guidance';
+import { nextStep } from '@/lib/worker-guidance';
 import { workerLogout } from '@/lib/worker-api';
 import { useState } from 'react';
 import { PersonAvatar } from '@/components/person-avatar';
 import { cn } from '@/lib/utils';
 import { WorkerCourseList, WorkerCoursePlayer } from './courses';
 import { WorkerSopList } from './sops';
+import { StatusBanner } from './status-banner';
 
 /** "Halaman saya" (release 2, ticket 02): may I work, why not, my Credentials, and my QR. For a phone. */
 export function WorkerHome() {
@@ -25,7 +26,7 @@ export function WorkerHome() {
 
   if (home.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={home.error} />;
-  const banner = bannerText(data.state);
+  const firstCourse = firstOpenCourse(data.statuses);
 
   const openCourse = (id: string) => {
     setCourse(id);
@@ -50,18 +51,7 @@ export function WorkerHome() {
         </div>
       </div>
 
-      <div
-        className={
-          data.state
-            ? `rounded-lg p-4 ${COMPLIANCE_STATE_CLASSES[data.state]}`
-            : 'bg-muted text-foreground rounded-lg p-4'
-        }
-        role="status"
-      >
-        <p className="text-base font-semibold">{banner.title}</p>
-        <p className="text-sm opacity-90">{banner.detail}</p>
-        {data.state && <p className="mt-1 text-xs opacity-80">Status: {COMPLIANCE_STATE_LABELS[data.state]}</p>}
-      </div>
+      <StatusBanner state={data.state} course={firstCourse} onOpenCourse={openCourse} />
 
       {data.statuses.map((status) => (
         <section key={status.engagementId} className="rounded-md border p-3">
@@ -92,7 +82,7 @@ export function WorkerHome() {
         </section>
       ))}
 
-      <Button variant="outline" onClick={() => void workerLogout()}>
+      <Button variant="outline" size="lg" className="h-12 text-base" onClick={() => void workerLogout()}>
         Keluar
       </Button>
         </>
@@ -153,6 +143,13 @@ export function WorkerHome() {
       <BottomNav tab={tab} onChoose={choose} />
     </div>
   );
+}
+
+function firstOpenCourse(statuses: { reasons: { course?: { title: string; enrolmentId?: string | null } | null }[] }[]) {
+  for (const status of statuses)
+    for (const reason of status.reasons)
+      if (reason.course?.enrolmentId) return { title: reason.course.title, enrolmentId: reason.course.enrolmentId };
+  return null;
 }
 
 type TabId = 'home' | 'courses' | 'sops' | 'credentials' | 'qr';
