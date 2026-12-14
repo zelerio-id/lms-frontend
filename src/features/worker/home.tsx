@@ -45,7 +45,7 @@ export function WorkerHome() {
         <PersonAvatar name={data.person.name} className="size-12 shrink-0 text-base" />
         <div className="min-w-0">
           <h2 className="text-lg font-semibold break-words">{data.person.name}</h2>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-base">
             {data.person.organisation.name} · ID {data.person.workerId}
           </p>
         </div>
@@ -55,25 +55,25 @@ export function WorkerHome() {
 
       {data.statuses.map((status) => (
         <section key={status.engagementId} className="rounded-md border p-3">
-          <p className="text-sm font-medium">
+          <p className="text-base font-medium">
             {status.position.name} · {status.site.name}
           </p>
-          <p className="text-muted-foreground mb-2 text-xs">{status.organisation.name}</p>
+          <p className="text-muted-foreground mb-2 text-base">{status.organisation.name}</p>
           {status.reasons.length === 0 ? (
-            <p className="text-muted-foreground text-sm">Tidak ada yang perlu diurus.</p>
+            <p className="text-muted-foreground text-base">Tidak ada yang perlu diurus.</p>
           ) : (
             <ul className="grid gap-2">
               {status.reasons.map((reason) => (
-                <li key={`${reason.credentialType.id}-${reason.kind}`} className="text-sm">
+                <li key={`${reason.credentialType.id}-${reason.kind}`} className="text-base">
                   <span className="font-medium">{reasonText(reason)}</span>
-                  <span className="text-muted-foreground block text-xs">{nextStep(reason.kind)}</span>
+                  <span className="text-muted-foreground block text-base">{nextStep(reason.kind)}</span>
                   {reason.course &&
                     (reason.course.enrolmentId ? (
-                      <Button size="sm" variant="secondary" className="mt-1" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>
+                      <Button size="lg" variant="secondary" className="mt-1 h-12 text-base" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>
                         Buka kursus: {reason.course.title}
                       </Button>
                     ) : (
-                      <span className="text-muted-foreground block text-xs">Kursus: {reason.course.title} (minta admin menugaskan)</span>
+                      <span className="text-muted-foreground block text-base">Kursus: {reason.course.title} (minta admin menugaskan)</span>
                     ))}
                 </li>
               ))}
@@ -90,9 +90,9 @@ export function WorkerHome() {
       {tab === 'credentials' && (
         <>
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Kredensialku</h3>
+        <h3 className="mb-2 text-base font-semibold">Kredensialku</h3>
         {data.credentials.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Belum ada kredensial tercatat.</p>
+          <p className="text-muted-foreground text-base">Belum ada kredensial tercatat.</p>
         ) : (
           <ul className="grid gap-2">
             {credentialChains(data.credentials).map((chain) => {
@@ -102,8 +102,8 @@ export function WorkerHome() {
               return (
                 <li key={latest.id} className="flex items-start justify-between gap-2 rounded-md border p-3">
                   <div>
-                    <p className="text-sm font-medium">{latest.credentialType.name}</p>
-                    <p className="text-muted-foreground text-xs">
+                    <p className="text-base font-medium">{latest.credentialType.name}</p>
+                    <p className="text-muted-foreground text-base">
                       {latest.number ? `No. ${latest.number} · ` : ''}
                       {latest.expiryDate ? `berlaku sampai ${formatDay(latest.expiryDate)}` : 'tanpa batas waktu'}
                     </p>
@@ -123,16 +123,16 @@ export function WorkerHome() {
         (course ? <WorkerCoursePlayer enrolmentId={course} onBack={() => setCourse(null)} /> : <WorkerCourseList onOpen={setCourse} />)}
       {tab === 'qr' && (
       <section className="rounded-md border p-3">
-        <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+        <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
           <QrCode className="size-4" aria-hidden />
           QR untuk gerbang
         </h3>
         {!data.card.active ? (
-          <p className="text-muted-foreground text-sm">Kamu belum punya kartu QR. Hubungi admin kontraktormu.</p>
+          <p className="text-muted-foreground text-base">Kamu belum punya kartu QR. Hubungi admin kontraktormu.</p>
         ) : pass.data ? (
           <div className="grid justify-items-center gap-2">
             <img src={svgDataUrl(pass.data.qrSvg)} alt="Kode QR untuk dipindai di gerbang" width={224} height={224} className="rounded-md border bg-white" />
-            <p className="text-muted-foreground text-center text-xs">Tunjukkan ke petugas. Kode ini diperbarui otomatis, jadi tangkapan layar lama tidak berlaku.</p>
+            <p className="text-muted-foreground text-center text-base">Tunjukkan ke petugas. Kode ini diperbarui otomatis, jadi tangkapan layar lama tidak berlaku.</p>
           </div>
         ) : (
           <ErrorBox error={pass.error} />
@@ -174,7 +174,7 @@ function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => voi
               aria-current={tab === id ? 'page' : undefined}
               onClick={() => onChoose(id)}
               className={cn(
-                'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs',
+                'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-sm',
                 tab === id ? 'text-primary font-semibold' : 'text-muted-foreground',
               )}
             >

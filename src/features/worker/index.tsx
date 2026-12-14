@@ -24,7 +24,7 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   // The signed-in page sits at the top like an app; the sign-in forms stay centred.
   if (mine && !mine.mustChangePin) {
     return (
-      <div className="mx-auto min-h-svh w-full max-w-sm p-4">
+      <div className="mx-auto min-h-svh w-full max-w-sm p-4 [&_button:not([role=checkbox])]:min-h-12 [&_button]:text-base [&_input:not([type=checkbox]):not([type=radio])]:min-h-12 [&_input]:text-base">
         <div className="mb-4 flex items-center justify-center gap-2">
           <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
           <h1 className="text-xl font-medium">LMS</h1>

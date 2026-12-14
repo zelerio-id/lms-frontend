@@ -36,11 +36,11 @@ export function WorkerQuiz({ enrolmentId, quiz, lessonsDone, completed }: { enro
 
   return (
     <section className="grid gap-2 rounded-md border p-3">
-      <h3 className="text-sm font-semibold">Kuis: {quiz.title}</h3>
-      <p className="text-muted-foreground text-xs">{quizRulesText(quiz)}</p>
+      <h3 className="text-base font-semibold">Kuis: {quiz.title}</h3>
+      <p className="text-muted-foreground text-base">{quizRulesText(quiz)}</p>
       {result && <ResultView result={result} />}
       {quiz.attempts.length > 0 && (
-        <ul className="text-muted-foreground text-xs">
+        <ul className="text-muted-foreground text-base">
           {quiz.attempts.map((a) => (
             <li key={a.number}>
               Percobaan {a.number}: nilai {a.score}, {a.passed ? 'lulus' : a.timedOut ? 'waktu habis' : 'belum lulus'} ({formatDay(a.submittedAt.slice(0, 10))})
@@ -49,10 +49,10 @@ export function WorkerQuiz({ enrolmentId, quiz, lessonsDone, completed }: { enro
         </ul>
       )}
       {quiz.passed || completed ? (
-        <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Kamu lulus kuis ini.</p>
+        <p className="text-base font-medium text-emerald-700 dark:text-emerald-400">Kamu lulus kuis ini.</p>
       ) : (
         <>
-          {blocked && <p className="text-muted-foreground text-sm">{blocked}</p>}
+          {blocked && <p className="text-muted-foreground text-base">{blocked}</p>}
           <ErrorBox error={start.error} />
           <Button
             disabled={blocked !== null || start.isPending}
@@ -105,21 +105,22 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
       }}
     >
       {attempt.deadline && (
-        <p className="bg-background sticky top-0 z-10 py-1 text-sm font-semibold" role="timer">
+        <p className="bg-background sticky top-0 z-10 py-1 text-base font-semibold" role="timer">
           Sisa waktu {countdown(attempt.deadline, now)}
         </p>
       )}
       {attempt.questions.map((q, index) => (
         <fieldset key={q.id} className="grid gap-2 rounded-md border p-3">
-          <legend className="px-1 text-sm font-medium">
+          <legend className="px-1 text-base font-medium">
             {index + 1}. {q.text}
           </legend>
-          {q.kind === 'MULTIPLE' && <p className="text-muted-foreground text-xs">Pilih semua yang benar.</p>}
+          {q.kind === 'MULTIPLE' && <p className="text-muted-foreground text-base">Pilih semua yang benar.</p>}
           {q.options.map((o) => {
             const multiple = q.kind === 'MULTIPLE';
             return (
-              <label key={o.id} className="flex items-center gap-2 text-sm">
+              <label key={o.id} className="flex min-h-12 items-center gap-3 rounded-md border px-3 py-2 text-base">
                 <input
+                  className="size-6 shrink-0"
                   type={multiple ? 'checkbox' : 'radio'}
                   name={q.id}
                   checked={(answers[q.id] ?? []).includes(o.id)}
@@ -132,7 +133,7 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
         </fieldset>
       ))}
       <ErrorBox error={submit.error} />
-      <Button type="submit" disabled={submit.isPending}>
+      <Button type="submit" size="lg" className="h-12 text-base" disabled={submit.isPending}>
         {submit.isPending ? 'Mengirim…' : 'Kirim jawaban'}
       </Button>
     </form>
@@ -141,7 +142,7 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
 
 function ResultView({ result }: { result: AttemptResult }) {
   return (
-    <div className={`rounded-md p-3 text-sm ${result.passed ? 'bg-emerald-600 text-white' : 'bg-muted'}`} role="status">
+    <div className={`rounded-md p-3 text-base ${result.passed ? 'bg-emerald-600 text-white' : 'bg-muted'}`} role="status">
       <p className="font-medium">
         {result.timedOut ? 'Waktu habis.' : `Nilai ${result.score} (minimal ${result.passMark}).`} {result.passed ? 'Kamu lulus!' : 'Belum lulus.'}
       </p>

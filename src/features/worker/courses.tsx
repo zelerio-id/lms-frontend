@@ -20,19 +20,19 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
   return (
     <div className="grid gap-6">
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Kursusku</h3>
+        <h3 className="mb-2 text-base font-semibold">Kursusku</h3>
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Belum ada kursus yang kamu ikuti. Pilih dari daftar di bawah, atau tunggu penugasan dari admin.</p>
+          <p className="text-muted-foreground text-base">Belum ada kursus yang kamu ikuti. Pilih dari daftar di bawah, atau tunggu penugasan dari admin.</p>
         ) : (
           <ul className="grid gap-2">
             {rows.map((row) => (
               <li key={row.enrolmentId}>
                 <button type="button" className="hover:bg-muted w-full rounded-md border p-3 text-left" onClick={() => onOpen(row.enrolmentId)}>
-                  <p className="text-sm font-medium">{row.title}</p>
-                  <p className="text-muted-foreground text-xs">
+                  <p className="text-base font-medium">{row.title}</p>
+                  <p className="text-muted-foreground text-base">
                     {row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
                   </p>
-                  {row.waitingFor.length > 0 && <p className="text-muted-foreground text-xs">Selesaikan dulu: {row.waitingFor.join(', ')}</p>}
+                  {row.waitingFor.length > 0 && <p className="text-muted-foreground text-base">Selesaikan dulu: {row.waitingFor.join(', ')}</p>}
                 </button>
               </li>
             ))}
@@ -54,19 +54,19 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
   if (rows.length === 0) return null;
   return (
     <section>
-      <h3 className="mb-2 text-sm font-semibold">Kursus tersedia</h3>
+      <h3 className="mb-2 text-base font-semibold">Kursus tersedia</h3>
       {signUp.error && <ErrorBox error={signUp.error} />}
       <ul className="grid gap-2">
         {rows.map((row) => (
           <li key={row.courseId} className="rounded-md border p-3">
-            <p className="text-sm font-medium">{row.title}</p>
-            {row.description && <p className="text-muted-foreground text-xs">{row.description}</p>}
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="text-base font-medium">{row.title}</p>
+            {row.description && <p className="text-muted-foreground text-base">{row.description}</p>}
+            <p className="text-muted-foreground mt-1 text-base">
               {row.lessonsTotal} pelajaran{row.hasQuiz ? ' + kuis' : ''}
             </p>
-            {row.prerequisites.length > 0 && <p className="text-muted-foreground text-xs">Selesaikan dulu: {row.prerequisites.join(', ')}</p>}
+            {row.prerequisites.length > 0 && <p className="text-muted-foreground text-base">Selesaikan dulu: {row.prerequisites.join(', ')}</p>}
             <Button
-              size="sm"
+              size="lg"
               className="mt-2 w-full"
               disabled={signUp.isPending}
               onClick={() => signUp.mutate(row.courseId, { onSuccess: (done) => onOpen(done.enrolmentId) })}
@@ -92,21 +92,21 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
 
   return (
     <div className="grid gap-4">
-      <Button variant="ghost" size="sm" className="justify-self-start" onClick={lesson ? () => setOpenId(null) : onBack}>
+      <Button variant="ghost" size="lg" className="h-12 justify-self-start text-base" onClick={lesson ? () => setOpenId(null) : onBack}>
         <ArrowLeft className="size-4" aria-hidden /> {lesson ? 'Daftar pelajaran' : 'Kembali'}
       </Button>
       <div>
         <h2 className="text-lg font-semibold">{data.title}</h2>
-        {data.description && <p className="text-muted-foreground text-sm">{data.description}</p>}
-        <p className="text-muted-foreground mt-1 text-xs">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
+        {data.description && <p className="text-muted-foreground text-base">{data.description}</p>}
+        <p className="text-muted-foreground mt-1 text-base">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
       </div>
       {data.waitingFor.length > 0 && (
-        <p className="bg-muted rounded-md p-3 text-sm" role="status">
+        <p className="bg-muted rounded-md p-3 text-base" role="status">
           Kursus ini terbuka setelah kamu menyelesaikan: {data.waitingFor.join(', ')}.
         </p>
       )}
       {data.completedOn && (
-        <p className="rounded-md bg-emerald-600 p-3 text-sm font-medium text-white" role="status">
+        <p className="rounded-md bg-emerald-600 p-3 text-base font-medium text-white" role="status">
           Kamu sudah menyelesaikan kursus ini.
         </p>
       )}
@@ -123,7 +123,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
               <li key={l.id}>
                 <button type="button" className="hover:bg-muted flex w-full items-center gap-3 rounded-md border p-3 text-left" onClick={() => setOpenId(l.id)}>
                   {l.completed ? <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-label="Selesai" /> : <Circle className="text-muted-foreground size-5 shrink-0" aria-label="Belum" />}
-                  <span className="flex-1 text-sm font-medium">
+                  <span className="flex-1 text-base font-medium">
                     {index + 1}. {l.title}
                   </span>
                   <Icon className="text-muted-foreground size-4" aria-hidden />
@@ -144,7 +144,7 @@ function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; less
     <div className="grid gap-3">
       <h3 className="text-base font-semibold">{lesson.title}</h3>
       <ErrorBox error={file.error ?? complete.error} />
-      {lesson.type === 'TEXT' && <p className="text-sm whitespace-pre-wrap">{lesson.body}</p>}
+      {lesson.type === 'TEXT' && <p className="text-base whitespace-pre-wrap">{lesson.body}</p>}
       {lesson.type === 'PDF' && (
         <Button
           variant="outline"
@@ -165,7 +165,7 @@ function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; less
             referrerPolicy="strict-origin-when-cross-origin"
             loading="lazy"
           />
-          <a className="text-muted-foreground text-xs underline" href={youtubeWatchUrl(lesson.body)} target="_blank" rel="noopener noreferrer">
+          <a className="text-muted-foreground text-base underline" href={youtubeWatchUrl(lesson.body)} target="_blank" rel="noopener noreferrer">
             Tidak tampil? Buka di YouTube
           </a>
         </div>
