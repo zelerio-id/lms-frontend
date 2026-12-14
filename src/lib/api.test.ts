@@ -1,4 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// `api()` reads the base URL when it loads, so pin it before the import below:
+// a developer's `.env.local` (a tunnel, another port) must not change the paths.
+vi.hoisted(() => {
+  import.meta.env.VITE_API_URL = 'http://localhost:3200';
+});
 import { ApiError, acceptInvitation, api, login, logout } from './api';
 import {
   clearSession,
