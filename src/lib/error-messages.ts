@@ -18,7 +18,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   COURSE_VERSION_NOT_FOUND: 'Versi kursus tidak ditemukan.',
   LESSON_NOT_FOUND: 'Pelajaran tidak ditemukan.',
   LESSON_FILE_NOT_FOUND: 'Pelajaran ini tidak punya berkas.',
-  LESSON_INVALID: 'Isi pelajaran belum sesuai jenisnya: teks butuh isi, PDF dan video butuh berkas yang cocok.',
+  LESSON_INVALID: 'Isi pelajaran belum sesuai jenisnya: teks butuh isi, PDF dan video butuh berkas yang cocok, tautan YouTube harus tautan video YouTube yang sah.',
   LESSONS_MISMATCH: 'Urutan pelajaran tidak lengkap. Muat ulang halaman ini.',
   COURSE_EMPTY: 'Tambahkan setidaknya satu pelajaran sebelum menerbitkan.',
   COURSE_VERSION_PUBLISHED: 'Versi yang sudah terbit tidak bisa diubah. Buat versi berikutnya.',

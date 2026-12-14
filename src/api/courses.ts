@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { Attachment } from './attachments';
 
-export type LessonType = 'TEXT' | 'PDF' | 'VIDEO';
+export type LessonType = 'TEXT' | 'PDF' | 'VIDEO' | 'YOUTUBE';
 export type VersionStatus = 'DRAFT' | 'PUBLISHED';
 
 export interface Lesson {

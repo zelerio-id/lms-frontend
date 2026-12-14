@@ -1,14 +1,15 @@
-import { ArrowLeft, CheckCircle2, Circle, FileText, Film, Type } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Circle, FileText, Film, SquarePlay, Type } from 'lucide-react';
 import { useState } from 'react';
 import { useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { progressText } from '@/lib/courses';
+import type { LessonType } from '@/api/courses';
+import { progressText, youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
 import { WorkerQuiz } from './quiz';
 
-const icons = { TEXT: Type, PDF: FileText, VIDEO: Film } as const;
+const icons = { TEXT: Type, PDF: FileText, VIDEO: Film, YOUTUBE: SquarePlay } as const;
 
 /** "Kursusku" on a worker's page: what was assigned, how far along they are, and what they may sign up for. */
 export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
@@ -136,7 +137,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
   );
 }
 
-function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; lesson: { id: string; title: string; type: 'TEXT' | 'PDF' | 'VIDEO'; body: string | null; completed: boolean }; onDone: () => void }) {
+function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; lesson: { id: string; title: string; type: LessonType; body: string | null; completed: boolean }; onDone: () => void }) {
   const file = useLessonFile(enrolmentId);
   const complete = useCompleteLesson(enrolmentId);
   return (
@@ -152,6 +153,22 @@ function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; less
         >
           Buka PDF
         </Button>
+      )}
+      {lesson.type === 'YOUTUBE' && lesson.body && (
+        <div className="grid gap-2">
+          <iframe
+            src={youtubeEmbedUrl(lesson.body)}
+            title={lesson.title}
+            className="aspect-video w-full rounded-md bg-black"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            loading="lazy"
+          />
+          <a className="text-muted-foreground text-xs underline" href={youtubeWatchUrl(lesson.body)} target="_blank" rel="noopener noreferrer">
+            Tidak tampil? Buka di YouTube
+          </a>
+        </div>
       )}
       {lesson.type === 'VIDEO' &&
         (file.data ? (

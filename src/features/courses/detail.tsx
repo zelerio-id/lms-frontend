@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, FileText, Film, Pencil, Trash2, Type } from 'lucide-react';
+import { ArrowDown, ArrowUp, FileText, Film, Pencil, SquarePlay, Trash2, Type } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -35,13 +35,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { canManageCourses } from '@/lib/access';
 import { formatBytes } from '@/lib/attachments';
-import { LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, VERSION_STATUS_LABELS } from '@/lib/courses';
+import { LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, VERSION_STATUS_LABELS, youtubeWatchUrl } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
 import { useSession } from '@/lib/use-session';
 
 const jakartaDay = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' });
 
-const typeIcon: Record<LessonType, typeof Type> = { TEXT: Type, PDF: FileText, VIDEO: Film };
+const typeIcon: Record<LessonType, typeof Type> = { TEXT: Type, PDF: FileText, VIDEO: Film, YOUTUBE: SquarePlay };
 
 /** One course: its versions, the lessons of the selected one, publishing, assigning and who is taking it. */
 export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseId: string }) {
@@ -239,13 +239,13 @@ function VersionDetails({ tenantId, courseId, version }: { tenantId: string; cou
 function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tenantId: string; courseId: string; versionId: string; lesson: Lesson | null; onClose: () => void }) {
   const [title, setTitle] = useState(lesson?.title ?? '');
   const [type, setType] = useState<LessonType>(lesson?.type ?? 'TEXT');
-  const [body, setBody] = useState(lesson?.body ?? '');
+  const [body, setBody] = useState(lesson ? (lesson.type === 'YOUTUBE' && lesson.body ? youtubeWatchUrl(lesson.body) : (lesson.body ?? '')) : '');
   const [file, setFile] = useState<{ id: string; name: string } | null>(lesson?.attachment ? { id: lesson.attachment.id, name: lesson.attachment.name } : null);
   const add = useAddLesson(tenantId, courseId, versionId);
   const update = useUpdateLesson(tenantId, courseId, versionId);
   const upload = useUploadLessonFile(tenantId);
   const save = lesson ? update : add;
-  const ready = title.trim().length >= 2 && (type === 'TEXT' ? body.trim().length > 0 : file !== null);
+  const ready = title.trim().length >= 2 && (type === 'TEXT' || type === 'YOUTUBE' ? body.trim().length > 0 : file !== null);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -254,14 +254,14 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
           className="grid gap-4"
           onSubmit={(event) => {
             event.preventDefault();
-            const input = type === 'TEXT' ? { title: title.trim(), type, body: body.trim() } : { title: title.trim(), type, attachmentId: file!.id };
+            const input = type === 'TEXT' || type === 'YOUTUBE' ? { title: title.trim(), type, body: body.trim() } : { title: title.trim(), type, attachmentId: file!.id };
             if (lesson) update.mutate({ lessonId: lesson.id, ...input }, { onSuccess: onClose });
             else add.mutate(input, { onSuccess: onClose });
           }}
         >
           <DialogHeader>
             <DialogTitle>{lesson ? 'Ubah pelajaran' : 'Pelajaran baru'}</DialogTitle>
-            <DialogDescription>Teks tampil langsung; PDF dan video dibuka lewat tautan sementara.</DialogDescription>
+            <DialogDescription>Teks tampil langsung; PDF dan video unggahan dibuka lewat tautan sementara; tautan YouTube diputar di halaman pekerja.</DialogDescription>
           </DialogHeader>
           <ErrorBox error={save.error ?? upload.error} />
           <div className="grid gap-2">
@@ -277,6 +277,7 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
               onChange={(e) => {
                 setType(e.target.value as LessonType);
                 setFile(null);
+                setBody('');
               }}
             >
               {(Object.keys(LESSON_TYPE_LABELS) as LessonType[]).map((t) => (
@@ -290,6 +291,22 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
             <div className="grid gap-2">
               <Label htmlFor="lesson-body">Isi</Label>
               <Textarea id="lesson-body" rows={8} value={body} onChange={(e) => setBody(e.target.value)} maxLength={50000} />
+            </div>
+          ) : type === 'YOUTUBE' ? (
+            <div className="grid gap-2">
+              <Label htmlFor="lesson-youtube">Tautan YouTube</Label>
+              <Input
+                id="lesson-youtube"
+                type="url"
+                inputMode="url"
+                placeholder="https://www.youtube.com/watch?v=…"
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                maxLength={300}
+              />
+              <p className="text-muted-foreground text-xs">
+                Pekerja menandai selesai sendiri; aplikasi tidak bisa memastikan video ditonton. YouTube bisa lambat atau terblokir di jaringan site, jadi untuk kursus wajib pakai video unggahan.
+              </p>
             </div>
           ) : (
             <div className="grid gap-2">

@@ -4,6 +4,7 @@ export const LESSON_TYPE_LABELS: Record<LessonType, string> = {
   TEXT: 'Teks',
   PDF: 'PDF',
   VIDEO: 'Video',
+  YOUTUBE: 'Tautan YouTube',
 };
 
 export const VERSION_STATUS_LABELS: Record<VersionStatus, string> = {
@@ -12,7 +13,7 @@ export const VERSION_STATUS_LABELS: Record<VersionStatus, string> = {
 };
 
 /** What a lesson's file picker accepts; the backend checks the real bytes and the size cap again. */
-export const LESSON_FILE_ACCEPT: Record<Exclude<LessonType, 'TEXT'>, string> = {
+export const LESSON_FILE_ACCEPT: Record<'PDF' | 'VIDEO', string> = {
   PDF: 'application/pdf',
   VIDEO: 'video/mp4,video/webm',
 };
@@ -46,4 +47,14 @@ export function quizRulesText(quiz: { passMark: number; maxAttempts: number | nu
 export function countdown(deadline: string, now: number): string {
   const seconds = Math.max(0, Math.ceil((new Date(deadline).getTime() - now) / 1000));
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/** A lesson's YouTube video id as the link an admin would paste back, for editing. */
+export function youtubeWatchUrl(videoId: string): string {
+  return `https://www.youtube.com/watch?v=${videoId}`;
+}
+
+/** The privacy-enhanced embed address; the backend stored only the 11-character id. */
+export function youtubeEmbedUrl(videoId: string): string {
+  return `https://www.youtube-nocookie.com/embed/${videoId}`;
 }
