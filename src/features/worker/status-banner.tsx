@@ -30,7 +30,7 @@ export function StatusBanner({ state, course, onOpenCourse }: Props) {
   const text = bannerText(state);
   const { icon: Icon, box } = LOOK[state ?? 'NONE'];
   return (
-    <div role="status" className={cn('grid gap-3 rounded-xl border-2 p-5', box)}>
+    <div role="status" className={cn('grid gap-3 rounded-xl border-2 p-4', box)}>
       <div className="flex items-start gap-3">
         <Icon className="size-10 shrink-0" aria-hidden />
         <div className="min-w-0">

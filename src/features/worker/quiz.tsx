@@ -3,7 +3,9 @@ import { useStartAttempt, useSubmitAttempt, type AttemptResult, type WorkerAttem
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { countdown, quizRulesText } from '@/lib/courses';
-import { formatDay } from '@/lib/credentials';
+import { CircleCheck, Clock, ListChecks, OctagonX, Timer } from 'lucide-react';
+import { Callout, Chip, ItemCard } from './cards';
+import { cn } from '@/lib/utils';
 
 const clock = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
@@ -34,27 +36,30 @@ export function WorkerQuiz({ enrolmentId, quiz, lessonsDone, completed }: { enro
         ? `Bisa dicoba lagi ${clock.format(new Date(quiz.availableAt))}.`
         : null;
 
+  const passed = quiz.passed || completed;
   return (
-    <section className="grid gap-2 rounded-md border p-3">
-      <h3 className="text-base font-semibold">Kuis: {quiz.title}</h3>
-      <p className="text-muted-foreground text-base">{quizRulesText(quiz)}</p>
+    <section className="grid gap-3">
+      <ItemCard icon={ListChecks} tone={passed ? 'ok' : blocked ? 'neutral' : 'info'} title={`Kuis: ${quiz.title}`} meta={quizRulesText(quiz)}>
+        {quiz.attempts.map((a) => (
+          <Chip key={a.number} icon={a.passed ? CircleCheck : OctagonX} tone={a.passed ? 'ok' : 'bad'}>
+            Percobaan {a.number}: {a.score} · {a.passed ? 'lulus' : a.timedOut ? 'waktu habis' : 'belum lulus'}
+          </Chip>
+        ))}
+      </ItemCard>
       {result && <ResultView result={result} />}
-      {quiz.attempts.length > 0 && (
-        <ul className="text-muted-foreground text-base">
-          {quiz.attempts.map((a) => (
-            <li key={a.number}>
-              Percobaan {a.number}: nilai {a.score}, {a.passed ? 'lulus' : a.timedOut ? 'waktu habis' : 'belum lulus'} ({formatDay(a.submittedAt.slice(0, 10))})
-            </li>
-          ))}
-        </ul>
-      )}
-      {quiz.passed || completed ? (
-        <p className="text-base font-medium text-emerald-700 dark:text-emerald-400">Kamu lulus kuis ini.</p>
+      {passed ? (
+        <Callout icon={CircleCheck} tone="ok" title="Kamu lulus kuis ini" />
       ) : (
         <>
-          {blocked && <p className="text-muted-foreground text-base">{blocked}</p>}
+          {blocked && (
+            <Chip icon={Clock} tone="warn" className="justify-self-start">
+              {blocked}
+            </Chip>
+          )}
           <ErrorBox error={start.error} />
           <Button
+            size="lg"
+            className="h-12 text-base"
             disabled={blocked !== null || start.isPending}
             onClick={() => start.mutate(undefined, { onSuccess: (a) => { setResult(null); setAttempt(a); } })}
           >
@@ -81,6 +86,8 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
     return () => clearInterval(timer);
   }, [attempt.deadline]);
 
+  const answered = attempt.questions.filter((q) => (answers[q.id] ?? []).length > 0).length;
+
   // Time is up: send what there is. The server is the one that decides whether it counts.
   const over = attempt.deadline !== null && new Date(attempt.deadline).getTime() <= now;
   useEffect(() => {
@@ -98,32 +105,48 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
 
   return (
     <form
-      className="grid gap-4"
+      className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         send();
       }}
     >
-      {attempt.deadline && (
-        <p className="bg-background sticky top-0 z-10 py-1 text-base font-semibold" role="timer">
-          Sisa waktu {countdown(attempt.deadline, now)}
-        </p>
-      )}
+      <div className="bg-background sticky top-0 z-10 grid gap-2 border-b py-2">
+        <div className="flex items-center justify-between gap-2 text-base font-semibold">
+          <span>
+            Terjawab {answered} dari {attempt.questions.length}
+          </span>
+          {attempt.deadline && (
+            <span role="timer" className="flex items-center gap-1.5">
+              <Timer className="size-5" aria-hidden /> {countdown(attempt.deadline, now)}
+            </span>
+          )}
+        </div>
+        <div className="bg-muted h-2 w-full overflow-hidden rounded-full" aria-hidden>
+          <div className="bg-primary h-full" style={{ width: `${Math.round((answered / Math.max(1, attempt.questions.length)) * 100)}%` }} />
+        </div>
+      </div>
       {attempt.questions.map((q, index) => (
-        <fieldset key={q.id} className="grid gap-2 rounded-md border p-3">
-          <legend className="px-1 text-base font-medium">
-            {index + 1}. {q.text}
-          </legend>
-          {q.kind === 'MULTIPLE' && <p className="text-muted-foreground text-base">Pilih semua yang benar.</p>}
+        <fieldset key={q.id} className="bg-card grid gap-3 rounded-xl border p-4 shadow-xs">
+          <legend className="sr-only">Soal {index + 1}</legend>
+          <div className="flex items-start gap-3">
+            <span className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-base font-bold">{index + 1}</span>
+            <p className="text-base leading-snug font-semibold">{q.text}</p>
+          </div>
+          {q.kind === 'MULTIPLE' && <Chip className="justify-self-start">Pilih semua yang benar</Chip>}
           {q.options.map((o) => {
             const multiple = q.kind === 'MULTIPLE';
+            const on = (answers[q.id] ?? []).includes(o.id);
             return (
-              <label key={o.id} className="flex min-h-12 items-center gap-3 rounded-md border px-3 py-2 text-base">
+              <label
+                key={o.id}
+                className={cn('flex min-h-12 items-center gap-3 rounded-lg border-2 px-3 py-2 text-base', on ? 'border-primary bg-primary/10 font-medium' : 'border-border')}
+              >
                 <input
                   className="size-6 shrink-0"
                   type={multiple ? 'checkbox' : 'radio'}
                   name={q.id}
-                  checked={(answers[q.id] ?? []).includes(o.id)}
+                  checked={on}
                   onChange={(e) => choose(q.id, o.id, multiple, e.target.checked)}
                 />
                 {o.text}
@@ -142,14 +165,23 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
 
 function ResultView({ result }: { result: AttemptResult }) {
   return (
-    <div className={`rounded-md p-3 text-base ${result.passed ? 'bg-emerald-600 text-white' : 'bg-muted'}`} role="status">
-      <p className="font-medium">
-        {result.timedOut ? 'Waktu habis.' : `Nilai ${result.score} (minimal ${result.passMark}).`} {result.passed ? 'Kamu lulus!' : 'Belum lulus.'}
-      </p>
+    <Callout
+      icon={result.passed ? CircleCheck : OctagonX}
+      tone={result.passed ? 'ok' : 'bad'}
+      title={result.passed ? `Lulus! Nilai ${result.score}` : result.timedOut ? 'Waktu habis' : `Belum lulus. Nilai ${result.score}`}
+    >
+      <p>Nilai minimal {result.passMark}.</p>
       {!result.passed && result.attemptsLeft !== null && <p>Sisa kesempatan: {result.attemptsLeft}.</p>}
       {result.wrong && result.wrong.length > 0 && (
-        <p className="mt-1">Yang masih salah: {result.wrong.map((w) => w.text).join('; ')}</p>
+        <div>
+          <p className="font-semibold">Yang masih salah:</p>
+          <ul className="list-disc pl-5">
+            {result.wrong.map((w) => (
+              <li key={w.text}>{w.text}</li>
+            ))}
+          </ul>
+        </div>
       )}
-    </div>
+    </Callout>
   );
 }

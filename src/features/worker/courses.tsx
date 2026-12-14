@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, CheckCircle2, Circle, FileText, Film, Lock, SquarePlay, Type, ListChecks, GraduationCap } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, CircleCheck, Circle, FileText, Film, Lock, SquarePlay, Type, ListChecks, GraduationCap } from 'lucide-react';
 import { useState } from 'react';
 import { useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
@@ -8,7 +8,7 @@ import type { LessonType } from '@/api/courses';
 import { progressText, youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
 import { WorkerQuiz } from './quiz';
-import { Chip, ItemCard, SectionHeading } from './cards';
+import { Callout, Chip, ItemCard, SectionHeading } from './cards';
 
 const LESSON_LABELS = { TEXT: 'Bacaan', PDF: 'Dokumen PDF', VIDEO: 'Video', YOUTUBE: 'Video YouTube' } as const;
 const icons = { TEXT: Type, PDF: FileText, VIDEO: Film, YOUTUBE: SquarePlay } as const;
@@ -21,7 +21,7 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
   if (list.error) return <ErrorBox error={list.error} />;
   return (
     <div className="grid gap-6">
-      <section>
+      <section className="grid gap-3">
         <SectionHeading icon={BookOpen} count={rows.length}>
           Kursusku
         </SectionHeading>
@@ -64,7 +64,7 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
   if (catalog.error) return <ErrorBox error={catalog.error} />;
   if (rows.length === 0) return null;
   return (
-    <section>
+    <section className="grid gap-3">
       <SectionHeading icon={GraduationCap}>Kursus tersedia</SectionHeading>
       {signUp.error && <ErrorBox error={signUp.error} />}
       <ul className="grid gap-3">
@@ -107,25 +107,23 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
   const next = data.lessons.find((l) => !l.completed) ?? null;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
       <Button variant="ghost" size="lg" className="h-12 justify-self-start text-base" onClick={lesson ? () => setOpenId(null) : onBack}>
         <ArrowLeft className="size-4" aria-hidden /> {lesson ? 'Daftar pelajaran' : 'Kembali'}
       </Button>
-      <div>
-        <h2 className="text-lg font-semibold">{data.title}</h2>
+      <div className="grid gap-2">
+        <h2 className="text-xl font-bold">{data.title}</h2>
         {data.description && <p className="text-muted-foreground text-base">{data.description}</p>}
-        <p className="text-muted-foreground mt-1 text-base">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
+        <p className="text-muted-foreground text-base">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
         {!data.completedOn && <ProgressBar done={done} total={data.lessons.length} />}
       </div>
       {data.waitingFor.length > 0 && (
-        <p className="bg-muted rounded-md p-3 text-base" role="status">
+        <p className="bg-muted rounded-xl p-4 text-base" role="status">
           Kursus ini terbuka setelah kamu menyelesaikan: {data.waitingFor.join(', ')}.
         </p>
       )}
       {data.completedOn && (
-        <p className="rounded-md bg-emerald-600 p-3 text-base font-medium text-white" role="status">
-          Kamu sudah menyelesaikan kursus ini.
-        </p>
+        <Callout icon={CircleCheck} tone="ok" title="Kamu sudah menyelesaikan kursus ini" />
       )}
       {!lesson && next && data.waitingFor.length === 0 && (
         <Button size="lg" className="h-12 text-base" onClick={() => setOpenId(next.id)}>
@@ -170,8 +168,8 @@ function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; less
   const file = useLessonFile(enrolmentId);
   const complete = useCompleteLesson(enrolmentId);
   return (
-    <div className="grid gap-3">
-      <h3 className="text-base font-semibold">{lesson.title}</h3>
+    <div className="grid gap-4">
+      <h3 className="text-xl font-bold">{lesson.title}</h3>
       <ErrorBox error={file.error ?? complete.error} />
       {lesson.type === 'TEXT' && <p className="text-base whitespace-pre-wrap">{lesson.body}</p>}
       {lesson.type === 'PDF' && (

@@ -47,7 +47,7 @@ export function Chip({ icon: Icon, tone = 'neutral', children, className }: { ic
 /** A section title with an optional count, bigger than body text so a long page has landmarks. */
 export function SectionHeading({ icon: Icon, children, count }: { icon?: LucideIcon; children: ReactNode; count?: number }) {
   return (
-    <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold">
+    <h3 className="flex items-center gap-2 text-lg font-semibold">
       {Icon && <Icon className="size-5" aria-hidden />}
       {children}
       {count !== undefined && <span className="bg-muted rounded-full px-2 text-sm font-medium">{count}</span>}
@@ -83,7 +83,7 @@ export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, 
       {onClick && <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden />}
     </>
   );
-  const frame = cn('bg-card rounded-xl border border-l-4 p-3 shadow-xs', TONES[tone].stripe);
+  const frame = cn('bg-card rounded-xl border border-l-4 p-4 shadow-xs', TONES[tone].stripe);
   return (
     <div className={frame}>
       {onClick ? (
@@ -94,6 +94,19 @@ export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, 
         <div className="flex items-center gap-3">{body}</div>
       )}
       {children && <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>}
+    </div>
+  );
+}
+
+/** A boxed message with an icon, for a result or a confirmation. Role "status" so a screen reader says it. */
+export function Callout({ icon: Icon, tone = 'neutral', title, children }: { icon: LucideIcon; tone?: Tone; title: ReactNode; children?: ReactNode }) {
+  return (
+    <div role="status" className={cn('flex items-start gap-3 rounded-xl border-2 p-4', TONES[tone].chip, TONES[tone].stripe.replace('border-l-', 'border-'))}>
+      <Icon className="size-8 shrink-0" aria-hidden />
+      <div className="min-w-0">
+        <p className="text-lg leading-snug font-bold">{title}</p>
+        {children && <div className="mt-1 grid gap-1 text-base">{children}</div>}
+      </div>
     </div>
   );
 }

@@ -38,7 +38,7 @@ export function WorkerHome() {
   };
 
   return (
-    <div className="grid gap-4 pb-24">
+    <div className="grid gap-6 pb-24">
       {tab === 'home' && (
         <>
       <div className="flex items-center gap-3">
@@ -54,7 +54,7 @@ export function WorkerHome() {
       <StatusBanner state={data.state} course={firstCourse} onOpenCourse={openCourse} />
 
       {data.statuses.map((status) => (
-        <section key={status.engagementId} className="grid gap-3">
+        <section key={status.engagementId} className="grid gap-4">
           <ItemCard icon={HardHat} title={status.position.name} meta={`${status.site.name} · ${status.organisation.name}`} />
           {status.reasons.length === 0 ? (
             <ItemCard icon={CircleCheck} tone="ok" title="Tidak ada yang perlu diurus" />
@@ -63,7 +63,7 @@ export function WorkerHome() {
               <SectionHeading icon={ListTodo} count={status.reasons.length}>
                 Perlu diurus
               </SectionHeading>
-              <ul className="-mt-1 grid gap-3">
+              <ul className="grid gap-3">
                 {status.reasons.map((reason) => (
                   <li key={`${reason.credentialType.id}-${reason.kind}`}>
                     <ItemCard icon={REASON_ICON[reason.kind]} tone={REASON_TONE[reason.kind]} title={reasonText(reason)} meta={nextStep(reason.kind)}>
@@ -91,7 +91,7 @@ export function WorkerHome() {
       )}
       {tab === 'credentials' && (
         <>
-      <section>
+      <section className="grid gap-3">
         <SectionHeading icon={ShieldCheck}>Kredensialku</SectionHeading>
         {data.credentials.length === 0 ? (
           <p className="text-muted-foreground text-base">Belum ada kredensial tercatat.</p>
@@ -127,11 +127,8 @@ export function WorkerHome() {
       {tab === 'courses' &&
         (course ? <WorkerCoursePlayer enrolmentId={course} onBack={() => setCourse(null)} /> : <WorkerCourseList onOpen={setCourse} />)}
       {tab === 'qr' && (
-      <section className="rounded-md border p-3">
-        <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
-          <QrCode className="size-4" aria-hidden />
-          QR untuk gerbang
-        </h3>
+      <section className="bg-card grid gap-4 rounded-xl border p-4 shadow-xs">
+        <SectionHeading icon={QrCode}>QR untuk gerbang</SectionHeading>
         {!data.card.active ? (
           <p className="text-muted-foreground text-base">Kamu belum punya kartu QR. Hubungi admin kontraktormu.</p>
         ) : pass.data ? (
