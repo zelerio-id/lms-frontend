@@ -1,11 +1,11 @@
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft, CircleCheck, Clock, FileText, OctagonX } from 'lucide-react';
 import { useState } from 'react';
 import { useAcknowledgeSop, useSopFile, useWorkerSops, type WorkerSop } from '@/api/sops';
 import { ErrorBox } from '@/components/error-box';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDay } from '@/lib/credentials';
+import { Chip, ItemCard, SectionHeading } from './cards';
 
 /** "Dokumen yang harus dibaca" on a worker's page. */
 export function WorkerSopList() {
@@ -18,26 +18,38 @@ export function WorkerSopList() {
   if (rows.length === 0) {
     return (
       <section>
-        <h3 className="mb-2 text-base font-semibold">Dokumen yang harus dibaca</h3>
+        <SectionHeading icon={FileText}>Dokumen yang harus dibaca</SectionHeading>
         <p className="text-muted-foreground text-base">Tidak ada SOP yang perlu kamu baca.</p>
       </section>
     );
   }
   return (
     <section>
-      <h3 className="mb-2 text-base font-semibold">Dokumen yang harus dibaca</h3>
-      <ul className="grid gap-2">
+      <SectionHeading icon={FileText}>Dokumen yang harus dibaca</SectionHeading>
+      <ul className="grid gap-3">
         {rows.map((row) => (
           <li key={row.id}>
-            <button type="button" className="hover:bg-muted w-full rounded-md border p-3 text-left" onClick={() => setOpen(row)}>
-              <p className="text-base font-medium">
-                {row.title} <span className="text-muted-foreground text-base">v{row.version}</span>
-              </p>
-              <p className="text-muted-foreground text-base">
-                {row.acknowledgedAt ? `Sudah diakui ${new Date(row.acknowledgedAt).toLocaleDateString('id-ID')}` : `Batas ${formatDay(row.dueDate)}`}
-                {row.overdue && <Badge variant="destructive" className="ml-2">Terlambat</Badge>}
-              </p>
-            </button>
+            <ItemCard
+              icon={row.acknowledgedAt ? CircleCheck : FileText}
+              tone={row.acknowledgedAt ? 'ok' : row.overdue ? 'bad' : 'warn'}
+              title={row.title}
+              onClick={() => setOpen(row)}
+            >
+              <Chip>v{row.version}</Chip>
+              {row.acknowledgedAt ? (
+                <Chip icon={CircleCheck} tone="ok">
+                  Diakui {new Date(row.acknowledgedAt).toLocaleDateString('id-ID')}
+                </Chip>
+              ) : row.overdue ? (
+                <Chip icon={OctagonX} tone="bad">
+                  Terlambat, batas {formatDay(row.dueDate)}
+                </Chip>
+              ) : (
+                <Chip icon={Clock} tone="warn">
+                  Batas {formatDay(row.dueDate)}
+                </Chip>
+              )}
+            </ItemCard>
           </li>
         ))}
       </ul>

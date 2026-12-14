@@ -1,10 +1,9 @@
-import { BookOpen, FileText, Home, QrCode, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { BookOpen, CircleCheck, Clock, FileText, HardHat, Home, ListTodo, OctagonX, QrCode, ShieldAlert, ShieldCheck, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { ErrorBox } from '@/components/error-box';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useWorkerHome, useWorkerPass } from '@/api/worker-home';
-import { reasonText } from '@/lib/compliance';
+import { reasonText, type ReasonKind } from '@/lib/compliance';
 import { credentialBadge, credentialChains, formatDay } from '@/lib/credentials';
 import { svgDataUrl } from '@/lib/verification';
 import { nextStep } from '@/lib/worker-guidance';
@@ -15,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { WorkerCourseList, WorkerCoursePlayer } from './courses';
 import { WorkerSopList } from './sops';
 import { StatusBanner } from './status-banner';
+import { Chip, ItemCard, SectionHeading, type Tone } from './cards';
 
 /** "Halaman saya" (release 2, ticket 02): may I work, why not, my Credentials, and my QR. For a phone. */
 export function WorkerHome() {
@@ -54,30 +54,32 @@ export function WorkerHome() {
       <StatusBanner state={data.state} course={firstCourse} onOpenCourse={openCourse} />
 
       {data.statuses.map((status) => (
-        <section key={status.engagementId} className="rounded-md border p-3">
-          <p className="text-base font-medium">
-            {status.position.name} · {status.site.name}
-          </p>
-          <p className="text-muted-foreground mb-2 text-base">{status.organisation.name}</p>
+        <section key={status.engagementId} className="grid gap-3">
+          <ItemCard icon={HardHat} title={status.position.name} meta={`${status.site.name} · ${status.organisation.name}`} />
           {status.reasons.length === 0 ? (
-            <p className="text-muted-foreground text-base">Tidak ada yang perlu diurus.</p>
+            <ItemCard icon={CircleCheck} tone="ok" title="Tidak ada yang perlu diurus" />
           ) : (
-            <ul className="grid gap-2">
-              {status.reasons.map((reason) => (
-                <li key={`${reason.credentialType.id}-${reason.kind}`} className="text-base">
-                  <span className="font-medium">{reasonText(reason)}</span>
-                  <span className="text-muted-foreground block text-base">{nextStep(reason.kind)}</span>
-                  {reason.course &&
-                    (reason.course.enrolmentId ? (
-                      <Button size="lg" variant="secondary" className="mt-1 h-12 text-base" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>
-                        Buka kursus: {reason.course.title}
-                      </Button>
-                    ) : (
-                      <span className="text-muted-foreground block text-base">Kursus: {reason.course.title} (minta admin menugaskan)</span>
-                    ))}
-                </li>
-              ))}
-            </ul>
+            <>
+              <SectionHeading icon={ListTodo} count={status.reasons.length}>
+                Perlu diurus
+              </SectionHeading>
+              <ul className="-mt-1 grid gap-3">
+                {status.reasons.map((reason) => (
+                  <li key={`${reason.credentialType.id}-${reason.kind}`}>
+                    <ItemCard icon={REASON_ICON[reason.kind]} tone={REASON_TONE[reason.kind]} title={reasonText(reason)} meta={nextStep(reason.kind)}>
+                      {reason.course &&
+                        (reason.course.enrolmentId ? (
+                          <Button size="lg" variant="secondary" className="h-12 w-full text-base" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>
+                            Buka kursus: {reason.course.title}
+                          </Button>
+                        ) : (
+                          <Chip icon={Clock}>Kursus {reason.course.title}: minta admin menugaskan</Chip>
+                        ))}
+                    </ItemCard>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </section>
       ))}
@@ -90,25 +92,28 @@ export function WorkerHome() {
       {tab === 'credentials' && (
         <>
       <section>
-        <h3 className="mb-2 text-base font-semibold">Kredensialku</h3>
+        <SectionHeading icon={ShieldCheck}>Kredensialku</SectionHeading>
         {data.credentials.length === 0 ? (
           <p className="text-muted-foreground text-base">Belum ada kredensial tercatat.</p>
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid gap-3">
             {credentialChains(data.credentials).map((chain) => {
               const [latest] = chain;
               if (!latest) return null;
               const badge = credentialBadge(latest.status, latest.expiryDate, latest.awaiting);
+              const tone: Tone = badge.variant === 'destructive' ? 'bad' : badge.variant === 'default' ? 'ok' : 'info';
               return (
-                <li key={latest.id} className="flex items-start justify-between gap-2 rounded-md border p-3">
-                  <div>
-                    <p className="text-base font-medium">{latest.credentialType.name}</p>
-                    <p className="text-muted-foreground text-base">
-                      {latest.number ? `No. ${latest.number} · ` : ''}
-                      {latest.expiryDate ? `berlaku sampai ${formatDay(latest.expiryDate)}` : 'tanpa batas waktu'}
-                    </p>
-                  </div>
-                  <Badge variant={badge.variant}>{badge.label}</Badge>
+                <li key={latest.id}>
+                  <ItemCard
+                    icon={ShieldCheck}
+                    tone={tone}
+                    title={latest.credentialType.name}
+                    meta={`${latest.number ? `No. ${latest.number} · ` : ''}${latest.expiryDate ? `berlaku sampai ${formatDay(latest.expiryDate)}` : 'tanpa batas waktu'}`}
+                  >
+                    <Chip icon={tone === 'bad' ? OctagonX : tone === 'ok' ? CircleCheck : Clock} tone={tone}>
+                      {badge.label}
+                    </Chip>
+                  </ItemCard>
                 </li>
               );
             })}
@@ -151,6 +156,9 @@ function firstOpenCourse(statuses: { reasons: { course?: { title: string; enrolm
       if (reason.course?.enrolmentId) return { title: reason.course.title, enrolmentId: reason.course.enrolmentId };
   return null;
 }
+
+const REASON_TONE: Record<ReasonKind, Tone> = { MISSING: 'bad', EXPIRED: 'bad', SUSPENDED: 'bad', EXPIRING: 'warn', PENDING: 'info', DISPENSED: 'info' };
+const REASON_ICON: Record<ReasonKind, LucideIcon> = { MISSING: OctagonX, EXPIRED: OctagonX, SUSPENDED: ShieldAlert, EXPIRING: TriangleAlert, PENDING: Clock, DISPENSED: Clock };
 
 type TabId = 'home' | 'courses' | 'sops' | 'credentials' | 'qr';
 

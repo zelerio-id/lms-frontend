@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Circle, FileText, Film, SquarePlay, Type } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, Circle, FileText, Film, Lock, SquarePlay, Type, ListChecks, GraduationCap } from 'lucide-react';
 import { useState } from 'react';
 import { useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
@@ -8,7 +8,9 @@ import type { LessonType } from '@/api/courses';
 import { progressText, youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
 import { WorkerQuiz } from './quiz';
+import { Chip, ItemCard, SectionHeading } from './cards';
 
+const LESSON_LABELS = { TEXT: 'Bacaan', PDF: 'Dokumen PDF', VIDEO: 'Video', YOUTUBE: 'Video YouTube' } as const;
 const icons = { TEXT: Type, PDF: FileText, VIDEO: Film, YOUTUBE: SquarePlay } as const;
 
 /** "Kursusku" on a worker's page: what was assigned, how far along they are, and what they may sign up for. */
@@ -20,20 +22,29 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
   return (
     <div className="grid gap-6">
       <section>
-        <h3 className="mb-2 text-base font-semibold">Kursusku</h3>
+        <SectionHeading icon={BookOpen} count={rows.length}>
+          Kursusku
+        </SectionHeading>
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-base">Belum ada kursus yang kamu ikuti. Pilih dari daftar di bawah, atau tunggu penugasan dari admin.</p>
+          <p className="text-muted-foreground text-base">Belum ada kursus. Pilih dari daftar di bawah, atau tunggu penugasan admin.</p>
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid gap-3">
             {rows.map((row) => (
               <li key={row.enrolmentId}>
-                <button type="button" className="hover:bg-muted w-full rounded-md border p-3 text-left" onClick={() => onOpen(row.enrolmentId)}>
-                  <p className="text-base font-medium">{row.title}</p>
-                  <p className="text-muted-foreground text-base">
-                    {row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
-                  </p>
-                  {row.waitingFor.length > 0 && <p className="text-muted-foreground text-base">Selesaikan dulu: {row.waitingFor.join(', ')}</p>}
-                </button>
+                <ItemCard
+                  icon={row.completedOn ? CheckCircle2 : BookOpen}
+                  tone={row.completedOn ? 'ok' : row.waitingFor.length > 0 ? 'neutral' : 'info'}
+                  title={row.title}
+                  meta={row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
+                  onClick={() => onOpen(row.enrolmentId)}
+                >
+                  {!row.completedOn && <ProgressBar done={row.lessonsDone} total={row.lessonsTotal} />}
+                  {row.waitingFor.length > 0 && (
+                    <Chip icon={Lock} tone="warn">
+                      Selesaikan dulu: {row.waitingFor.join(', ')}
+                    </Chip>
+                  )}
+                </ItemCard>
               </li>
             ))}
           </ul>
@@ -54,25 +65,29 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
   if (rows.length === 0) return null;
   return (
     <section>
-      <h3 className="mb-2 text-base font-semibold">Kursus tersedia</h3>
+      <SectionHeading icon={GraduationCap}>Kursus tersedia</SectionHeading>
       {signUp.error && <ErrorBox error={signUp.error} />}
-      <ul className="grid gap-2">
+      <ul className="grid gap-3">
         {rows.map((row) => (
-          <li key={row.courseId} className="rounded-md border p-3">
-            <p className="text-base font-medium">{row.title}</p>
-            {row.description && <p className="text-muted-foreground text-base">{row.description}</p>}
-            <p className="text-muted-foreground mt-1 text-base">
-              {row.lessonsTotal} pelajaran{row.hasQuiz ? ' + kuis' : ''}
-            </p>
-            {row.prerequisites.length > 0 && <p className="text-muted-foreground text-base">Selesaikan dulu: {row.prerequisites.join(', ')}</p>}
-            <Button
-              size="lg"
-              className="mt-2 w-full"
-              disabled={signUp.isPending}
-              onClick={() => signUp.mutate(row.courseId, { onSuccess: (done) => onOpen(done.enrolmentId) })}
-            >
-              Ikuti kursus
-            </Button>
+          <li key={row.courseId}>
+            <ItemCard icon={GraduationCap} title={row.title}>
+              {row.description && <p className="text-muted-foreground line-clamp-2 w-full text-sm">{row.description}</p>}
+              <Chip icon={BookOpen}>{row.lessonsTotal} pelajaran</Chip>
+              {row.hasQuiz && <Chip icon={ListChecks}>Ada kuis</Chip>}
+              {row.prerequisites.length > 0 && (
+                <Chip icon={Lock} tone="warn">
+                  Setelah: {row.prerequisites.join(', ')}
+                </Chip>
+              )}
+              <Button
+                size="lg"
+                className="h-12 w-full text-base"
+                disabled={signUp.isPending}
+                onClick={() => signUp.mutate(row.courseId, { onSuccess: (done) => onOpen(done.enrolmentId) })}
+              >
+                Ikuti kursus
+              </Button>
+            </ItemCard>
           </li>
         ))}
       </ul>
@@ -89,6 +104,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
   if (!data) return <ErrorBox error={course.error} />;
   const done = data.lessons.filter((l) => l.completed).length;
   const lesson = data.lessons.find((l) => l.id === openId) ?? null;
+  const next = data.lessons.find((l) => !l.completed) ?? null;
 
   return (
     <div className="grid gap-4">
@@ -99,6 +115,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
         <h2 className="text-lg font-semibold">{data.title}</h2>
         {data.description && <p className="text-muted-foreground text-base">{data.description}</p>}
         <p className="text-muted-foreground mt-1 text-base">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
+        {!data.completedOn && <ProgressBar done={done} total={data.lessons.length} />}
       </div>
       {data.waitingFor.length > 0 && (
         <p className="bg-muted rounded-md p-3 text-base" role="status">
@@ -110,29 +127,41 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
           Kamu sudah menyelesaikan kursus ini.
         </p>
       )}
+      {!lesson && next && data.waitingFor.length === 0 && (
+        <Button size="lg" className="h-12 text-base" onClick={() => setOpenId(next.id)}>
+          {done === 0 ? 'Mulai' : 'Lanjut'}: {next.title}
+        </Button>
+      )}
+      {lesson ? (
+        <LessonView key={lesson.id} enrolmentId={enrolmentId} lesson={lesson} onDone={() => setOpenId(data.lessons.find((l) => !l.completed && l.id !== lesson.id)?.id ?? null)} />
+      ) : (
+        <ol className="grid gap-3">
+          {data.lessons.map((l, index) => (
+            <li key={l.id}>
+              <ItemCard
+                icon={icons[l.type]}
+                tone={l.completed ? 'ok' : 'neutral'}
+                title={`${index + 1}. ${l.title}`}
+                meta={l.completed ? 'Selesai' : LESSON_LABELS[l.type]}
+                onClick={() => setOpenId(l.id)}
+                trailing={l.completed ? <CheckCircle2 className="size-6 shrink-0 text-emerald-700 dark:text-emerald-400" aria-label="Selesai" /> : <Circle className="text-muted-foreground size-6 shrink-0" aria-label="Belum" />}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
       {!lesson && data.quiz && (
         <WorkerQuiz enrolmentId={enrolmentId} quiz={data.quiz} lessonsDone={done === data.lessons.length} completed={data.completedOn !== null} />
       )}
-      {lesson ? (
-        <LessonView key={lesson.id} enrolmentId={enrolmentId} lesson={lesson} onDone={() => setOpenId(null)} />
-      ) : (
-        <ol className="grid gap-2">
-          {data.lessons.map((l, index) => {
-            const Icon = icons[l.type];
-            return (
-              <li key={l.id}>
-                <button type="button" className="hover:bg-muted flex w-full items-center gap-3 rounded-md border p-3 text-left" onClick={() => setOpenId(l.id)}>
-                  {l.completed ? <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-label="Selesai" /> : <Circle className="text-muted-foreground size-5 shrink-0" aria-label="Belum" />}
-                  <span className="flex-1 text-base font-medium">
-                    {index + 1}. {l.title}
-                  </span>
-                  <Icon className="text-muted-foreground size-4" aria-hidden />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+    </div>
+  );
+}
+
+/** A thin bar under a course title; the words carry the number, the bar only helps the eye. */
+function ProgressBar({ done, total }: { done: number; total: number }) {
+  return (
+    <div className="bg-muted h-2 w-full overflow-hidden rounded-full" aria-hidden>
+      <div className="bg-primary h-full" style={{ width: `${total === 0 ? 0 : Math.round((done / total) * 100)}%` }} />
     </div>
   );
 }
