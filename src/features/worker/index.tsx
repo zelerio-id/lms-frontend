@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ErrorBox } from '@/components/error-box';
@@ -20,6 +21,13 @@ import { WorkerHome } from './home';
 export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   const session = useWorkerSession();
   const mine = session && session.tenant.slug === tenantSlug ? session : null;
+  const client = useQueryClient();
+
+  // Worker data is cached under ['worker', …] without the worker's id, so it
+  // must go when the worker signs out; else the next worker sees it for a moment.
+  useEffect(() => {
+    if (!mine) client.removeQueries({ queryKey: ['worker'] });
+  }, [mine, client]);
 
   // The signed-in page sits at the top like an app; the sign-in forms stay centred.
   if (mine && !mine.mustChangePin) {
