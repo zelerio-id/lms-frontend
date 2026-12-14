@@ -61,6 +61,8 @@ function refresh(staleAccessToken: string): Promise<WorkerSession | null> {
     if (current.accessToken !== staleAccessToken) return current;
     try {
       const { data } = await send<WorkerSessionPayload>('/worker/refresh', 'POST', { refreshToken: current.refreshToken }, null);
+      // The worker may have signed out (or in as someone else) while this was in flight; do not bring the old session back.
+      if (loadWorkerSession()?.refreshToken !== current.refreshToken) return null;
       return saveWorkerSession(data);
     } catch (error) {
       if (error instanceof ApiError && DEAD_REFRESH_CODES.has(error.code)) {
