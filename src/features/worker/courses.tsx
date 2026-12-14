@@ -99,6 +99,7 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
 export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: string; onBack: () => void }) {
   const course = useWorkerCourse(enrolmentId);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [taking, setTaking] = useState(false);
   const data = course.data;
   if (course.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={course.error} />;
@@ -108,6 +109,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
 
   return (
     <div className="grid gap-6">
+      <div className={taking ? 'hidden' : 'contents'}>
       <Button variant="ghost" size="lg" className="h-12 justify-self-start text-base" onClick={lesson ? () => setOpenId(null) : onBack}>
         <ArrowLeft className="size-4" aria-hidden /> {lesson ? 'Daftar pelajaran' : 'Kembali'}
       </Button>
@@ -148,8 +150,9 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
           ))}
         </ol>
       )}
+      </div>
       {!lesson && data.quiz && (
-        <WorkerQuiz enrolmentId={enrolmentId} quiz={data.quiz} lessonsDone={done === data.lessons.length} completed={data.completedOn !== null} />
+        <WorkerQuiz enrolmentId={enrolmentId} quiz={data.quiz} lessonsDone={done === data.lessons.length} completed={data.completedOn !== null} onTakingChange={setTaking} />
       )}
     </div>
   );

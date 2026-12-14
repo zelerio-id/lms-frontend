@@ -38,7 +38,7 @@ export function WorkerHome() {
   };
 
   return (
-    <div className="grid gap-6 pb-24">
+    <div className="grid gap-6 pb-32">
       {tab === 'home' && (
         <>
       <div className="flex items-center gap-3">
@@ -170,8 +170,8 @@ const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
 /** Fixed to the bottom of the phone, where a thumb reaches. */
 function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => void }) {
   return (
-    <nav aria-label="Menu pekerja" className="bg-background fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)]">
-      <ul className="mx-auto grid max-w-md grid-cols-5">
+    <nav aria-label="Menu pekerja" className="bg-background fixed inset-x-0 bottom-0 z-40 border-t px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
         {TABS.map(({ id, label, icon: Icon }) => (
           <li key={id}>
             <button
@@ -179,11 +179,11 @@ function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => voi
               aria-current={tab === id ? 'page' : undefined}
               onClick={() => onChoose(id)}
               className={cn(
-                'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-sm',
-                tab === id ? 'text-primary font-semibold' : 'text-muted-foreground',
+                'flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-sm',
+                tab === id ? 'bg-primary/10 text-primary font-semibold' : 'text-muted-foreground',
               )}
             >
-              <Icon className="size-5" aria-hidden />
+              <Icon className="size-6" aria-hidden />
               {label}
             </button>
           </li>

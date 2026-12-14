@@ -10,10 +10,28 @@ import { cn } from '@/lib/utils';
 const clock = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /** The quiz of a course on the worker's phone: rules, attempts, taking it and the result. */
-export function WorkerQuiz({ enrolmentId, quiz, lessonsDone, completed }: { enrolmentId: string; quiz: WorkerQuizSummary; lessonsDone: boolean; completed: boolean }) {
+export function WorkerQuiz({
+  enrolmentId,
+  quiz,
+  lessonsDone,
+  completed,
+  onTakingChange,
+}: {
+  enrolmentId: string;
+  quiz: WorkerQuizSummary;
+  lessonsDone: boolean;
+  completed: boolean;
+  /** Tells the player a quiz is open, so it can step aside and leave the questions alone on the page. */
+  onTakingChange?: (taking: boolean) => void;
+}) {
   const start = useStartAttempt(enrolmentId);
   const [attempt, setAttempt] = useState<WorkerAttempt | null>(null);
   const [result, setResult] = useState<AttemptResult | null>(null);
+  const taking = attempt !== null;
+  useEffect(() => {
+    onTakingChange?.(taking);
+    return () => onTakingChange?.(false);
+  }, [taking, onTakingChange]);
 
   if (attempt) {
     return (
