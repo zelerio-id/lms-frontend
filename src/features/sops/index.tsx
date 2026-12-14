@@ -5,6 +5,7 @@ import { useCredentialTypes } from '@/api/credential-types';
 import { useMasterData } from '@/api/master-data';
 import { useOrganisations } from '@/api/organisations';
 import { useCreateSop, usePublishSopVersion, useSetSopActive, useSopReport, useSops, type SopSummary } from '@/api/sops';
+import { ChoiceSelect } from '@/components/choice-select';
 import { AttachmentUpload } from '@/components/attachment-upload';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
@@ -17,7 +18,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
 
-const selectClass = 'border-input bg-background h-9 rounded-md border px-2 text-sm';
 
 /** SOPs and policies workers must read and acknowledge; a new version asks everyone again. */
 export function Sops({ tenantId }: { tenantId: string }) {
@@ -147,47 +147,19 @@ function NewSop({ tenantId }: { tenantId: string }) {
       </div>
       <div className="grid gap-1">
         <Label htmlFor="sop-site">Site</Label>
-        <select id="sop-site" className={selectClass} value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })}>
-          <option value="">Semua Site</option>
-          {(sites.data ?? []).filter((s) => s.active).map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect id="sop-site" value={form.siteId} onChange={(siteId) => setForm({ ...form, siteId })} emptyLabel="Semua Site" options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
       </div>
       <div className="grid gap-1">
         <Label htmlFor="sop-position">Posisi</Label>
-        <select id="sop-position" className={selectClass} value={form.positionId} onChange={(e) => setForm({ ...form, positionId: e.target.value })}>
-          <option value="">Semua Posisi</option>
-          {(positions.data ?? []).filter((p) => p.active).map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect id="sop-position" value={form.positionId} onChange={(positionId) => setForm({ ...form, positionId })} emptyLabel="Semua Posisi" options={(positions.data ?? []).filter((p) => p.active).map((p) => ({ value: p.id, label: p.name }))} />
       </div>
       <div className="grid gap-1">
         <Label htmlFor="sop-org">Organisasi (termasuk di bawahnya)</Label>
-        <select id="sop-org" className={selectClass} value={form.organisationId} onChange={(e) => setForm({ ...form, organisationId: e.target.value })}>
-          <option value="">Semua organisasi</option>
-          {(organisations.data ?? []).filter((o) => o.active).map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.name}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect id="sop-org" value={form.organisationId} onChange={(organisationId) => setForm({ ...form, organisationId })} emptyLabel="Semua organisasi" options={(organisations.data ?? []).filter((o) => o.active).map((o) => ({ value: o.id, label: o.name }))} />
       </div>
       <div className="grid gap-1">
         <Label htmlFor="sop-earns">Memberi kredensial (opsional)</Label>
-        <select id="sop-earns" className={selectClass} value={form.earns} onChange={(e) => setForm({ ...form, earns: e.target.value })}>
-          <option value="">Tidak ada</option>
-          {(types.data ?? []).filter((t) => t.active && !t.earnedByCourse && !t.earnedBySop).map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect id="sop-earns" value={form.earns} onChange={(earns) => setForm({ ...form, earns })} emptyLabel="Tidak ada" options={(types.data ?? []).filter((t) => t.active && !t.earnedByCourse && !t.earnedBySop).map((t) => ({ value: t.id, label: t.name }))} />
       </div>
       <div className="sm:col-span-2">
         <AttachmentUpload tenantId={tenantId} value={file} onChange={setFile} label="Dokumen PDF" />

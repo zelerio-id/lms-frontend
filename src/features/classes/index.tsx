@@ -16,6 +16,7 @@ import {
 import { useCredentialTypes } from '@/api/credential-types';
 import { useMasterData } from '@/api/master-data';
 import { usePersons } from '@/api/persons';
+import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -27,7 +28,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { canViewTenant } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 
-const selectClass = 'border-input bg-background h-9 rounded-md border px-2 text-sm';
 const OUTCOME_LABELS: Record<ClassOutcome, string> = { ENROLLED: 'Terdaftar', ATTENDED: 'Hadir', PASSED: 'Lulus', FAILED: 'Tidak lulus' };
 const when = (iso: string) => new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -124,20 +124,23 @@ function NewClass({ tenantId }: { tenantId: string }) {
       </div>
       <div className="grid gap-1">
         <Label htmlFor="class-site">Site</Label>
-        <select id="class-site" className={selectClass} value={form.siteId || (sites.data ?? []).find((s) => s.active)?.id || ''} onChange={(e) => setForm({ ...form, siteId: e.target.value })}>
-          {(sites.data ?? []).filter((s) => s.active).map((s) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
+        <ChoiceSelect
+          id="class-site"
+          value={form.siteId || (sites.data ?? []).find((s) => s.active)?.id || ''}
+          onChange={(siteId) => setForm({ ...form, siteId })}
+          options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))}
+        />
       </div>
       <div className="grid gap-1">
         <Label htmlFor="class-instructor">Instruktur</Label>
-        <select id="class-instructor" className={selectClass} value={form.instructorId || instructors[0]?.user.id || ''} onChange={(e) => setForm({ ...form, instructorId: e.target.value })}>
-          {instructors.length === 0 && <option value="">Belum ada instruktur (undang dengan peran Instruktur)</option>}
-          {instructors.map((r) => (
-            <option key={r.id} value={r.user.id}>{r.user.name ?? r.user.email}</option>
-          ))}
-        </select>
+        <ChoiceSelect
+          id="class-instructor"
+          value={form.instructorId || instructors[0]?.user.id || ''}
+          onChange={(instructorId) => setForm({ ...form, instructorId })}
+          disabled={instructors.length === 0}
+          placeholder="Belum ada instruktur (undang dengan peran Instruktur)"
+          options={instructors.map((r) => ({ value: r.user.id, label: r.user.name ?? r.user.email }))}
+        />
       </div>
       <div className="grid gap-1">
         <Label htmlFor="class-cap">Kapasitas</Label>
@@ -145,12 +148,13 @@ function NewClass({ tenantId }: { tenantId: string }) {
       </div>
       <div className="grid gap-1">
         <Label htmlFor="class-type">Kredensial bagi yang lulus</Label>
-        <select id="class-type" className={selectClass} value={form.typeId} onChange={(e) => setForm({ ...form, typeId: e.target.value })}>
-          <option value="">Tidak ada</option>
-          {(types.data ?? []).filter((t) => t.active).map((t) => (
-            <option key={t.id} value={t.id}>{t.name}</option>
-          ))}
-        </select>
+        <ChoiceSelect
+          id="class-type"
+          value={form.typeId}
+          onChange={(typeId) => setForm({ ...form, typeId })}
+          emptyLabel="Tidak ada"
+          options={(types.data ?? []).filter((t) => t.active).map((t) => ({ value: t.id, label: t.name }))}
+        />
       </div>
       <div className="sm:col-span-2">
         <ErrorBox error={create.error} />

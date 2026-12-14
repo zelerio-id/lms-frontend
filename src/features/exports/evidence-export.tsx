@@ -1,13 +1,13 @@
 import { Download, FileText } from 'lucide-react';
 import { useState } from 'react';
 import { useExportOptions, useExportPersonPdf, useExportWorkbook, type ExportFilters } from '@/api/exports';
+import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-const selectClass = 'border-input bg-background h-9 w-full rounded-md border px-3 text-sm';
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** The evidence package for an audit (PRD R12): one workbook, and the competency history of a worker as a PDF. */
@@ -24,14 +24,12 @@ export function EvidenceExport({ tenantId }: { tenantId: string }) {
   const picker = (key: 'siteId' | 'organisationId' | 'credentialTypeId', label: string, items: { id: string; name: string }[] | undefined) => (
     <label className="block text-sm">
       <span className="mb-1 block font-medium">{label}</span>
-      <select className={selectClass} value={filters[key] ?? ''} onChange={(event) => set(key)(event.target.value)}>
-        <option value="">Semua</option>
-        {items?.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
+      <ChoiceSelect
+        value={filters[key] ?? ''}
+        onChange={set(key)}
+        emptyLabel="Semua"
+        options={(items ?? []).map((item) => ({ value: item.id, label: item.name }))}
+      />
     </label>
   );
 

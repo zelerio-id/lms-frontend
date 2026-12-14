@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { useMasterData } from '@/api/master-data';
 import { useCancelVisit, useCreateVisit, useVisitLink, useVisits } from '@/api/visitors';
+import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -13,7 +14,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
 
-const selectClass = 'border-input bg-background h-9 rounded-md border px-2 text-sm';
 
 /** Visitors: register a visit, send the link, see who read the briefing. Details are deleted after the retention period. */
 export function Visitors({ tenantId }: { tenantId: string }) {
@@ -67,13 +67,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
           </div>
           <div className="grid gap-1">
             <Label htmlFor="visit-site">Site</Label>
-            <select id="visit-site" className={selectClass} value={form.siteId || activeSites[0]?.id || ''} onChange={(e) => setForm({ ...form, siteId: e.target.value })}>
-              {activeSites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+            <ChoiceSelect id="visit-site" value={form.siteId || activeSites[0]?.id || ''} onChange={(siteId) => setForm({ ...form, siteId })} options={activeSites.map((s) => ({ value: s.id, label: s.name }))} />
           </div>
           <div className="grid gap-1">
             <Label htmlFor="visit-date">Tanggal (kosong = hari ini)</Label>

@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useCourses, useSetCourseRules, type CourseDetail } from '@/api/courses';
 import { useMasterData } from '@/api/master-data';
+import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 
-const selectClass = 'border-input bg-background h-9 rounded-md border px-2 text-sm';
 
 type Target = { siteId: string; positionId: string };
 
@@ -45,22 +45,8 @@ export function RulesPanel({ tenantId, course }: { tenantId: string; course: Cou
         <p className="text-muted-foreground text-xs">Kosongkan Site atau Posisi untuk "semua". Satu baris kosong berarti semua pekerja.</p>
         {targets.map((t, index) => (
           <div key={index} className="flex flex-wrap items-center gap-2">
-            <select aria-label="Site" className={selectClass} value={t.siteId} onChange={(e) => change(index, { siteId: e.target.value })}>
-              <option value="">Semua Site</option>
-              {(sites.data ?? []).filter((s) => s.active).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            <select aria-label="Posisi" className={selectClass} value={t.positionId} onChange={(e) => change(index, { positionId: e.target.value })}>
-              <option value="">Semua Posisi</option>
-              {(positions.data ?? []).filter((p) => p.active).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+            <ChoiceSelect aria-label="Site" className="w-48" value={t.siteId} onChange={(siteId) => change(index, { siteId })} emptyLabel="Semua Site" options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
+            <ChoiceSelect aria-label="Posisi" className="w-48" value={t.positionId} onChange={(positionId) => change(index, { positionId })} emptyLabel="Semua Posisi" options={(positions.data ?? []).filter((p) => p.active).map((p) => ({ value: p.id, label: p.name }))} />
             <Button size="sm" variant="ghost" onClick={() => setTargets((cur) => cur.filter((_, i) => i !== index))}>
               Hapus
             </Button>

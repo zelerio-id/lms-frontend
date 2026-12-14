@@ -14,6 +14,7 @@ import {
   type QuizQuestion,
   type QuizSettings,
 } from '@/api/courses';
+import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -267,13 +268,7 @@ function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { 
         >
           <div className="grid gap-1">
             <Label htmlFor="q-kind">Jenis</Label>
-            <select id="q-kind" className="border-input bg-background h-9 rounded-md border px-3 text-sm" value={kind} onChange={(e) => setKind(e.target.value as QuestionKind)}>
-              {Object.entries(QUESTION_KIND_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <ChoiceSelect id="q-kind" value={kind} onChange={(next) => setKind(next as QuestionKind)} options={Object.entries(QUESTION_KIND_LABELS).map(([value, label]) => ({ value, label }))} />
           </div>
           <div className="grid gap-1">
             <Label htmlFor="q-text">Pertanyaan</Label>

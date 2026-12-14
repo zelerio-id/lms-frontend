@@ -22,6 +22,7 @@ import {
 import { usePersons } from '@/api/persons';
 import { RulesPanel } from './rules-panel';
 import { QuizPanel } from './quiz-panel';
+import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -270,22 +271,16 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
           </div>
           <div className="grid gap-2">
             <Label htmlFor="lesson-type">Jenis</Label>
-            <select
+            <ChoiceSelect
               id="lesson-type"
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
               value={type}
-              onChange={(e) => {
-                setType(e.target.value as LessonType);
+              onChange={(next) => {
+                setType(next as LessonType);
                 setFile(null);
                 setBody('');
               }}
-            >
-              {(Object.keys(LESSON_TYPE_LABELS) as LessonType[]).map((t) => (
-                <option key={t} value={t}>
-                  {LESSON_TYPE_LABELS[t]}
-                </option>
-              ))}
-            </select>
+              options={(Object.keys(LESSON_TYPE_LABELS) as LessonType[]).map((t) => ({ value: t, label: LESSON_TYPE_LABELS[t] }))}
+            />
           </div>
           {type === 'TEXT' ? (
             <div className="grid gap-2">

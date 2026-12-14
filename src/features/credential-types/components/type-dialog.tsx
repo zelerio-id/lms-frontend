@@ -12,6 +12,7 @@ import {
   type CredentialCategory,
   type CredentialType,
 } from '@/api/credential-types';
+import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -210,19 +211,16 @@ export function TypeDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Diperoleh lewat kursus (opsional)</FormLabel>
-                  <select
-                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                  <ChoiceSelect
                     value={field.value}
-                    onChange={(event) => field.onChange(event.target.value)}
-                  >
-                    <option value="">Tidak ada, hanya diinput dari dokumen</option>
-                    {(courses.data ?? []).map((course) => (
-                      <option key={course.id} value={course.id} disabled={course.earns !== null && course.earns.id !== type?.id}>
-                        {course.title}
-                        {course.earns && course.earns.id !== type?.id ? ` (sudah dipakai ${course.earns.name})` : ''}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={field.onChange}
+                    emptyLabel="Tidak ada, hanya diinput dari dokumen"
+                    options={(courses.data ?? []).map((course) => ({
+                      value: course.id,
+                      label: course.earns && course.earns.id !== type?.id ? `${course.title} (sudah dipakai ${course.earns.name})` : course.title,
+                      disabled: course.earns !== null && course.earns.id !== type?.id,
+                    }))}
+                  />
                   <FormDescription>
                     Menyelesaikan kursus ini otomatis mencatat kredensialnya, tanpa pemeriksaan dokumen. Input manual dari dokumen tetap bisa.
                   </FormDescription>

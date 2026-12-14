@@ -15,6 +15,7 @@ import {
 import { useUploadAttachment } from '@/api/attachments';
 import { useCredentialTypes } from '@/api/credential-types';
 import { useMasterData } from '@/api/master-data';
+import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -26,7 +27,6 @@ import { hasRoleIn } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { SignaturePad } from './signature-pad';
 
-const selectClass = 'border-input bg-background h-9 rounded-md border px-2 text-sm';
 const when = (iso: string) => new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Practical assessment (VOC): admins keep checklists and authorisations; assessors sign. */
@@ -154,19 +154,11 @@ function SignForm({ tenantId }: { tenantId: string }) {
         </div>
         <div className="grid gap-1">
           <Label htmlFor="as-type">Kredensial</Label>
-          <select id="as-type" className={selectClass} value={activeType} onChange={(e) => setTypeId(e.target.value)}>
-            {types.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
-            ))}
-          </select>
+          <ChoiceSelect id="as-type" value={activeType} onChange={setTypeId} options={types.map((t) => ({ value: t.id, label: t.name }))} />
         </div>
         <div className="grid gap-1">
           <Label htmlFor="as-site">Site</Label>
-          <select id="as-site" className={selectClass} value={activeSite} onChange={(e) => setSiteId(e.target.value)}>
-            {allowedSites.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
+          <ChoiceSelect id="as-site" value={activeSite} onChange={setSiteId} options={allowedSites.map((s) => ({ value: s.id, label: s.name }))} />
         </div>
       </div>
       {template.isSuccess && template.data === null && <p className="text-muted-foreground text-sm">Kredensial ini belum punya daftar periksa.</p>}
@@ -238,11 +230,7 @@ function AdminPanels({ tenantId }: { tenantId: string }) {
         <form onSubmit={save} className="grid gap-3 rounded-md border p-4">
           <div className="grid gap-1">
             <Label htmlFor="tpl-type">Kredensial</Label>
-            <select id="tpl-type" className={selectClass} value={activeType} onChange={(e) => setTypeId(e.target.value)}>
-              {(types.data ?? []).map((t) => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
+            <ChoiceSelect id="tpl-type" value={activeType} onChange={setTypeId} options={(types.data ?? []).map((t) => ({ value: t.id, label: t.name }))} />
           </div>
           <div className="grid gap-1">
             <Label htmlFor="tpl-items">Butir (satu per baris; awali dengan ! bila kritis)</Label>
@@ -265,21 +253,18 @@ function AdminPanels({ tenantId }: { tenantId: string }) {
         <div className="flex flex-wrap items-end gap-2">
           <div className="grid gap-1">
             <Label htmlFor="au-who">Asesor</Label>
-            <select id="au-who" className={selectClass} value={who || assessors[0]?.user.id || ''} onChange={(e) => setWho(e.target.value)}>
-              {assessors.length === 0 && <option value="">Belum ada (undang dengan peran Asesor)</option>}
-              {assessors.map((r) => (
-                <option key={r.id} value={r.user.id}>{r.user.name ?? r.user.email}</option>
-              ))}
-            </select>
+            <ChoiceSelect
+              id="au-who"
+              value={who || assessors[0]?.user.id || ''}
+              onChange={setWho}
+              disabled={assessors.length === 0}
+              placeholder="Belum ada (undang dengan peran Asesor)"
+              options={assessors.map((r) => ({ value: r.user.id, label: r.user.name ?? r.user.email }))}
+            />
           </div>
           <div className="grid gap-1">
             <Label htmlFor="au-site">Site</Label>
-            <select id="au-site" className={selectClass} value={site} onChange={(e) => setSite(e.target.value)}>
-              <option value="">Semua Site</option>
-              {(sites.data ?? []).filter((s) => s.active).map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
+            <ChoiceSelect id="au-site" value={site} onChange={setSite} emptyLabel="Semua Site" options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
           </div>
           <Button
             disabled={authorise.isPending || !(who || assessors[0]?.user.id)}
