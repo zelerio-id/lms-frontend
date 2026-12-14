@@ -35,4 +35,22 @@ describe('workerLogout', () => {
 
     expect(loadWorkerSession()).toBeNull();
   });
+
+  it('ends a kiosk session (no refresh token) without calling the server', async () => {
+    saveWorkerSession({ ...payload('kiosk', 600), refreshToken: '' });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await workerLogout();
+    expect(loadWorkerSession()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('lets a kiosk session end when its access token runs out', async () => {
+    saveWorkerSession({ ...payload('kiosk', 5), refreshToken: '' });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(workerApi('/worker/home')).rejects.toMatchObject({ status: 401 });
+    expect(loadWorkerSession()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

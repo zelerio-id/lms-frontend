@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as KioskRouteImport } from './routes/kiosk'
 import { Route as authAcceptInvitationRouteImport } from './routes/(auth)/accept-invitation'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
 import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-password'
@@ -42,6 +43,7 @@ import { Route as AuthenticatedTenantsTenantIdCoursesIndexRouteImport } from './
 import { Route as AuthenticatedTenantsTenantIdCoursesCourseIdRouteImport } from './routes/_authenticated/tenants/$tenantId_/courses/$courseId'
 import { Route as AuthenticatedTenantsTenantIdCredentialTypesIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-types/index'
 import { Route as AuthenticatedTenantsTenantIdCredentialTypesTypeIdRouteImport } from './routes/_authenticated/tenants/$tenantId_/credential-types/$typeId'
+import { Route as AuthenticatedTenantsTenantIdKiosksIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/kiosks/index'
 import { Route as AuthenticatedTenantsTenantIdPersonsIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/persons/index'
 import { Route as AuthenticatedTenantsTenantIdPersonsPersonIdRouteImport } from './routes/_authenticated/tenants/$tenantId_/persons/$personId'
 import { Route as AuthenticatedTenantsTenantIdSopsIndexRouteImport } from './routes/_authenticated/tenants/$tenantId_/sops/index'
@@ -49,6 +51,11 @@ import { Route as AuthenticatedTenantsTenantIdVisitorsIndexRouteImport } from '.
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KioskRoute = KioskRouteImport.update({
+  id: '/kiosk',
+  path: '/kiosk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authAcceptInvitationRoute = authAcceptInvitationRouteImport.update({
@@ -235,6 +242,12 @@ const AuthenticatedTenantsTenantIdCredentialTypesTypeIdRoute =
     path: '/tenants/$tenantId/credential-types/$typeId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTenantsTenantIdKiosksIndexRoute =
+  AuthenticatedTenantsTenantIdKiosksIndexRouteImport.update({
+    id: '/tenants/$tenantId_/kiosks/',
+    path: '/tenants/$tenantId/kiosks/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTenantsTenantIdPersonsIndexRoute =
   AuthenticatedTenantsTenantIdPersonsIndexRouteImport.update({
     id: '/tenants/$tenantId_/persons/',
@@ -262,6 +275,7 @@ const AuthenticatedTenantsTenantIdVisitorsIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/kiosk': typeof KioskRoute
   '/accept-invitation': typeof authAcceptInvitationRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/reset-password': typeof authResetPasswordRoute
@@ -294,11 +308,13 @@ export interface FileRoutesByFullPath {
   '/tenants/$tenantId/classes/': typeof AuthenticatedTenantsTenantIdClassesIndexRoute
   '/tenants/$tenantId/courses/': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/tenants/$tenantId/credential-types/': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
+  '/tenants/$tenantId/kiosks/': typeof AuthenticatedTenantsTenantIdKiosksIndexRoute
   '/tenants/$tenantId/persons/': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
   '/tenants/$tenantId/sops/': typeof AuthenticatedTenantsTenantIdSopsIndexRoute
   '/tenants/$tenantId/visitors/': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/kiosk': typeof KioskRoute
   '/accept-invitation': typeof authAcceptInvitationRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/reset-password': typeof authResetPasswordRoute
@@ -332,6 +348,7 @@ export interface FileRoutesByTo {
   '/tenants/$tenantId/classes': typeof AuthenticatedTenantsTenantIdClassesIndexRoute
   '/tenants/$tenantId/courses': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/tenants/$tenantId/credential-types': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
+  '/tenants/$tenantId/kiosks': typeof AuthenticatedTenantsTenantIdKiosksIndexRoute
   '/tenants/$tenantId/persons': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
   '/tenants/$tenantId/sops': typeof AuthenticatedTenantsTenantIdSopsIndexRoute
   '/tenants/$tenantId/visitors': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
@@ -339,6 +356,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/kiosk': typeof KioskRoute
   '/(auth)/accept-invitation': typeof authAcceptInvitationRoute
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/reset-password': typeof authResetPasswordRoute
@@ -372,6 +390,7 @@ export interface FileRoutesById {
   '/_authenticated/tenants/$tenantId_/classes/': typeof AuthenticatedTenantsTenantIdClassesIndexRoute
   '/_authenticated/tenants/$tenantId_/courses/': typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   '/_authenticated/tenants/$tenantId_/credential-types/': typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
+  '/_authenticated/tenants/$tenantId_/kiosks/': typeof AuthenticatedTenantsTenantIdKiosksIndexRoute
   '/_authenticated/tenants/$tenantId_/persons/': typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
   '/_authenticated/tenants/$tenantId_/sops/': typeof AuthenticatedTenantsTenantIdSopsIndexRoute
   '/_authenticated/tenants/$tenantId_/visitors/': typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
@@ -380,6 +399,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/kiosk'
     | '/accept-invitation'
     | '/forgot-password'
     | '/reset-password'
@@ -412,11 +432,13 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/classes/'
     | '/tenants/$tenantId/courses/'
     | '/tenants/$tenantId/credential-types/'
+    | '/tenants/$tenantId/kiosks/'
     | '/tenants/$tenantId/persons/'
     | '/tenants/$tenantId/sops/'
     | '/tenants/$tenantId/visitors/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/kiosk'
     | '/accept-invitation'
     | '/forgot-password'
     | '/reset-password'
@@ -450,12 +472,14 @@ export interface FileRouteTypes {
     | '/tenants/$tenantId/classes'
     | '/tenants/$tenantId/courses'
     | '/tenants/$tenantId/credential-types'
+    | '/tenants/$tenantId/kiosks'
     | '/tenants/$tenantId/persons'
     | '/tenants/$tenantId/sops'
     | '/tenants/$tenantId/visitors'
   id:
     | '__root__'
     | '/_authenticated'
+    | '/kiosk'
     | '/(auth)/accept-invitation'
     | '/(auth)/forgot-password'
     | '/(auth)/reset-password'
@@ -489,6 +513,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tenants/$tenantId_/classes/'
     | '/_authenticated/tenants/$tenantId_/courses/'
     | '/_authenticated/tenants/$tenantId_/credential-types/'
+    | '/_authenticated/tenants/$tenantId_/kiosks/'
     | '/_authenticated/tenants/$tenantId_/persons/'
     | '/_authenticated/tenants/$tenantId_/sops/'
     | '/_authenticated/tenants/$tenantId_/visitors/'
@@ -496,6 +521,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  KioskRoute: typeof KioskRoute
   authAcceptInvitationRoute: typeof authAcceptInvitationRoute
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authResetPasswordRoute: typeof authResetPasswordRoute
@@ -512,6 +538,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kiosk': {
+      id: '/kiosk'
+      path: '/kiosk'
+      fullPath: '/kiosk'
+      preLoaderRoute: typeof KioskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/accept-invitation': {
@@ -738,6 +771,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTenantsTenantIdCredentialTypesTypeIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tenants/$tenantId_/kiosks/': {
+      id: '/_authenticated/tenants/$tenantId_/kiosks/'
+      path: '/tenants/$tenantId/kiosks'
+      fullPath: '/tenants/$tenantId/kiosks/'
+      preLoaderRoute: typeof AuthenticatedTenantsTenantIdKiosksIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tenants/$tenantId_/persons/': {
       id: '/_authenticated/tenants/$tenantId_/persons/'
       path: '/tenants/$tenantId/persons'
@@ -796,6 +836,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTenantsTenantIdClassesIndexRoute: typeof AuthenticatedTenantsTenantIdClassesIndexRoute
   AuthenticatedTenantsTenantIdCoursesIndexRoute: typeof AuthenticatedTenantsTenantIdCoursesIndexRoute
   AuthenticatedTenantsTenantIdCredentialTypesIndexRoute: typeof AuthenticatedTenantsTenantIdCredentialTypesIndexRoute
+  AuthenticatedTenantsTenantIdKiosksIndexRoute: typeof AuthenticatedTenantsTenantIdKiosksIndexRoute
   AuthenticatedTenantsTenantIdPersonsIndexRoute: typeof AuthenticatedTenantsTenantIdPersonsIndexRoute
   AuthenticatedTenantsTenantIdSopsIndexRoute: typeof AuthenticatedTenantsTenantIdSopsIndexRoute
   AuthenticatedTenantsTenantIdVisitorsIndexRoute: typeof AuthenticatedTenantsTenantIdVisitorsIndexRoute
@@ -851,6 +892,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedTenantsTenantIdCoursesIndexRoute,
   AuthenticatedTenantsTenantIdCredentialTypesIndexRoute:
     AuthenticatedTenantsTenantIdCredentialTypesIndexRoute,
+  AuthenticatedTenantsTenantIdKiosksIndexRoute:
+    AuthenticatedTenantsTenantIdKiosksIndexRoute,
   AuthenticatedTenantsTenantIdPersonsIndexRoute:
     AuthenticatedTenantsTenantIdPersonsIndexRoute,
   AuthenticatedTenantsTenantIdSopsIndexRoute:
@@ -864,6 +907,7 @@ const AuthenticatedRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  KioskRoute: KioskRoute,
   authAcceptInvitationRoute: authAcceptInvitationRoute,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authResetPasswordRoute: authResetPasswordRoute,

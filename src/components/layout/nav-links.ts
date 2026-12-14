@@ -1,6 +1,7 @@
 import type { LinkProps } from '@tanstack/react-router';
 import {
   Archive,
+  MonitorSmartphone,
   Award,
   BadgeCheck,
   BellRing,
@@ -94,6 +95,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const evidence = page('Ekspor bukti audit', 'evidence-export', FileSpreadsheet);
   const courses = page('Kursus', 'courses', GraduationCap);
   const visitors = page('Tamu', 'visitors', UserCheck);
+  const kiosks = page('Kiosk', 'kiosks', MonitorSmartphone);
   const sops = page('SOP', 'sops', ScrollText);
   const classes = page('Kelas', 'classes', School);
   const assessments = page('Asesmen praktik', 'assessments', ClipboardCheck);
@@ -115,7 +117,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), sops(tenant.id), classes(tenant.id), assessments(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), kiosks(tenant.id), sops(tenant.id), classes(tenant.id), assessments(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
             : canViewOrganisations(user, tenant.id)
               ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id)]
               : hasRoleIn(user, tenant.id, ['INSTRUCTOR']) && !canViewPersons(user, tenant.id)

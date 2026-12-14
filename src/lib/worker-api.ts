@@ -17,7 +17,13 @@ interface Envelope<T> {
   error?: { code: string; message: string };
 }
 
-async function send<T>(path: string, method: 'GET' | 'POST', body: unknown, accessToken: string | null): Promise<ApiResult<T>> {
+export async function send<T>(
+  path: string,
+  method: 'GET' | 'POST',
+  body: unknown,
+  accessToken: string | null,
+  extraHeaders: Record<string, string> = {},
+): Promise<ApiResult<T>> {
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
@@ -25,6 +31,7 @@ async function send<T>(path: string, method: 'GET' | 'POST', body: unknown, acce
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...extraHeaders,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -59,6 +66,11 @@ function refresh(staleAccessToken: string): Promise<WorkerSession | null> {
     const current = loadWorkerSession();
     if (!current) return null;
     if (current.accessToken !== staleAccessToken) return current;
+    // A kiosk session (ADR 0009) has no refresh token: when it runs out it ends.
+    if (!current.refreshToken) {
+      clearWorkerSession();
+      return null;
+    }
     try {
       const { data } = await send<WorkerSessionPayload>('/worker/refresh', 'POST', { refreshToken: current.refreshToken }, null);
       // The worker may have signed out (or in as someone else) while this was in flight; do not bring the old session back.
@@ -112,7 +124,8 @@ export async function workerChangePin(input: { currentPin: string; newPin: strin
 export async function workerLogout(): Promise<void> {
   const session = loadWorkerSession();
   clearWorkerSession();
-  if (!session) return;
+  // A kiosk session has no refresh token to end on the server (ADR 0009).
+  if (!session?.refreshToken) return;
   try {
     await send('/worker/logout', 'POST', { refreshToken: session.refreshToken }, null);
   } catch {
