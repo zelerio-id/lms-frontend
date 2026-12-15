@@ -32,10 +32,10 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   // The signed-in page sits at the top like an app; the sign-in forms stay centred.
   if (mine && !mine.mustChangePin) {
     return (
-      <div className="mx-auto min-h-svh w-full max-w-sm p-4 [&_button:not([role=checkbox])]:min-h-12 [&_button]:text-base [&_input:not([type=checkbox]):not([type=radio])]:min-h-12 [&_input]:text-base">
+      <div className="font-worker mx-auto min-h-svh w-full max-w-sm p-4 [--radius:0px] [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_button]:font-bold [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg">
         <div className="mb-6 flex items-center justify-center gap-2">
-          <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
-          <h1 className="text-xl font-medium">LMS</h1>
+          <img src="/icon.svg" alt="" className="size-10" />
+          <h1 className="text-2xl font-medium">LMS</h1>
         </div>
         <WorkerHome />
       </div>
@@ -44,8 +44,10 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
 
   return (
     <AuthLayout>
-      {!mine && <WorkerSignIn tenantSlug={tenantSlug} />}
-      {mine?.mustChangePin && <ChoosePin name={mine.person.name} />}
+      <div className="font-worker w-full [--radius:0px] [&_button]:min-h-14 [&_button]:text-lg [&_input]:min-h-14 [&_input]:text-lg">
+        {!mine && <WorkerSignIn tenantSlug={tenantSlug} />}
+        {mine?.mustChangePin && <ChoosePin name={mine.person.name} />}
+      </div>
     </AuthLayout>
   );
 }
@@ -63,9 +65,9 @@ function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
   const signIn = useMutation({ mutationFn: (values: z.infer<typeof signInSchema>) => workerSignIn({ tenantSlug, ...values }) });
 
   return (
-    <Card className="gap-4">
+    <Card className="border-foreground gap-4 border-2 shadow-none">
       <CardHeader>
-        <CardTitle className="text-lg tracking-tight">Masuk sebagai pekerja</CardTitle>
+        <CardTitle className="text-xl tracking-tight">Masuk sebagai pekerja</CardTitle>
         <CardDescription>Masukkan ID pekerja dan PIN dari admin kontraktormu.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -124,9 +126,9 @@ function ChoosePin({ name }: { name: string }) {
   const change = useMutation({ mutationFn: (values: z.infer<typeof pinSchema>) => workerChangePin(values) });
 
   return (
-    <Card className="gap-4">
+    <Card className="border-foreground gap-4 border-2 shadow-none">
       <CardHeader>
-        <CardTitle className="text-lg tracking-tight">Pilih PIN barumu</CardTitle>
+        <CardTitle className="text-xl tracking-tight">Pilih PIN barumu</CardTitle>
         <CardDescription>
           Halo {name}. PIN dari admin hanya untuk masuk pertama kali. Pilih 6 angka yang mudah kamu ingat, bukan tanggal lahir atau angka berurutan.
         </CardDescription>

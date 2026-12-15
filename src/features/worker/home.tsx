@@ -42,10 +42,10 @@ export function WorkerHome() {
       {tab === 'home' && (
         <>
       <div className="flex items-center gap-3">
-        <PersonAvatar name={data.person.name} className="size-12 shrink-0 text-base" />
+        <PersonAvatar name={data.person.name} className="size-14 shrink-0 rounded-none text-xl font-bold" />
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold break-words">{data.person.name}</h2>
-          <p className="text-muted-foreground text-base">
+          <h2 className="text-xl font-semibold break-words">{data.person.name}</h2>
+          <p className="text-muted-foreground text-lg">
             {data.person.organisation.name} · ID {data.person.workerId}
           </p>
         </div>
@@ -69,7 +69,7 @@ export function WorkerHome() {
                     <ItemCard icon={REASON_ICON[reason.kind]} tone={REASON_TONE[reason.kind]} title={reasonText(reason)} meta={nextStep(reason.kind)}>
                       {reason.course &&
                         (reason.course.enrolmentId ? (
-                          <Button size="lg" variant="secondary" className="h-12 w-full text-base" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>
+                          <Button size="lg" variant="secondary" className="h-14 w-full text-lg" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>
                             Buka kursus: {reason.course.title}
                           </Button>
                         ) : (
@@ -84,7 +84,7 @@ export function WorkerHome() {
         </section>
       ))}
 
-      <Button variant="outline" size="lg" className="h-12 text-base" onClick={() => void workerLogout()}>
+      <Button variant="outline" size="lg" className="border-foreground h-14 border-2 text-lg" onClick={() => void workerLogout()}>
         Keluar
       </Button>
         </>
@@ -94,7 +94,7 @@ export function WorkerHome() {
       <section className="grid gap-3">
         <SectionHeading icon={ShieldCheck}>Kredensialku</SectionHeading>
         {data.credentials.length === 0 ? (
-          <p className="text-muted-foreground text-base">Belum ada kredensial tercatat.</p>
+          <p className="text-muted-foreground text-lg">Belum ada kredensial tercatat.</p>
         ) : (
           <ul className="grid gap-3">
             {credentialChains(data.credentials).map((chain) => {
@@ -127,14 +127,14 @@ export function WorkerHome() {
       {tab === 'courses' &&
         (course ? <WorkerCoursePlayer enrolmentId={course} onBack={() => setCourse(null)} /> : <WorkerCourseList onOpen={setCourse} />)}
       {tab === 'qr' && (
-      <section className="bg-card grid gap-4 rounded-xl border p-4 shadow-xs">
+      <section className="bg-card grid gap-4 border p-4">
         <SectionHeading icon={QrCode}>QR untuk gerbang</SectionHeading>
         {!data.card.active ? (
-          <p className="text-muted-foreground text-base">Kamu belum punya kartu QR. Hubungi admin kontraktormu.</p>
+          <p className="text-muted-foreground text-lg">Kamu belum punya kartu QR. Hubungi admin kontraktormu.</p>
         ) : pass.data ? (
           <div className="grid justify-items-center gap-2">
-            <img src={svgDataUrl(pass.data.qrSvg)} alt="Kode QR untuk dipindai di gerbang" width={224} height={224} className="rounded-md border bg-white" />
-            <p className="text-muted-foreground text-center text-base">Tunjukkan ke petugas. Kode ini diperbarui otomatis, jadi tangkapan layar lama tidak berlaku.</p>
+            <img src={svgDataUrl(pass.data.qrSvg)} alt="Kode QR untuk dipindai di gerbang" width={224} height={224} className="border bg-white" />
+            <p className="text-muted-foreground text-center text-lg">Tunjukkan ke petugas. Kode ini diperbarui otomatis, jadi tangkapan layar lama tidak berlaku.</p>
           </div>
         ) : (
           <ErrorBox error={pass.error} />
@@ -170,8 +170,8 @@ const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
 /** Fixed to the bottom of the phone, where a thumb reaches. */
 function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => void }) {
   return (
-    <nav aria-label="Menu pekerja" className="bg-background fixed inset-x-0 bottom-0 z-40 border-t px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
+    <nav aria-label="Menu pekerja" className="bg-background border-foreground fixed inset-x-0 bottom-0 z-40 border-t-4 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
         {TABS.map(({ id, label, icon: Icon }) => (
           <li key={id}>
             <button
@@ -179,8 +179,8 @@ function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => voi
               aria-current={tab === id ? 'page' : undefined}
               onClick={() => onChoose(id)}
               className={cn(
-                'flex min-h-16 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-sm',
-                tab === id ? 'bg-primary/10 text-primary font-semibold' : 'text-muted-foreground',
+                'border-foreground flex min-h-18 w-full flex-col items-center justify-center gap-1 border-r-2 px-1 py-2 text-sm font-bold last:border-r-0',
+                tab === id ? 'bg-foreground text-background' : 'text-foreground',
               )}
             >
               <Icon className="size-6" aria-hidden />

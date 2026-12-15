@@ -77,7 +77,7 @@ export function WorkerQuiz({
           <ErrorBox error={start.error} />
           <Button
             size="lg"
-            className="h-12 text-base"
+            className="h-14 text-lg"
             disabled={blocked !== null || start.isPending}
             onClick={() => start.mutate(undefined, { onSuccess: (a) => { setResult(null); setAttempt(a); } })}
           >
@@ -130,7 +130,7 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
       }}
     >
       <div className="bg-background sticky top-0 z-10 grid gap-2 border-b py-2">
-        <div className="flex items-center justify-between gap-2 text-base font-semibold">
+        <div className="flex items-center justify-between gap-2 text-lg font-semibold">
           <span>
             Terjawab {answered} dari {attempt.questions.length}
           </span>
@@ -140,16 +140,16 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
             </span>
           )}
         </div>
-        <div className="bg-muted h-2 w-full overflow-hidden rounded-full" aria-hidden>
+        <div className="bg-muted h-2 w-full overflow-hidden" aria-hidden>
           <div className="bg-primary h-full" style={{ width: `${Math.round((answered / Math.max(1, attempt.questions.length)) * 100)}%` }} />
         </div>
       </div>
       {attempt.questions.map((q, index) => (
-        <fieldset key={q.id} className="bg-card grid gap-3 rounded-xl border p-4 shadow-xs">
+        <fieldset key={q.id} className="bg-card grid gap-3 border p-4">
           <legend className="sr-only">Soal {index + 1}</legend>
           <div className="flex items-start gap-3">
-            <span className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full text-base font-bold">{index + 1}</span>
-            <p className="text-base leading-snug font-semibold">{q.text}</p>
+            <span className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center text-lg font-bold">{index + 1}</span>
+            <p className="text-lg leading-snug font-semibold">{q.text}</p>
           </div>
           {q.kind === 'MULTIPLE' && <Chip className="justify-self-start">Pilih semua yang benar</Chip>}
           {q.options.map((o) => {
@@ -158,7 +158,7 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
             return (
               <label
                 key={o.id}
-                className={cn('flex min-h-12 items-center gap-3 rounded-lg border-2 px-3 py-2 text-base', on ? 'border-primary bg-primary/10 font-medium' : 'border-border')}
+                className={cn('flex min-h-14 items-center gap-3 border-2 px-3 py-2 text-lg', on ? 'border-primary bg-primary/10 font-medium' : 'border-border')}
               >
                 <input
                   className="size-6 shrink-0"
@@ -174,7 +174,7 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
         </fieldset>
       ))}
       <ErrorBox error={submit.error} />
-      <Button type="submit" size="lg" className="h-12 text-base" disabled={submit.isPending}>
+      <Button type="submit" size="lg" className="h-14 text-lg" disabled={submit.isPending}>
         {submit.isPending ? 'Mengirim…' : 'Kirim jawaban'}
       </Button>
     </form>

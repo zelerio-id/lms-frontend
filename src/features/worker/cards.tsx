@@ -3,54 +3,55 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Card styles for the worker's phone pages. A tone is carried by an icon tile
- * and a coloured stripe, never by colour alone: every card also has an icon
- * and words. Pale tint with dark ink in light mode, deep tint with pale ink in
- * dark mode, for 7:1 text contrast.
+ * Card styles for the worker's pages, in a plant-floor look: square corners,
+ * flat, heavy outlines and a thick coloured bar down the side. A tone is carried
+ * by a solid icon block and the bar, never by colour alone: every card also has
+ * an icon and words. Solid tones use 800-level fills with white ink (7:1); the
+ * amber one uses black ink.
  */
 export type Tone = 'neutral' | 'ok' | 'warn' | 'bad' | 'info';
 
-const TONES: Record<Tone, { stripe: string; tile: string; chip: string }> = {
-  neutral: { stripe: 'border-l-border', tile: 'bg-muted text-foreground', chip: 'bg-muted text-foreground' },
+const TONES: Record<Tone, { bar: string; tile: string; chip: string }> = {
+  neutral: { bar: 'border-l-foreground', tile: 'bg-foreground text-background', chip: 'bg-muted text-foreground border-foreground' },
   ok: {
-    stripe: 'border-l-emerald-600 dark:border-l-emerald-400',
-    tile: 'bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-50',
-    chip: 'bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-50',
+    bar: 'border-l-emerald-700 dark:border-l-emerald-400',
+    tile: 'bg-emerald-800 text-white',
+    chip: 'bg-emerald-100 text-emerald-950 border-emerald-800 dark:bg-emerald-950 dark:text-emerald-50 dark:border-emerald-400',
   },
   warn: {
-    stripe: 'border-l-amber-600 dark:border-l-amber-400',
-    tile: 'bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-50',
-    chip: 'bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-50',
+    bar: 'border-l-amber-500 dark:border-l-amber-400',
+    tile: 'bg-amber-400 text-black',
+    chip: 'bg-amber-100 text-amber-950 border-amber-600 dark:bg-amber-950 dark:text-amber-50 dark:border-amber-400',
   },
   bad: {
-    stripe: 'border-l-red-600 dark:border-l-red-400',
-    tile: 'bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-50',
-    chip: 'bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-50',
+    bar: 'border-l-red-700 dark:border-l-red-400',
+    tile: 'bg-red-800 text-white',
+    chip: 'bg-red-100 text-red-950 border-red-800 dark:bg-red-950 dark:text-red-50 dark:border-red-400',
   },
   info: {
-    stripe: 'border-l-sky-600 dark:border-l-sky-400',
-    tile: 'bg-sky-100 text-sky-950 dark:bg-sky-950 dark:text-sky-50',
-    chip: 'bg-sky-100 text-sky-950 dark:bg-sky-950 dark:text-sky-50',
+    bar: 'border-l-sky-700 dark:border-l-sky-400',
+    tile: 'bg-sky-800 text-white',
+    chip: 'bg-sky-100 text-sky-950 border-sky-800 dark:bg-sky-950 dark:text-sky-50 dark:border-sky-400',
   },
 };
 
 /** A short label with an icon: a fact or a state, one line. */
 export function Chip({ icon: Icon, tone = 'neutral', children, className }: { icon?: LucideIcon; tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium', TONES[tone].chip, className)}>
-      {Icon && <Icon className="size-4 shrink-0" aria-hidden />}
+    <span className={cn('inline-flex items-center gap-2 border-2 px-3 py-1 text-base font-bold', TONES[tone].chip, className)}>
+      {Icon && <Icon className="size-5 shrink-0" aria-hidden />}
       {children}
     </span>
   );
 }
 
-/** A section title with an optional count, bigger than body text so a long page has landmarks. */
+/** A section title with an optional count: a bar of ink over the list, so a long page has landmarks. */
 export function SectionHeading({ icon: Icon, children, count }: { icon?: LucideIcon; children: ReactNode; count?: number }) {
   return (
-    <h3 className="flex items-center gap-2 text-lg font-semibold">
-      {Icon && <Icon className="size-5" aria-hidden />}
+    <h3 className="border-foreground flex items-center gap-2 border-b-4 pb-2 text-xl font-bold tracking-wide uppercase">
+      {Icon && <Icon className="size-6" aria-hidden />}
       {children}
-      {count !== undefined && <span className="bg-muted rounded-full px-2 text-sm font-medium">{count}</span>}
+      {count !== undefined && <span className="bg-foreground text-background ml-auto min-w-8 px-2 text-center text-lg font-bold">{count}</span>}
     </h3>
   );
 }
@@ -68,22 +69,22 @@ type CardProps = {
   trailing?: ReactNode;
 };
 
-/** Icon tile, title, one line of meta, optional chips and actions. The one card for lists. */
+/** Icon block, title, one line of meta, optional chips and actions. The one card for lists. */
 export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, onClick, trailing }: CardProps) {
   const body = (
     <>
-      <span className={cn('flex size-12 shrink-0 items-center justify-center rounded-xl', TONES[tone].tile)}>
-        <Icon className="size-6" aria-hidden />
+      <span className={cn('flex size-14 shrink-0 items-center justify-center', TONES[tone].tile)}>
+        <Icon className="size-8" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-base leading-snug font-semibold break-words">{title}</span>
-        {meta && <span className="text-muted-foreground block text-base">{meta}</span>}
+        <span className="block text-lg leading-snug font-bold break-words">{title}</span>
+        {meta && <span className="text-muted-foreground block text-lg">{meta}</span>}
       </span>
       {trailing}
-      {onClick && <ChevronRight className="text-muted-foreground size-5 shrink-0" aria-hidden />}
+      {onClick && <ChevronRight className="size-7 shrink-0" aria-hidden />}
     </>
   );
-  const frame = cn('bg-card rounded-xl border border-l-4 p-4 shadow-xs', TONES[tone].stripe);
+  const frame = cn('bg-card border-foreground border-2 border-l-8 p-4', TONES[tone].bar);
   return (
     <div className={frame}>
       {onClick ? (
@@ -101,11 +102,11 @@ export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, 
 /** A boxed message with an icon, for a result or a confirmation. Role "status" so a screen reader says it. */
 export function Callout({ icon: Icon, tone = 'neutral', title, children }: { icon: LucideIcon; tone?: Tone; title: ReactNode; children?: ReactNode }) {
   return (
-    <div role="status" className={cn('flex items-start gap-3 rounded-xl border-2 p-4', TONES[tone].chip, TONES[tone].stripe.replace('border-l-', 'border-'))}>
-      <Icon className="size-8 shrink-0" aria-hidden />
+    <div role="status" className={cn('flex items-start gap-3 border-4 p-4', TONES[tone].chip)}>
+      <Icon className="size-9 shrink-0" aria-hidden />
       <div className="min-w-0">
-        <p className="text-lg leading-snug font-bold">{title}</p>
-        {children && <div className="mt-1 grid gap-1 text-base">{children}</div>}
+        <p className="text-xl leading-snug font-bold">{title}</p>
+        {children && <div className="mt-1 grid gap-1 text-lg">{children}</div>}
       </div>
     </div>
   );

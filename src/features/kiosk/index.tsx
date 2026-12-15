@@ -15,7 +15,7 @@ import { WorkerHome } from '../worker/home';
 /** Without a touch for this long, the screen signs the worker out (ADR 0009). */
 const IDLE_MS = 2 * 60 * 1000;
 
-const shell = 'mx-auto min-h-svh w-full max-w-md p-4 [&_button:not([role=checkbox])]:min-h-12 [&_button]:text-base [&_input:not([type=checkbox]):not([type=radio])]:min-h-12 [&_input]:text-base';
+const shell = 'font-worker [--radius:0px] mx-auto min-h-svh w-full max-w-md p-4 [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg';
 
 /** A shared device at a gate or training room: scan the card, type the PIN, do one thing, and the screen resets. */
 export function KioskScreen() {
@@ -51,7 +51,7 @@ function Setup({ onDone }: { onDone: (key: string) => void }) {
       <form onSubmit={submit} className="grid gap-4 pt-16">
         <MonitorSmartphone className="size-10" aria-hidden />
         <h1 className="text-2xl font-semibold">Pasang perangkat kiosk</h1>
-        <p className="text-muted-foreground text-base">Tempel kunci perangkat dari admin (menu Kiosk). Kunci ini hanya diketik sekali di perangkat ini.</p>
+        <p className="text-muted-foreground text-lg">Tempel kunci perangkat dari admin (menu Kiosk). Kunci ini hanya diketik sekali di perangkat ini.</p>
         <div className="grid gap-2">
           <Label htmlFor="kiosk-key">Kunci perangkat</Label>
           <Input id="kiosk-key" autoFocus autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} />
@@ -91,7 +91,7 @@ function Scan({ deviceKey, onForget }: { deviceKey: string; onForget: () => void
           <h1 className="text-xl font-medium">LMS</h1>
         </div>
         {device.data && (
-          <p className="text-muted-foreground text-base">
+          <p className="text-muted-foreground text-lg">
             {device.data.tenant.name} · {device.data.site.name} · {device.data.name}
           </p>
         )}
@@ -150,7 +150,7 @@ function KioskSession({ name }: { name: string }) {
   return (
     <div className={shell}>
       <div className="mb-4 flex items-center justify-between gap-2">
-        <p className="text-base">
+        <p className="text-lg">
           Masuk sebagai <strong>{name}</strong>
         </p>
         <Button variant="outline" onClick={() => void workerLogout()}>

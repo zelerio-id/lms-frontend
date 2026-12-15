@@ -26,7 +26,7 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
           Kursusku
         </SectionHeading>
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-base">Belum ada kursus. Pilih dari daftar di bawah, atau tunggu penugasan admin.</p>
+          <p className="text-muted-foreground text-lg">Belum ada kursus. Pilih dari daftar di bawah, atau tunggu penugasan admin.</p>
         ) : (
           <ul className="grid gap-3">
             {rows.map((row) => (
@@ -71,7 +71,7 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
         {rows.map((row) => (
           <li key={row.courseId}>
             <ItemCard icon={GraduationCap} title={row.title}>
-              {row.description && <p className="text-muted-foreground line-clamp-2 w-full text-sm">{row.description}</p>}
+              {row.description && <p className="text-muted-foreground line-clamp-2 w-full text-base">{row.description}</p>}
               <Chip icon={BookOpen}>{row.lessonsTotal} pelajaran</Chip>
               {row.hasQuiz && <Chip icon={ListChecks}>Ada kuis</Chip>}
               {row.prerequisites.length > 0 && (
@@ -81,7 +81,7 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
               )}
               <Button
                 size="lg"
-                className="h-12 w-full text-base"
+                className="h-14 w-full text-lg"
                 disabled={signUp.isPending}
                 onClick={() => signUp.mutate(row.courseId, { onSuccess: (done) => onOpen(done.enrolmentId) })}
               >
@@ -110,17 +110,17 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
   return (
     <div className="grid gap-6">
       <div className={taking ? 'hidden' : 'contents'}>
-      <Button variant="ghost" size="lg" className="h-12 justify-self-start text-base" onClick={lesson ? () => setOpenId(null) : onBack}>
+      <Button variant="ghost" size="lg" className="h-14 justify-self-start text-lg" onClick={lesson ? () => setOpenId(null) : onBack}>
         <ArrowLeft className="size-4" aria-hidden /> {lesson ? 'Daftar pelajaran' : 'Kembali'}
       </Button>
       <div className="grid gap-2">
-        <h2 className="text-xl font-bold">{data.title}</h2>
-        {data.description && <p className="text-muted-foreground text-base">{data.description}</p>}
-        <p className="text-muted-foreground text-base">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
+        <h2 className="text-2xl font-bold">{data.title}</h2>
+        {data.description && <p className="text-muted-foreground text-lg">{data.description}</p>}
+        <p className="text-muted-foreground text-lg">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
         {!data.completedOn && <ProgressBar done={done} total={data.lessons.length} />}
       </div>
       {data.waitingFor.length > 0 && (
-        <p className="bg-muted rounded-xl p-4 text-base" role="status">
+        <p className="bg-muted p-4 text-lg" role="status">
           Kursus ini terbuka setelah kamu menyelesaikan: {data.waitingFor.join(', ')}.
         </p>
       )}
@@ -128,7 +128,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
         <Callout icon={CircleCheck} tone="ok" title="Kamu sudah menyelesaikan kursus ini" />
       )}
       {!lesson && next && data.waitingFor.length === 0 && (
-        <Button size="lg" className="h-12 text-base" onClick={() => setOpenId(next.id)}>
+        <Button size="lg" className="h-14 text-lg" onClick={() => setOpenId(next.id)}>
           {done === 0 ? 'Mulai' : 'Lanjut'}: {next.title}
         </Button>
       )}
@@ -161,7 +161,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
 /** A thin bar under a course title; the words carry the number, the bar only helps the eye. */
 function ProgressBar({ done, total }: { done: number; total: number }) {
   return (
-    <div className="bg-muted h-2 w-full overflow-hidden rounded-full" aria-hidden>
+    <div className="bg-muted h-2 w-full overflow-hidden" aria-hidden>
       <div className="bg-primary h-full" style={{ width: `${total === 0 ? 0 : Math.round((done / total) * 100)}%` }} />
     </div>
   );
@@ -172,9 +172,9 @@ function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; less
   const complete = useCompleteLesson(enrolmentId);
   return (
     <div className="grid gap-4">
-      <h3 className="text-xl font-bold">{lesson.title}</h3>
+      <h3 className="text-2xl font-bold">{lesson.title}</h3>
       <ErrorBox error={file.error ?? complete.error} />
-      {lesson.type === 'TEXT' && <p className="text-base whitespace-pre-wrap">{lesson.body}</p>}
+      {lesson.type === 'TEXT' && <p className="text-lg whitespace-pre-wrap">{lesson.body}</p>}
       {lesson.type === 'PDF' && (
         <Button
           variant="outline"
@@ -189,13 +189,13 @@ function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; less
           <iframe
             src={youtubeEmbedUrl(lesson.body)}
             title={lesson.title}
-            className="aspect-video w-full rounded-md bg-black"
+            className="aspect-video w-full bg-black"
             allow="encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
             loading="lazy"
           />
-          <a className="text-muted-foreground text-base underline" href={youtubeWatchUrl(lesson.body)} target="_blank" rel="noopener noreferrer">
+          <a className="text-muted-foreground text-lg underline" href={youtubeWatchUrl(lesson.body)} target="_blank" rel="noopener noreferrer">
             Tidak tampil? Buka di YouTube
           </a>
         </div>
@@ -203,7 +203,7 @@ function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; less
       {lesson.type === 'VIDEO' &&
         (file.data ? (
           // A link that lives a few minutes; no download button, and a refresh asks for a new one.
-          <video src={file.data.url} controls controlsList="nodownload" playsInline className="w-full rounded-md bg-black" />
+          <video src={file.data.url} controls controlsList="nodownload" playsInline className="w-full bg-black" />
         ) : (
           <Button variant="outline" disabled={file.isPending} onClick={() => file.mutate(lesson.id)}>
             Putar video
