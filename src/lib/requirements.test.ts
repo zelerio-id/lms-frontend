@@ -17,7 +17,7 @@ describe('labels', () => {
   it('calls a Requirement before its date "akan wajib"', () => {
     expect(REQUIREMENT_STATE_LABELS.UPCOMING).toBe('Akan wajib');
     expect(requirementBadgeVariant('UPCOMING')).toBe('secondary');
-    expect(requirementBadgeVariant('IN_FORCE')).toBe('default');
+    expect(requirementBadgeVariant('IN_FORCE')).toBe('outline');
     expect(requirementBadgeVariant('INACTIVE')).toBe('outline');
   });
 

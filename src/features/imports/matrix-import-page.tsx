@@ -32,14 +32,14 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Impor matriks kompetensi</h1>
+        <h1 className="text-lg font-semibold">Impor matriks kompetensi</h1>
       </Header>
       <Main>
         <Link to="/tenants/$tenantId/competency-matrix" params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">
           ← Matriks kompetensi
         </Link>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Impor matriks kompetensi</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Impor matriks kompetensi</h2>
           <p className="text-muted-foreground">
             Unduh matriks yang berlaku, ubah di Excel, lalu impor kembali. Periksa dulu: pratinjau menunjukkan aturan yang ditambah, diubah, dan dinonaktifkan sebelum disimpan. Status kepatuhan pekerja dihitung ulang setelah impor.
           </p>
@@ -136,7 +136,7 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
               )}
             </div>
 
-            <div className="mb-6 rounded-md border">
+            <div className="mb-6 border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -164,12 +164,12 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
                 </TableBody>
               </Table>
             </div>
-            {result.rows.length > SHOWN && <p className="text-muted-foreground mb-4 text-xs">Menampilkan {SHOWN} dari {result.rows.length} baris.</p>}
+            {result.rows.length > SHOWN && <p className="text-muted-foreground mb-4 text-sm">Menampilkan {SHOWN} dari {result.rows.length} baris.</p>}
 
             {result.removed.length > 0 && (
               <>
                 <h3 className="mb-2 text-lg font-semibold">Dinonaktifkan ({result.removed.length})</h3>
-                <div className="rounded-md border">
+                <div>
                   <Table>
                     <TableHeader>
                       <TableRow>

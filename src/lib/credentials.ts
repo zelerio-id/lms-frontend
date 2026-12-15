@@ -42,7 +42,7 @@ export function credentialBadge(
   today = todayInJakarta(),
 ): BadgeInfo {
   if (status === 'ACTIVE' && isExpired(expiryDate, today)) return { label: 'Kedaluwarsa', variant: 'destructive' };
-  if (status === 'ACTIVE') return { label: CREDENTIAL_STATUS_LABELS.ACTIVE, variant: 'default' };
+  if (status === 'ACTIVE') return { label: CREDENTIAL_STATUS_LABELS.ACTIVE, variant: 'outline' };
   if (status === 'PENDING' && awaiting === 'ENDORSEMENT') return { label: 'Menunggu pengesahan', variant: 'secondary' };
   if (status === 'SUPERSEDED') return { label: CREDENTIAL_STATUS_LABELS.SUPERSEDED, variant: 'outline' };
   if (status === 'SUSPENDED') return { label: CREDENTIAL_STATUS_LABELS.SUSPENDED, variant: 'outline' };

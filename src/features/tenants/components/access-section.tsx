@@ -48,7 +48,7 @@ export function AccessSection({
         {canManage && <GrantRoleDialog tenantId={tenantId} tenantName={tenantName} />}
       </div>
       <ErrorBox error={assignments.error} />
-      <div className="rounded-md border">
+      <div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -80,16 +80,16 @@ export function AccessSection({
                 <TableCell>
                   <div>{assignment.user.name ?? assignment.user.email}</div>
                   {assignment.user.name && (
-                    <div className="text-muted-foreground text-xs">{assignment.user.email}</div>
+                    <div className="text-muted-foreground text-sm">{assignment.user.email}</div>
                   )}
                 </TableCell>
                 <TableCell>
                   <Badge variant="secondary">{roleLabel(assignment.role)}</Badge>
                   {assignment.organisation && (
-                    <div className="text-muted-foreground mt-1 text-xs">{assignment.organisation.name}</div>
+                    <div className="text-muted-foreground mt-1 text-sm">{assignment.organisation.name}</div>
                   )}
                   {accessPeriodText(assignment) && (
-                    <div className="text-muted-foreground mt-1 text-xs">{accessPeriodText(assignment)}</div>
+                    <div className="text-muted-foreground mt-1 text-sm">{accessPeriodText(assignment)}</div>
                   )}
                 </TableCell>
                 <TableCell className="text-muted-foreground">

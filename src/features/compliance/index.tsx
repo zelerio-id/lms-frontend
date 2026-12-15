@@ -8,6 +8,7 @@ import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Pager } from '@/components/pager';
 import { Button } from '@/components/ui/button';
+import { StateBar, StateHeadline, StateLegend } from '@/components/state-bar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canViewTenant } from '@/lib/access';
@@ -32,6 +33,7 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
   const jobs = useComplianceJobs(tenantId, isAdmin);
   const recompute = useRecomputeCompliance(tenantId);
   const expiryRuns = useExpiryRuns(tenantId, isAdmin);
+  const summaryTotal = summary.data ? COMPLIANCE_STATES.reduce((sum, value) => sum + (summary.data?.[value] ?? 0), 0) : 0;
   const rows = list.data?.data ?? [];
   const running = jobs.data?.some((job) => job.status === 'QUEUED' || job.status === 'RUNNING') ?? false;
   const queryClient = useQueryClient();
@@ -44,12 +46,12 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Status kepatuhan</h1>
+        <h1 className="text-lg font-semibold">Status kepatuhan</h1>
       </Header>
       <Main>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Status kepatuhan</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">Status kepatuhan</h2>
             <p className="text-muted-foreground">Apakah tiap pekerja memenuhi matriks kompetensi di site tempatnya ditempatkan.</p>
           </div>
           {isAdmin && (
@@ -64,6 +66,17 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
           )}
         </div>
         <ErrorBox error={list.error ?? recompute.error} />
+        {summary.data && (
+          <div className="mb-8">
+            <StateHeadline counts={summary.data} total={summaryTotal} />
+            {COMPLIANCE_STATES.some((value) => summary.data[value] > 0) && (
+              <>
+                <StateBar counts={summary.data} total={summaryTotal} tall numbers />
+                <StateLegend counts={summary.data} total={summaryTotal} />
+              </>
+            )}
+          </div>
+        )}
         <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Saring status">
           <Button size="sm" variant={state === undefined ? 'default' : 'outline'} aria-pressed={state === undefined} onClick={() => { setState(undefined); setPage(1); }}>
             Semua
@@ -76,7 +89,7 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
           ))}
         </div>
         {isAdmin && (jobs.data?.length ?? 0) > 0 && (
-          <div className="mb-6 rounded-md border p-3">
+          <div className="mb-6 border-2 p-3">
             <h3 className="mb-2 text-sm font-semibold">Perhitungan ulang terbaru</h3>
             <ul className="grid gap-2 text-sm">
               {jobs.data?.slice(0, 3).map((job) => (
@@ -95,9 +108,9 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
           </div>
         )}
         {isAdmin && (expiryRuns.data?.length ?? 0) > 0 && (
-          <div className="mb-6 rounded-md border p-3">
+          <div className="mb-6 border-2 p-3">
             <h3 className="mb-1 text-sm font-semibold">Pemeriksaan harian</h3>
-            <p className="text-muted-foreground mb-2 text-xs">
+            <p className="text-muted-foreground mb-2 text-sm">
               Dijalankan saat hari lokal tiap zona waktu site dimulai, supaya kredensial yang kedaluwarsa langsung memengaruhi status.
             </p>
             <ul className="grid gap-1 text-sm">
@@ -111,7 +124,7 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
             </ul>
           </div>
         )}
-        <div className="rounded-md border">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -142,7 +155,7 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
                     <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: row.person.id }} className="font-medium hover:underline">
                       {row.person.name}
                     </Link>
-                    <div className="text-muted-foreground text-xs">
+                    <div className="text-muted-foreground text-sm">
                       {row.person.workerId} · {row.organisation.name}
                     </div>
                   </TableCell>
@@ -152,7 +165,7 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
                   <TableCell>
                     <StatusBadge state={row.state} />
                   </TableCell>
-                  <TableCell className="text-muted-foreground whitespace-normal text-sm">
+                  <TableCell className="whitespace-normal">
                     {row.reasons.length === 0 ? '—' : row.reasons.map((reason) => <div key={`${reason.requirementId}-${reason.kind}`}>{reasonText(reason)}</div>)}
                   </TableCell>
                 </TableRow>

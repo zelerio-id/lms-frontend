@@ -261,7 +261,7 @@ export function PersonDialog({
                   setPhotoChanged(true);
                 }}
               />
-              <p className="text-muted-foreground text-xs">JPEG, PNG atau WebP. Wajib sebelum kartu QR diterbitkan.</p>
+              <p className="text-muted-foreground text-sm">JPEG, PNG atau WebP. Wajib sebelum kartu QR diterbitkan.</p>
             </div>
             <ErrorBox error={serverError} />
             <DialogFooter>

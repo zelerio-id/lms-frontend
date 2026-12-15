@@ -57,7 +57,7 @@ export function InvitationsSection({
         {canManage && <InviteDialog tenantId={tenantId} tenantName={tenantName} />}
       </div>
       <ErrorBox error={invitations.error} />
-      <div className="rounded-md border">
+      <div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -89,7 +89,7 @@ export function InvitationsSection({
                 <TableCell>
                   <div>{invitation.email}</div>
                   {invitation.invitedBy && (
-                    <div className="text-muted-foreground text-xs">
+                    <div className="text-muted-foreground text-sm">
                       oleh {invitation.invitedBy.name ?? invitation.invitedBy.email}
                     </div>
                   )}
@@ -97,10 +97,10 @@ export function InvitationsSection({
                 <TableCell>
                   <Badge variant="secondary">{roleLabel(invitation.role)}</Badge>
                   {invitation.organisation && (
-                    <div className="text-muted-foreground mt-1 text-xs">{invitation.organisation.name}</div>
+                    <div className="text-muted-foreground mt-1 text-sm">{invitation.organisation.name}</div>
                   )}
                   {accessPeriodText(invitation) && (
-                    <div className="text-muted-foreground mt-1 text-xs">{accessPeriodText(invitation)}</div>
+                    <div className="text-muted-foreground mt-1 text-sm">{accessPeriodText(invitation)}</div>
                   )}
                 </TableCell>
                 <TableCell>

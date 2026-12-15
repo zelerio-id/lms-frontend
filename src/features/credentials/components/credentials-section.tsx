@@ -82,7 +82,7 @@ export function CredentialsSection({
         )}
       </div>
       <ErrorBox error={credentials.error ?? open.error ?? reinstate.error ?? validity.error} />
-      <div className="rounded-md border">
+      <div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -117,14 +117,14 @@ export function CredentialsSection({
                 <TableRow key={row.id}>
                   <TableCell className="max-w-40 break-words whitespace-normal">
                     <span className="font-medium">{row.credentialType.name}</span>
-                    <div className="text-muted-foreground text-xs">aturan versi {row.policyVersion}</div>
+                    <div className="text-muted-foreground text-sm">aturan versi {row.policyVersion}</div>
                     {row.supersedesId && (
-                      <div className="text-muted-foreground text-xs">
+                      <div className="text-muted-foreground text-sm">
                         memperpanjang {previousLabel(byId.get(row.supersedesId))}
                       </div>
                     )}
                     {row.origin && (
-                      <div className="text-muted-foreground text-xs">
+                      <div className="text-muted-foreground text-sm">
                         diselesaikan lewat kursus{' '}
                         <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: row.origin.courseId }} className="underline">
                           {row.origin.courseTitle}
@@ -133,19 +133,19 @@ export function CredentialsSection({
                       </div>
                     )}
                     {row.sopOrigin && (
-                      <div className="text-muted-foreground text-xs">
+                      <div className="text-muted-foreground text-sm">
                         diakui lewat SOP {row.sopOrigin.title} (v{row.sopOrigin.version})
                       </div>
                     )}
                     {row.renewedById && row.status !== 'SUPERSEDED' && (
-                      <div className="text-muted-foreground text-xs">perpanjangan menunggu</div>
+                      <div className="text-muted-foreground text-sm">perpanjangan menunggu</div>
                     )}
                   </TableCell>
                   <TableCell className="max-w-32 break-all whitespace-normal">{row.number ?? '–'}</TableCell>
                   <TableCell className="whitespace-nowrap">{formatDay(row.issueDate)}</TableCell>
                   <TableCell className="whitespace-nowrap">
                     {row.expiryDate ? formatDay(row.expiryDate) : 'Tanpa kedaluwarsa'}
-                    {row.expiryOverridden && <div className="text-muted-foreground text-xs">sesuai dokumen</div>}
+                    {row.expiryOverridden && <div className="text-muted-foreground text-sm">sesuai dokumen</div>}
                   </TableCell>
                   <TableCell className="max-w-48 whitespace-normal">
                     <Badge variant={badge.variant}>{badge.label}</Badge>
@@ -159,7 +159,7 @@ export function CredentialsSection({
                       </div>
                     )}
                     {row.endorsedBy && (
-                      <div className="text-muted-foreground mt-1 text-xs">Disahkan oleh {row.endorsedBy.name}</div>
+                      <div className="text-muted-foreground mt-1 text-sm">Disahkan oleh {row.endorsedBy.name}</div>
                     )}
                   </TableCell>
                   <TableCell>

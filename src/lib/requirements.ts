@@ -7,7 +7,7 @@ export const REQUIREMENT_STATE_LABELS: Record<RequirementState, string> = {
 };
 
 export function requirementBadgeVariant(state: RequirementState): 'default' | 'secondary' | 'outline' {
-  return state === 'IN_FORCE' ? 'default' : state === 'UPCOMING' ? 'secondary' : 'outline';
+  return state === 'UPCOMING' ? 'secondary' : 'outline';
 }
 
 /** Why a Requirement is unmet. */

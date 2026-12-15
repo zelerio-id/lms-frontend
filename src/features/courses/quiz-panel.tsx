@@ -60,7 +60,7 @@ export function QuizPanel({ tenantId, courseId, version, canManage }: { tenantId
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold">Kuis: {quiz.title}</h3>
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground text-sm">
             {quizRulesText(quiz)}
             {quiz.cooldownMinutes > 0 && `, jeda ${quiz.cooldownMinutes} menit`}
             {quiz.drawCount !== null && `, ${quiz.drawCount} soal diundi dari ${quiz.questions.length}`}
@@ -83,16 +83,16 @@ export function QuizPanel({ tenantId, courseId, version, canManage }: { tenantId
       </div>
       <ErrorBox error={remove.error ?? removeQuestion.error} />
       {quiz.questions.length === 0 ? (
-        <p className="text-muted-foreground rounded-md border p-4 text-sm">Belum ada pertanyaan.</p>
+        <p className="text-muted-foreground border-2 p-4 text-sm">Belum ada pertanyaan.</p>
       ) : (
         <ol className="grid gap-2">
           {quiz.questions.map((q, index) => (
-            <li key={q.id} className="rounded-md border p-3">
+            <li key={q.id} className="border-2 p-3">
               <div className="flex items-start gap-2">
                 <span className="text-muted-foreground w-5 text-sm">{index + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{q.text}</p>
-                  <p className="text-muted-foreground text-xs">{QUESTION_KIND_LABELS[q.kind]}</p>
+                  <p className="text-muted-foreground text-sm">{QUESTION_KIND_LABELS[q.kind]}</p>
                   <ul className="mt-1 text-sm">
                     {q.options.map((o) => (
                       <li key={o.id} className={o.correct ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}>
@@ -131,12 +131,12 @@ function Report({ tenantId, courseId, versionId }: { tenantId: string; courseId:
   if (!data) return <ErrorBox error={report.error} />;
   if (data.attempts === 0) return <p className="text-muted-foreground mt-3 text-sm">Belum ada yang mengerjakan kuis ini.</p>;
   return (
-    <div className="mt-4 rounded-md border p-3">
+    <div className="mt-4 border-2 p-3">
       <h4 className="text-sm font-semibold">Laporan kuis</h4>
       <p className="text-sm">
         {data.attempts} percobaan oleh {data.workers} pekerja, {data.passedWorkers} lulus. Tingkat kelulusan {data.passRate}%, nilai rata-rata {data.averageScore}.
       </p>
-      <h5 className="mt-2 text-xs font-semibold">Pertanyaan tersulit</h5>
+      <h5 className="mt-2 text-sm font-semibold">Pertanyaan tersulit</h5>
       <ul className="text-sm">
         {data.hardest.map((q) => (
           <li key={q.questionId}>

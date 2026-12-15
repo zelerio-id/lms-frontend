@@ -55,7 +55,7 @@ export function AttachmentUpload({
         }}
       />
       {value ? (
-        <div className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
+        <div className="flex items-center gap-2 border-2 px-3 py-2 text-sm">
           <FileText className="text-muted-foreground size-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 break-words">
             {value.name} <span className="text-muted-foreground">· {formatBytes(value.sizeBytes)}</span>
@@ -89,7 +89,7 @@ export function AttachmentUpload({
           {upload.isPending ? 'Mengunggah…' : 'Pilih berkas'}
         </Button>
       )}
-      <p className="text-muted-foreground text-xs">PDF, JPEG, PNG, atau WebP, maksimal 10 MB.</p>
+      <p className="text-muted-foreground text-sm">PDF, JPEG, PNG, atau WebP, maksimal 10 MB.</p>
       {problem && (
         <p role="alert" className="text-destructive text-sm">
           {problem}

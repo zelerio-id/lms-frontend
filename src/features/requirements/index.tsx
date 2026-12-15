@@ -37,7 +37,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Matriks kompetensi</h1>
+        <h1 className="text-lg font-semibold">Matriks kompetensi</h1>
       </Header>
       <Main>
         {canManage && (
@@ -52,7 +52,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Matriks kompetensi</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">Matriks kompetensi</h2>
             <p className="text-muted-foreground">Kredensial yang wajib dipegang tiap posisi di tiap site.</p>
           </div>
           <div className="flex gap-2">
@@ -77,7 +77,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
           </div>
         </div>
         <ErrorBox error={list.error ?? update.error} />
-        <div className="rounded-md border">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -108,7 +108,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
                 <TableRow key={row.id} className={row.active ? undefined : 'opacity-60'}>
                   <TableCell className="whitespace-normal">
                     <div className="font-medium">{row.position.name}</div>
-                    <div className="text-muted-foreground text-xs">{narrowingText(row)}</div>
+                    <div className="text-muted-foreground text-sm">{narrowingText(row)}</div>
                   </TableCell>
                   <TableCell>{row.site.name}</TableCell>
                   <TableCell>{row.credentialType.name}</TableCell>

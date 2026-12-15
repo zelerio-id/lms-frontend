@@ -5,7 +5,7 @@ export function ErrorBox({ error }: { error: unknown }) {
   return (
     <p
       role="alert"
-      className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+      className="border-destructive/30 bg-destructive/10 text-destructive border-2 px-3 py-2 text-sm"
     >
       {errorMessage(error)}
     </p>

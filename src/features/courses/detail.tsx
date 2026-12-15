@@ -122,9 +122,9 @@ function VersionPanel({ tenantId, courseId, version, canManage, active }: { tena
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold">
-            Versi {version.version} <Badge variant={draft ? 'secondary' : 'default'}>{VERSION_STATUS_LABELS[version.status]}</Badge>
+            Versi {version.version} <Badge variant={draft ? 'secondary' : 'outline'}>{VERSION_STATUS_LABELS[version.status]}</Badge>
           </h2>
-          {version.publishedAt && <p className="text-muted-foreground text-xs">Terbit {jakartaDay.format(new Date(version.publishedAt))}. Versi ini tidak bisa diubah.</p>}
+          {version.publishedAt && <p className="text-muted-foreground text-sm">Terbit {jakartaDay.format(new Date(version.publishedAt))}. Versi ini tidak bisa diubah.</p>}
           {version.description && <p className="text-muted-foreground mt-1 max-w-2xl text-sm">{version.description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -149,18 +149,18 @@ function VersionPanel({ tenantId, courseId, version, canManage, active }: { tena
       </div>
       <ErrorBox error={publish.error ?? reorder.error ?? remove.error} />
       {version.lessons.length === 0 ? (
-        <p className="text-muted-foreground rounded-md border p-4 text-sm">Belum ada pelajaran.</p>
+        <p className="text-muted-foreground border-2 p-4 text-sm">Belum ada pelajaran.</p>
       ) : (
         <ol className="grid gap-2">
           {version.lessons.map((lesson, index) => {
             const Icon = typeIcon[lesson.type];
             return (
-              <li key={lesson.id} className="flex items-center gap-3 rounded-md border p-3">
+              <li key={lesson.id} className="flex items-center gap-3 border-2 p-3">
                 <span className="text-muted-foreground w-5 text-sm">{index + 1}</span>
                 <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{lesson.title}</p>
-                  <p className="text-muted-foreground text-xs">
+                  <p className="text-muted-foreground text-sm">
                     {LESSON_TYPE_LABELS[lesson.type]}
                     {lesson.attachment && ` · ${lesson.attachment.name} · ${formatBytes(lesson.attachment.sizeBytes)}`}
                     {lesson.type === 'TEXT' && lesson.body && ` · ${lesson.body.length} karakter`}
@@ -299,7 +299,7 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={300}
               />
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm">
                 Pekerja menandai selesai sendiri; aplikasi tidak bisa memastikan video ditonton. YouTube bisa lambat atau terblokir di jaringan site, jadi untuk kursus wajib pakai video unggahan.
               </p>
             </div>
@@ -316,8 +316,8 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
                   upload.mutate(picked, { onSuccess: (a) => setFile({ id: a.id, name: a.name }) });
                 }}
               />
-              {upload.isPending && <p className="text-muted-foreground text-xs">Mengunggah…</p>}
-              {file && !upload.isPending && <p className="text-xs">Berkas: {file.name}</p>}
+              {upload.isPending && <p className="text-muted-foreground text-sm">Mengunggah…</p>}
+              {file && !upload.isPending && <p className="text-sm">Berkas: {file.name}</p>}
             </div>
           )}
           <DialogFooter>
@@ -359,20 +359,20 @@ function AssignDialog({ tenantId, courseId, version, onClose }: { tenantId: stri
         </DialogHeader>
         <ErrorBox error={assign.error ?? people.error} />
         <Input placeholder="Cari ID pekerja atau nama" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari pekerja" />
-        <ul className="max-h-64 overflow-y-auto rounded-md border">
+        <ul className="max-h-64 overflow-y-auto border">
           {rows.map((p) => (
             <li key={p.id}>
               <label className="hover:bg-muted flex cursor-pointer items-center gap-3 px-3 py-2 text-sm">
                 <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id, `${p.name} (${p.workerId})`)} />
-                <span className="font-mono text-xs">{p.workerId}</span>
+                <span className="font-mono text-sm">{p.workerId}</span>
                 <span className="flex-1">{p.name}</span>
-                <span className="text-muted-foreground text-xs">{p.organisation.name}</span>
+                <span className="text-muted-foreground text-sm">{p.organisation.name}</span>
               </label>
             </li>
           ))}
           {rows.length === 0 && <li className="text-muted-foreground p-3 text-sm">{people.isLoading ? 'Memuat…' : 'Tidak ada pekerja.'}</li>}
         </ul>
-        <p className="text-muted-foreground text-xs">{chosen.size} dipilih{chosen.size > 0 && `: ${[...chosen.values()].slice(0, 3).join(', ')}${chosen.size > 3 ? ', …' : ''}`}</p>
+        <p className="text-muted-foreground text-sm">{chosen.size} dipilih{chosen.size > 0 && `: ${[...chosen.values()].slice(0, 3).join(', ')}${chosen.size > 3 ? ', …' : ''}`}</p>
         <DialogFooter>
           <Button
             disabled={chosen.size === 0 || assign.isPending}
@@ -400,7 +400,7 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
     <section>
       <h2 className="mb-2 text-base font-semibold">Peserta</h2>
       <ErrorBox error={list.error} />
-      <div className="overflow-x-auto rounded-md border">
+      <div className="overflow-x-auto border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -422,7 +422,7 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
             ) : (
               rows.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="font-mono text-xs">{row.person.workerId}</TableCell>
+                  <TableCell className="font-mono text-sm">{row.person.workerId}</TableCell>
                   <TableCell>{row.person.name}</TableCell>
                   <TableCell>{row.organisation.name}</TableCell>
                   <TableCell>v{row.version}</TableCell>

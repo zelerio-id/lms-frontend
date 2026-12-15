@@ -27,7 +27,7 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Verifikasi kredensial</h1>
+        <h1 className="text-lg font-semibold">Verifikasi kredensial</h1>
       </Header>
       <Main>
         <Link
@@ -39,14 +39,14 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
           Ringkasan tenant
         </Link>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Verifikasi kredensial</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Verifikasi kredensial</h2>
           <p className="text-muted-foreground">
             Cocokkan data dengan scan dokumen, lalu setujui atau tolak dengan alasan.
             {meta ? ` ${meta.total} menunggu.` : ''}
           </p>
         </div>
         <ErrorBox error={queue.error ?? verify.error ?? open.error} />
-        <div className="rounded-md border">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -83,16 +83,16 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
                     >
                       {row.person.name}
                     </Link>
-                    <div className="text-muted-foreground font-mono text-xs break-all">{row.person.workerId}</div>
+                    <div className="text-muted-foreground font-mono text-sm break-all">{row.person.workerId}</div>
                   </TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal">
                     {row.credentialType.name}
-                    <div className="text-muted-foreground text-xs break-all">{row.number ?? 'tanpa nomor'}</div>
+                    <div className="text-muted-foreground text-sm break-all">{row.number ?? 'tanpa nomor'}</div>
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap xl:table-cell">{formatDay(row.issueDate)}</TableCell>
                   <TableCell className="whitespace-nowrap">
                     {row.expiryDate ? formatDay(row.expiryDate) : 'Tanpa kedaluwarsa'}
-                    {row.expiryOverridden && <div className="text-muted-foreground text-xs">sesuai dokumen</div>}
+                    {row.expiryOverridden && <div className="text-muted-foreground text-sm">sesuai dokumen</div>}
                   </TableCell>
                   <TableCell className="hidden max-w-32 break-words whitespace-normal xl:table-cell">{row.enteredBy?.name ?? 'Sistem (kursus)'}</TableCell>
                   <TableCell>

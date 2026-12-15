@@ -25,7 +25,7 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Pengesahan kredensial</h1>
+        <h1 className="text-lg font-semibold">Pengesahan kredensial</h1>
       </Header>
       <Main>
         <Link
@@ -37,14 +37,14 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
           Pekerja
         </Link>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Pengesahan kredensial</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Pengesahan kredensial</h2>
           <p className="text-muted-foreground">
             Kredensial jenis tertentu baru berlaku setelah disahkan penyetuju.
             {meta ? ` ${meta.total} menunggu.` : ''}
           </p>
         </div>
         <ErrorBox error={queue.error ?? endorse.error ?? open.error} />
-        <div className="rounded-md border">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -80,11 +80,11 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
                     >
                       {row.person.name}
                     </Link>
-                    <div className="text-muted-foreground font-mono text-xs break-all">{row.person.workerId}</div>
+                    <div className="text-muted-foreground font-mono text-sm break-all">{row.person.workerId}</div>
                   </TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal">
                     {row.credentialType.name}
-                    <div className="text-muted-foreground text-xs break-all">{row.number ?? 'tanpa nomor'}</div>
+                    <div className="text-muted-foreground text-sm break-all">{row.number ?? 'tanpa nomor'}</div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {row.expiryDate ? formatDay(row.expiryDate) : 'Tanpa kedaluwarsa'}

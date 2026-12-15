@@ -63,14 +63,14 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">{config.title}</h1>
+        <h1 className="text-lg font-semibold">{config.title}</h1>
       </Header>
       <Main>
         <Link to="/tenants/$tenantId/persons" params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">
           ← Pekerja
         </Link>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">{config.heading}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{config.heading}</h2>
           <p className="text-muted-foreground">{config.intro}</p>
         </div>
 
@@ -136,7 +136,7 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
             {!result.applied && result.counts.error > 0 && importable > 0 && (
               <p className="text-muted-foreground mb-3 text-sm">Baris yang gagal dilewati; baris lainnya tetap diimpor.</p>
             )}
-            <div className="rounded-md border">
+            <div>
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -151,7 +151,7 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
                   {result.rows.slice(0, SHOWN).map((row) => (
                     <TableRow key={row.line}>
                       <TableCell>{row.line}</TableCell>
-                      <TableCell className="font-mono text-xs">{row.cells['Nomor induk']}</TableCell>
+                      <TableCell className="font-mono text-sm">{row.cells['Nomor induk']}</TableCell>
                       <TableCell className="whitespace-normal">{row.cells[config.second.header]}</TableCell>
                       <TableCell>
                         <Badge variant={OUTCOME_VARIANTS[row.outcome]}>{OUTCOME_LABELS[row.outcome]}</Badge>
@@ -169,7 +169,7 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
                 </TableBody>
               </Table>
             </div>
-            {result.rows.length > SHOWN && <p className="text-muted-foreground mt-1 text-xs">Menampilkan {SHOWN} dari {result.rows.length} baris; berkas baris gagal memuat semuanya.</p>}
+            {result.rows.length > SHOWN && <p className="text-muted-foreground mt-1 text-sm">Menampilkan {SHOWN} dari {result.rows.length} baris; berkas baris gagal memuat semuanya.</p>}
           </section>
         )}
       </Main>

@@ -52,7 +52,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
         <p className="text-muted-foreground mb-4 max-w-2xl text-sm">
           Tamu membaca briefing keselamatan dari tautan, lalu mendapat QR harian untuk gerbang. Tidak ada data pekerja atau kredensial yang dibuat; data tamu dihapus otomatis setelah masa simpan.
         </p>
-        <form onSubmit={submit} className="mb-4 grid max-w-2xl gap-3 rounded-md border p-4 sm:grid-cols-2">
+        <form onSubmit={submit} className="mb-4 grid max-w-2xl gap-3 border-2 p-4 sm:grid-cols-2">
           <div className="grid gap-1">
             <Label htmlFor="visit-name">Nama tamu</Label>
             <Input id="visit-name" required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -81,7 +81,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
         </form>
         <ErrorBox error={create.error ?? visits.error ?? relink.error ?? cancel.error} />
         {link && (
-          <div className="bg-muted mb-4 flex flex-wrap items-center gap-2 rounded-md p-3 text-sm" role="status">
+          <div className="bg-muted mb-4 flex flex-wrap items-center gap-2 p-3 text-sm" role="status">
             <span>Kirim tautan ini ke tamu:</span>
             <code className="break-all">{link}</code>
             <Button size="sm" variant="secondary" onClick={() => void copy(link)}>
@@ -89,7 +89,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
             </Button>
           </div>
         )}
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -119,7 +119,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
                   <TableRow key={v.id}>
                     <TableCell>
                       {v.name}
-                      <span className="text-muted-foreground block text-xs">{v.company}</span>
+                      <span className="text-muted-foreground block text-sm">{v.company}</span>
                     </TableCell>
                     <TableCell>{v.hostName}</TableCell>
                     <TableCell>{v.site.name}</TableCell>

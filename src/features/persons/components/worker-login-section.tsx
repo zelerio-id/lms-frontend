@@ -28,10 +28,10 @@ export function WorkerLoginSection({ tenantId, personId, workerId }: { tenantId:
       </h3>
       <ErrorBox error={state.error ?? issue.error ?? unlock.error} />
       {data && (
-        <div className="rounded-md border p-3">
+        <div className="border-2 p-3">
           {data.exists ? (
             <div className="flex flex-wrap items-center gap-2">
-              {data.locked ? <Badge variant="destructive">Terkunci</Badge> : <Badge>Aktif</Badge>}
+              {data.locked ? <Badge variant="destructive">Terkunci</Badge> : <Badge variant="outline">Aktif</Badge>}
               {data.mustChangePin && <Badge variant="outline">Belum ganti PIN</Badge>}
               <span className="text-muted-foreground text-sm">
                 {data.lastLoginAt ? `Terakhir masuk ${timeFormat.format(new Date(data.lastLoginAt))}` : 'Belum pernah masuk'}
@@ -77,13 +77,13 @@ export function WorkerLoginSection({ tenantId, personId, workerId }: { tenantId:
           </DialogHeader>
           {issued && (
             <div className="grid justify-items-center gap-3">
-              <p className="rounded-md border px-6 py-3 font-mono text-3xl tracking-[0.4em]" aria-label="PIN">
+              <p className="border-2 px-6 py-3 font-mono text-3xl tracking-[0.4em]" aria-label="PIN">
                 {issued.pin}
               </p>
               <p className="text-muted-foreground text-center text-sm">
                 ID pekerja: <span className="font-mono">{workerId}</span>
               </p>
-              {link && <p className="text-muted-foreground text-center text-xs break-all">Masuk lewat {link}</p>}
+              {link && <p className="text-muted-foreground text-center text-sm break-all">Masuk lewat {link}</p>}
               <Button
                 type="button"
                 variant="outline"

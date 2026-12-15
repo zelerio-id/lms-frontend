@@ -22,7 +22,7 @@ export function OverduePanel({ tenantId }: { tenantId: string }) {
         <ChoiceSelect aria-label="Site" className="w-48" value={siteId} onChange={setSiteId} emptyLabel="Semua Site" options={(sites.data ?? []).map((s) => ({ value: s.id, label: s.name }))} />
       </div>
       <ErrorBox error={list.error} />
-      <div className="overflow-x-auto rounded-md border">
+      <div className="overflow-x-auto border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -51,7 +51,7 @@ export function OverduePanel({ tenantId }: { tenantId: string }) {
                 <TableRow key={`${r.person.id}-${r.site.id}-${r.credentialType.id}`}>
                   <TableCell>
                     {r.person.name}
-                    <span className="text-muted-foreground block text-xs">{r.person.workerId}</span>
+                    <span className="text-muted-foreground block text-sm">{r.person.workerId}</span>
                   </TableCell>
                   <TableCell>{r.organisation.name}</TableCell>
                   <TableCell>{r.site.name}</TableCell>
@@ -59,7 +59,7 @@ export function OverduePanel({ tenantId }: { tenantId: string }) {
                     <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: r.course.id }} className="underline">
                       {r.course.title}
                     </Link>
-                    <span className="text-muted-foreground block text-xs">{r.reason === 'EXPIRED' ? 'Kedaluwarsa' : 'Belum punya'}</span>
+                    <span className="text-muted-foreground block text-sm">{r.reason === 'EXPIRED' ? 'Kedaluwarsa' : 'Belum punya'}</span>
                   </TableCell>
                   <TableCell>{r.enrolment ? progressText(r.enrolment.lessonsDone, r.enrolment.lessonsTotal) : 'Belum ditugaskan'}</TableCell>
                 </TableRow>

@@ -29,7 +29,7 @@ export function VisitPage({ token }: { token: string }) {
               <section className="grid gap-3">
                 <h2 className="text-base font-semibold">{data.briefing.title}</h2>
                 {data.briefing.lessons.map((lesson) => (
-                  <article key={lesson.title} className="rounded-md border p-3">
+                  <article key={lesson.title} className="border-2 p-3">
                     <h3 className="text-sm font-medium">{lesson.title}</h3>
                     <p className="text-sm whitespace-pre-wrap">{lesson.body}</p>
                   </article>
@@ -44,8 +44,8 @@ export function VisitPage({ token }: { token: string }) {
           {pass && (
             <section className="grid justify-items-center gap-2 text-center">
               <p className="text-sm font-medium">Tunjukkan QR ini di gerbang.</p>
-              <img src={svgDataUrl(pass.qrSvg)} alt="QR tamu" className="size-56 rounded-md bg-white p-2" />
-              <p className="text-muted-foreground text-xs">Berlaku sampai {new Date(pass.expiresAt).toLocaleString('id-ID')}</p>
+              <img src={svgDataUrl(pass.qrSvg)} alt="QR tamu" className="size-56 bg-white p-2" />
+              <p className="text-muted-foreground text-sm">Berlaku sampai {new Date(pass.expiresAt).toLocaleString('id-ID')}</p>
             </section>
           )}
         </>

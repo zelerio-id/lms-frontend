@@ -26,7 +26,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Jenis kredensial</h1>
+        <h1 className="text-lg font-semibold">Jenis kredensial</h1>
       </Header>
       <Main>
         <Link
@@ -43,7 +43,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
           <>
             <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
-                <h2 className="text-2xl font-bold tracking-tight break-words">{type.name}</h2>
+                <h2 className="text-2xl font-semibold tracking-tight break-words">{type.name}</h2>
                 <p className="text-muted-foreground break-words">
                   {categoryLabel(type.category)}
                   {type.issuer && ` · ${type.issuer}`}
@@ -75,7 +75,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
             </div>
 
             {!type.currentPolicy && (
-              <div className="border-destructive/50 bg-destructive/10 mb-4 rounded-md border p-3 text-sm">
+              <div className="border-destructive/50 bg-destructive/10 mb-4 border-2 p-3 text-sm">
                 Jenis ini belum punya aturan masa berlaku yang berlaku, jadi belum bisa dipakai.
               </div>
             )}
@@ -89,7 +89,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
                 </Button>
               )}
             </div>
-            <div className="rounded-md border">
+            <div>
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -119,7 +119,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
                       <TableCell>{policy.graceDays} hari</TableCell>
                       <TableCell className="max-w-48 break-words whitespace-normal">{policy.regulationReference ?? '–'}</TableCell>
                       <TableCell>
-                        <Badge variant={policy.status === 'CURRENT' ? 'default' : 'outline'}>
+                        <Badge variant={policy.status === 'CURRENT' ? 'secondary' : 'outline'}>
                           {POLICY_STATUS_LABELS[policy.status]}
                         </Badge>
                       </TableCell>

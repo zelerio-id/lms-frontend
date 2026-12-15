@@ -25,7 +25,7 @@ export function RulesPanel({ tenantId, course }: { tenantId: string; course: Cou
   const change = (index: number, patch: Partial<Target>) => setTargets((cur) => cur.map((t, i) => (i === index ? { ...t, ...patch } : t)));
 
   return (
-    <section className="mt-6 grid gap-4 rounded-md border p-4">
+    <section className="mt-6 grid gap-4 border-2 p-4">
       <div>
         <h2 className="text-base font-semibold">Lapisan, penugasan otomatis, dan tamu</h2>
         <p className="text-muted-foreground text-sm">Berlaku untuk seluruh versi kursus ini.</p>
@@ -42,7 +42,7 @@ export function RulesPanel({ tenantId, course }: { tenantId: string; course: Cou
       </fieldset>
       <div className="grid gap-2">
         <p className="text-sm font-medium">Tugaskan otomatis saat penempatan baru</p>
-        <p className="text-muted-foreground text-xs">Kosongkan Site atau Posisi untuk "semua". Satu baris kosong berarti semua pekerja.</p>
+        <p className="text-muted-foreground text-sm">Kosongkan Site atau Posisi untuk "semua". Satu baris kosong berarti semua pekerja.</p>
         {targets.map((t, index) => (
           <div key={index} className="flex flex-wrap items-center gap-2">
             <ChoiceSelect aria-label="Site" className="w-48" value={t.siteId} onChange={(siteId) => change(index, { siteId })} emptyLabel="Semua Site" options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />

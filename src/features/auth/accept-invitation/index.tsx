@@ -50,7 +50,7 @@ export function AcceptInvitation({ token }: { token: string }) {
           {!token && (
             <p
               role="alert"
-              className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+              className="border-destructive/30 bg-destructive/10 text-destructive border-2 px-3 py-2 text-sm"
             >
               Tautan undangan tidak lengkap. Buka lagi tautan dari email undanganmu.
             </p>
@@ -66,7 +66,7 @@ export function AcceptInvitation({ token }: { token: string }) {
           {invitation && (
             <>
               <AcceptInvitationForm token={token} email={invitation.email} />
-              <p className="text-muted-foreground mt-3 text-xs">
+              <p className="text-muted-foreground mt-3 text-sm">
                 Undangan berlaku sampai {dateTimeFormat.format(new Date(invitation.expiresAt))}.
               </p>
             </>

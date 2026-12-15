@@ -38,7 +38,7 @@ export function Sops({ tenantId }: { tenantId: string }) {
         </p>
         <NewSop tenantId={tenantId} />
         <ErrorBox error={list.error ?? setActive.error} />
-        <div className="mt-4 overflow-x-auto rounded-md border">
+        <div className="mt-4 overflow-x-auto border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -66,11 +66,11 @@ export function Sops({ tenantId }: { tenantId: string }) {
                 rows.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell>
-                      {s.title} <span className="text-muted-foreground text-xs">v{s.version}</span>
+                      {s.title} <span className="text-muted-foreground text-sm">v{s.version}</span>
                       {!s.active && <Badge variant="outline" className="ml-2">Nonaktif</Badge>}
-                      {s.earns && <span className="text-muted-foreground block text-xs">Memberi kredensial: {s.earns.name}</span>}
+                      {s.earns && <span className="text-muted-foreground block text-sm">Memberi kredensial: {s.earns.name}</span>}
                     </TableCell>
-                    <TableCell className="whitespace-normal text-xs">
+                    <TableCell className="whitespace-normal text-sm">
                       {[s.site?.name, s.position?.name, s.organisation?.name].filter(Boolean).join(' · ') || 'Semua pekerja'}
                     </TableCell>
                     <TableCell>{formatDay(s.dueDate)}</TableCell>
@@ -136,7 +136,7 @@ function NewSop({ tenantId }: { tenantId: string }) {
   };
 
   return (
-    <form onSubmit={submit} className="grid max-w-3xl gap-3 rounded-md border p-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid max-w-3xl gap-3 border-2 p-4 sm:grid-cols-2">
       <div className="grid gap-1">
         <Label htmlFor="sop-title">Judul</Label>
         <Input id="sop-title" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
@@ -180,7 +180,7 @@ function NewVersion({ tenantId, sop, onDone }: { tenantId: string; sop: SopSumma
   const [dueDate, setDueDate] = useState('');
   return (
     <form
-      className="mt-4 grid max-w-xl gap-3 rounded-md border p-4"
+      className="mt-4 grid max-w-xl gap-3 border-2 p-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (!file) return;
@@ -188,7 +188,7 @@ function NewVersion({ tenantId, sop, onDone }: { tenantId: string; sop: SopSumma
       }}
     >
       <h2 className="text-base font-semibold">Versi baru: {sop.title}</h2>
-      <p className="text-muted-foreground text-xs">Semua pekerja dalam sasaran harus mengakui versi ini lagi.</p>
+      <p className="text-muted-foreground text-sm">Semua pekerja dalam sasaran harus mengakui versi ini lagi.</p>
       <div className="grid gap-1">
         <Label htmlFor="ver-due">Batas pengakuan</Label>
         <Input id="ver-due" type="date" required value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
@@ -226,7 +226,7 @@ function Report({ tenantId, sopId }: { tenantId: string; sopId: string }) {
               </li>
             ))}
           </ul>
-          <div className="overflow-x-auto rounded-md border">
+          <div className="overflow-x-auto border">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -239,7 +239,7 @@ function Report({ tenantId, sopId }: { tenantId: string; sopId: string }) {
                 {data.rows.map((r) => (
                   <TableRow key={r.person.id}>
                     <TableCell>
-                      {r.person.name} <span className="text-muted-foreground text-xs">{r.person.workerId}</span>
+                      {r.person.name} <span className="text-muted-foreground text-sm">{r.person.workerId}</span>
                     </TableCell>
                     <TableCell>{r.organisation.name}</TableCell>
                     <TableCell>

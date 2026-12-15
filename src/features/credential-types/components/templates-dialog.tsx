@@ -55,7 +55,7 @@ export function TemplatesDialog({ tenantId, open, onClose }: { tenantId: string;
         <ul className="grid gap-2">
           {rows.map((row) => (
             <li key={row.key}>
-              <label className="flex items-start gap-3 rounded-md border p-3 text-sm">
+              <label className="flex items-start gap-3 border-2 p-3 text-sm">
                 <input
                   type="checkbox"
                   className="mt-1"

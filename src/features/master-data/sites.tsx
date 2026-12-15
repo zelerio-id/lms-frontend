@@ -78,7 +78,7 @@ export function Sites({ tenantId }: { tenantId: string }) {
       }
     >
       <ErrorBox error={sites.error ?? areas.error} />
-      <div className="rounded-md border">
+      <div>
         <Table>
           <TableHeader>
             <TableRow>

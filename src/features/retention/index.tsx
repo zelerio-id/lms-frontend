@@ -28,7 +28,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
         </p>
         <RetentionSetting tenantId={tenantId} />
         <ErrorBox error={list.error} />
-        <div className="mt-6 overflow-x-auto rounded-md border">
+        <div className="mt-6 overflow-x-auto border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -55,7 +55,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
               ) : (
                 rows.map((row) => (
                   <TableRow key={row.personId}>
-                    <TableCell className="font-mono text-xs">{row.workerId}</TableCell>
+                    <TableCell className="font-mono text-sm">{row.workerId}</TableCell>
                     <TableCell>
                       <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: row.personId }} className="hover:underline">
                         {row.name}
@@ -64,7 +64,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
                     <TableCell>{row.organisation}</TableCell>
                     <TableCell>
                       {row.since}
-                      <span className="text-muted-foreground block text-xs">{row.hasEngagements ? 'penempatan terakhir berakhir' : 'terdaftar, belum ditempatkan'}</span>
+                      <span className="text-muted-foreground block text-sm">{row.hasEngagements ? 'penempatan terakhir berakhir' : 'terdaftar, belum ditempatkan'}</span>
                     </TableCell>
                     <TableCell>{row.pastSince}</TableCell>
                   </TableRow>
@@ -74,7 +74,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
           </Table>
         </div>
         {meta && meta.totalPages > 1 && <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
-        {meta && <p className="text-muted-foreground mt-2 text-xs">{meta.total} pekerja ditandai (per halaman {RETENTION_PAGE_SIZE}).</p>}
+        {meta && <p className="text-muted-foreground mt-2 text-sm">{meta.total} pekerja ditandai (per halaman {RETENTION_PAGE_SIZE}).</p>}
       </Main>
     </>
   );
@@ -101,7 +101,7 @@ function RetentionSetting({ tenantId }: { tenantId: string }) {
         }}
       >
         <div className="grid gap-1">
-          <label htmlFor="retention-years" className="text-muted-foreground text-xs">
+          <label htmlFor="retention-years" className="text-muted-foreground text-sm">
             Tahun setelah penempatan berakhir (1–50)
           </label>
           <Input id="retention-years" type="number" min={1} max={50} value={value} onChange={(event) => setValue(event.target.value)} className="w-28" />

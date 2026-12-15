@@ -48,10 +48,10 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
       </h3>
       <ErrorBox error={state.error ?? issue.error ?? replace.error ?? revoke.error ?? pdf.error} />
       {data && (
-        <div className="rounded-md border p-3">
+        <div className="border-2 p-3">
           {data.card ? (
             <div className="flex flex-wrap items-center gap-2">
-              <Badge>Aktif</Badge>
+              <Badge variant="outline">Aktif</Badge>
               <span className="text-muted-foreground text-sm">
                 Diterbitkan {timeFormat.format(new Date(data.card.issuedAt))} oleh {data.card.issuedBy.name}
               </span>
@@ -89,7 +89,7 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
             </div>
           )}
           {data.history.length > 0 && (
-            <ul className="text-muted-foreground mt-3 grid gap-1 text-xs">
+            <ul className="text-muted-foreground mt-3 grid gap-1 text-sm">
               {data.history.map((card) => (
                 <li key={card.id}>
                   Dicabut {card.revokedAt ? timeFormat.format(new Date(card.revokedAt)) : ''}
@@ -111,8 +111,8 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
           </DialogHeader>
           {issued && (
             <div className="grid justify-items-center gap-3">
-              <img src={svgDataUrl(issued.qrSvg)} alt="Kode QR kartu" width={192} height={192} className="rounded-md border bg-white" />
-              <a href={issued.verifyUrl} target="_blank" rel="noreferrer" className="text-muted-foreground inline-flex items-center gap-1 text-xs break-all underline">
+              <img src={svgDataUrl(issued.qrSvg)} alt="Kode QR kartu" width={192} height={192} className="border bg-white" />
+              <a href={issued.verifyUrl} target="_blank" rel="noreferrer" className="text-muted-foreground inline-flex items-center gap-1 text-sm break-all underline">
                 <ExternalLink className="size-3" aria-hidden />
                 Buka halaman verifikasi
               </a>

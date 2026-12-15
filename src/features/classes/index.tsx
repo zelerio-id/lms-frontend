@@ -53,23 +53,23 @@ export function Classes({ tenantId }: { tenantId: string }) {
         <ErrorBox error={list.error ?? cancel.error} />
         <ul className="mt-4 grid gap-2">
           {list.isLoading && <Skeleton className="h-16 w-full" />}
-          {!list.isLoading && rows.length === 0 && <li className="text-muted-foreground rounded-md border p-4 text-center text-sm">Belum ada kelas.</li>}
+          {!list.isLoading && rows.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">Belum ada kelas.</li>}
           {rows.map((c) => (
-            <li key={c.id} className="grid gap-2 rounded-md border p-3 text-sm">
+            <li key={c.id} className="grid gap-2 border-2 p-3 text-sm">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">
                     {c.title}
                     {c.cancelledAt && <Badge variant="outline" className="ml-2">Dibatalkan</Badge>}
                   </p>
-                  <p className="text-muted-foreground text-xs">
+                  <p className="text-muted-foreground text-sm">
                     {c.site.name}
                     {c.credentialType && ` · memberi ${c.credentialType.name}`}
                   </p>
                 </div>
-                <p className="text-muted-foreground text-xs">{when(c.startsAt)}</p>
+                <p className="text-muted-foreground text-sm">{when(c.startsAt)}</p>
               </div>
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm">
                 Oleh {c.instructor.name} · {c.enrolled}/{c.capacity} peserta · hadir {c.attended} · lulus {c.passed}
               </p>
               <div className="flex gap-2">
@@ -113,7 +113,7 @@ function NewClass({ tenantId }: { tenantId: string }) {
     );
   };
   return (
-    <form onSubmit={submit} className="grid max-w-3xl gap-3 rounded-md border p-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid max-w-3xl gap-3 border-2 p-4 sm:grid-cols-2">
       <div className="grid gap-1">
         <Label htmlFor="class-title">Judul kelas</Label>
         <Input id="class-title" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
@@ -222,7 +222,7 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
         </form>
       )}
       {open && isAdmin && (
-        <div className="grid gap-2 rounded-md border p-3">
+        <div className="grid gap-2 border-2 p-3">
           <p className="text-sm font-medium">Tambah peserta</p>
           <div className="flex flex-wrap items-center gap-2">
             <Input aria-label="Cari pekerja" placeholder="Cari nama atau ID" className="w-64" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -241,7 +241,7 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
             <ul className="grid gap-1 text-sm">
               {(people.data?.data ?? []).slice(0, 8).map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-2">
-                  <span>{p.name} <span className="text-muted-foreground text-xs">{p.workerId}</span></span>
+                  <span>{p.name} <span className="text-muted-foreground text-sm">{p.workerId}</span></span>
                   <Button size="sm" variant="ghost" disabled={enrol.isPending} onClick={() => enrol.mutate([p.id])}>
                     Tambah
                   </Button>
@@ -252,14 +252,14 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
         </div>
       )}
       <ul className="grid gap-2">
-        {data.roster.length === 0 && <li className="text-muted-foreground rounded-md border p-4 text-center text-sm">Belum ada peserta.</li>}
+        {data.roster.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">Belum ada peserta.</li>}
         {data.roster.map((r) => (
-          <li key={r.person.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+          <li key={r.person.id} className="flex flex-wrap items-center justify-between gap-2 border-2 p-3 text-sm">
             <div>
               <p className="font-medium">
-                {r.person.name} <span className="text-muted-foreground text-xs">{r.person.workerId}</span>
+                {r.person.name} <span className="text-muted-foreground text-sm">{r.person.workerId}</span>
               </p>
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm">
                 {r.organisation.name} · {OUTCOME_LABELS[r.outcome]}
                 {r.attendedVia && ` (via ${r.attendedVia === 'QR' ? 'QR' : 'ID pekerja'})`}
               </p>

@@ -61,14 +61,14 @@ export function Assessments({ tenantId }: { tenantId: string }) {
 
 function Row({ a }: { a: Assessment }) {
   return (
-    <li className="rounded-md border p-3 text-sm">
+    <li className="border-2 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>
-          {a.person.name} <span className="text-muted-foreground text-xs">{a.person.workerId}</span> · {a.credentialType.name} · {a.site.name}
+          {a.person.name} <span className="text-muted-foreground text-sm">{a.person.workerId}</span> · {a.credentialType.name} · {a.site.name}
         </span>
-        <Badge variant={a.outcome === 'PASSED' ? 'default' : 'destructive'}>{a.outcome === 'PASSED' ? 'Lulus' : 'Belum lulus'}</Badge>
+        <Badge variant={a.outcome === 'PASSED' ? 'outline' : 'destructive'}>{a.outcome === 'PASSED' ? 'Lulus' : 'Belum lulus'}</Badge>
       </div>
-      <p className="text-muted-foreground text-xs">
+      <p className="text-muted-foreground text-sm">
         {when(a.assessedAt)} · asesor {a.assessor.name}
       </p>
       {a.toRedo.length > 0 && (
@@ -145,7 +145,7 @@ function SignForm({ tenantId }: { tenantId: string }) {
     return <p className="text-muted-foreground text-sm">Anda belum diberi wewenang menilai. Minta admin tenant menambahkannya.</p>;
   }
   return (
-    <form onSubmit={submit} className="grid max-w-2xl gap-4 rounded-md border p-4">
+    <form onSubmit={submit} className="grid max-w-2xl gap-4 border-2 p-4">
       <h2 className="text-base font-semibold">Nilai pekerja</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1">
@@ -164,7 +164,7 @@ function SignForm({ tenantId }: { tenantId: string }) {
       {template.isSuccess && template.data === null && <p className="text-muted-foreground text-sm">Kredensial ini belum punya daftar periksa.</p>}
       <ul className="grid gap-3">
         {items.map((item, i) => (
-          <li key={item.text} className="grid gap-1 rounded-md border p-3">
+          <li key={item.text} className="grid gap-1 border-2 p-3">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="size-5" checked={markOf(i).passed} onChange={(e) => setMarks({ ...marks, [i]: { ...markOf(i), passed: e.target.checked } })} />
               <span>
@@ -227,14 +227,14 @@ function AdminPanels({ tenantId }: { tenantId: string }) {
     <>
       <section className="grid max-w-2xl gap-3">
         <h2 className="text-base font-semibold">Daftar periksa</h2>
-        <form onSubmit={save} className="grid gap-3 rounded-md border p-4">
+        <form onSubmit={save} className="grid gap-3 border-2 p-4">
           <div className="grid gap-1">
             <Label htmlFor="tpl-type">Kredensial</Label>
             <ChoiceSelect id="tpl-type" value={activeType} onChange={setTypeId} options={(types.data ?? []).map((t) => ({ value: t.id, label: t.name }))} />
           </div>
           <div className="grid gap-1">
             <Label htmlFor="tpl-items">Butir (satu per baris; awali dengan ! bila kritis)</Label>
-            <textarea id="tpl-items" rows={6} className="border-input bg-background rounded-md border p-2 text-sm" value={text} onChange={(e) => setDraft({ key, text: e.target.value, passMark })} />
+            <textarea id="tpl-items" rows={6} className="border-input bg-background border-2 p-2 text-sm" value={text} onChange={(e) => setDraft({ key, text: e.target.value, passMark })} />
           </div>
           <div className="grid gap-1">
             <Label htmlFor="tpl-mark">Nilai lulus (%)</Label>
@@ -276,7 +276,7 @@ function AdminPanels({ tenantId }: { tenantId: string }) {
         <ErrorBox error={authorise.error ?? deauthorise.error ?? auths.error} />
         <ul className="grid gap-1 text-sm">
           {(auths.data ?? []).map((a) => (
-            <li key={a.id} className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">
+            <li key={a.id} className="flex items-center justify-between gap-2 border-2 px-3 py-2">
               <span>{a.assessor.name} · {a.credentialType.name} · {a.site?.name ?? 'Semua Site'}</span>
               <Button size="sm" variant="ghost" onClick={() => deauthorise.mutate(a.id)}>Cabut</Button>
             </li>

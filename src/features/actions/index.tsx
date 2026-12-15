@@ -3,6 +3,7 @@ import { useActions, type ActionCredential } from '@/api/actions';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
+import { Deadline, Figure, SectionTitle } from '@/components/data-parts';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -10,31 +11,22 @@ import { formatDay } from '@/lib/credentials';
 
 const AWAITING_LABELS = { VERIFICATION: 'Menunggu verifikasi', ENDORSEMENT: 'Menunggu pengesahan' } as const;
 
-function daysText(daysLeft: number | null): string {
-  if (daysLeft === null) return '';
-  if (daysLeft < 0) return `${-daysLeft} hari lalu`;
-  if (daysLeft === 0) return 'hari ini';
-  return `${daysLeft} hari lagi`;
-}
-
 function PersonLink({ tenantId, person }: { tenantId: string; person: ActionCredential['person'] }) {
   return (
     <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: person.id }} className="font-medium hover:underline">
       {person.name}
-      <span className="text-muted-foreground ml-2 font-mono text-xs font-normal">{person.workerId}</span>
+      <span className="text-muted-foreground ml-2 font-mono text-sm font-normal">{person.workerId}</span>
     </Link>
   );
 }
 
 function Section({ title, hint, total, shown, children }: { title: string; hint?: string; total: number; shown: number; children: React.ReactNode }) {
   return (
-    <section className="mb-8" aria-labelledby={`h-${title}`}>
-      <h3 id={`h-${title}`} className="mb-1 text-lg font-semibold">
-        {title} <span className="text-muted-foreground text-base font-normal">({total})</span>
-      </h3>
-      {hint && <p className="text-muted-foreground mb-2 text-sm">{hint}</p>}
-      <div className="rounded-md border">{children}</div>
-      {total > shown && <p className="text-muted-foreground mt-1 text-xs">Menampilkan {shown} dari {total}.</p>}
+    <section className="mb-10">
+      <SectionTitle title={title} count={total} />
+      {hint && <p className="text-muted-foreground mb-1 text-base">{hint}</p>}
+      <div>{children}</div>
+      {total > shown && <p className="text-muted-foreground mt-1 text-sm">Menampilkan {shown} dari {total}.</p>}
     </section>
   );
 }
@@ -47,7 +39,7 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
           <TableHead>Pekerja</TableHead>
           <TableHead>Organisasi</TableHead>
           <TableHead>Kredensial</TableHead>
-          <TableHead>{showAwaiting ? 'Menunggu' : 'Kedaluwarsa'}</TableHead>
+          <TableHead className="text-right">{showAwaiting ? 'Menunggu' : 'Masa berlaku'}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -67,18 +59,16 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
             <TableCell className="whitespace-normal">
               {item.credentialType.name}
               {item.course && (
-                <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: item.course.id }} className="text-muted-foreground block text-xs underline">
+                <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: item.course.id }} className="text-muted-foreground block text-sm underline">
                   Kursus: {item.course.title}
                 </Link>
               )}
             </TableCell>
-            <TableCell className="whitespace-nowrap">
+            <TableCell className="text-right whitespace-nowrap">
               {showAwaiting && item.awaiting ? (
                 <Badge variant="outline">{AWAITING_LABELS[item.awaiting]}</Badge>
               ) : item.expiryDate ? (
-                <>
-                  {formatDay(item.expiryDate)} <span className="text-muted-foreground">({daysText(item.daysLeft)})</span>
-                </>
+                <Deadline date={item.expiryDate} />
               ) : (
                 '–'
               )}
@@ -94,33 +84,49 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
 export function ActionsPage({ tenantId }: { tenantId: string }) {
   const actions = useActions(tenantId);
   const data = actions.data;
+  const waiting = data ? [data.pending.total > 0 && `${data.pending.total} kredensial`, data.dispensations.total > 0 && `${data.dispensations.total} dispensasi`, data.sops.total > 0 && `${data.sops.total} SOP lewat batas`].filter(Boolean) : [];
   const empty = data && data.expiring.total + data.expired.total + data.pending.total + data.dispensations.total + data.sops.total === 0;
 
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Perlu tindakan</h1>
+        <h1 className="text-lg font-semibold">Perlu tindakan</h1>
       </Header>
       <Main>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Perlu tindakan</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Perlu tindakan</h2>
           <p className="text-muted-foreground">
             Kredensial yang segera atau sudah kedaluwarsa dan yang menunggu proses. Daftar yang sama dikirim lewat email tiap pagi, hanya bila ada isinya.
           </p>
         </div>
         <ErrorBox error={actions.error} />
         {actions.isPending && <Skeleton className="h-32 w-full" />}
-        {empty && <p className="text-muted-foreground rounded-md border p-6 text-center">Tidak ada yang perlu ditindaklanjuti hari ini.</p>}
+        {empty && <p className="text-muted-foreground border-2 p-6 text-center">Tidak ada yang perlu ditindaklanjuti hari ini.</p>}
         {data && !empty && (
           <>
+            <div className="mb-8">
+              <p className="text-3xl leading-tight font-semibold">
+                {data.expired.total > 0 ? (
+                  <>
+                    <span className="text-destructive">{data.expired.total}</span> kredensial sudah kedaluwarsa
+                    {data.expiring.total > 0 ? `, ${data.expiring.total} segera kedaluwarsa.` : '.'}
+                  </>
+                ) : data.expiring.total > 0 ? (
+                  `${data.expiring.total} kredensial segera kedaluwarsa.`
+                ) : (
+                  'Tidak ada kredensial kedaluwarsa.'
+                )}
+              </p>
+              {waiting.length > 0 && <p className="text-muted-foreground mt-1 text-lg">Menunggu proses: {waiting.join(', ')}.</p>}
+            </div>
             {data.byOrganisation && data.byOrganisation.length > 0 && (
               <Section title="Ringkasan per kontraktor" total={data.byOrganisation.length} shown={data.byOrganisation.length}>
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Organisasi</TableHead>
+                      <TableHead className="text-right">Sudah kedaluwarsa</TableHead>
                       <TableHead className="text-right">Segera kedaluwarsa</TableHead>
-                      <TableHead className="text-right">Kedaluwarsa</TableHead>
                       <TableHead className="text-right">Menunggu</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -128,15 +134,24 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                     {data.byOrganisation.map((row) => (
                       <TableRow key={row.organisation.id}>
                         <TableCell>{row.organisation.name}</TableCell>
-                        <TableCell className="text-right">{row.expiring}</TableCell>
-                        <TableCell className="text-right">{row.expired}</TableCell>
-                        <TableCell className="text-right">{row.pending}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          <Figure value={row.expired} alert />
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          <Figure value={row.expiring} />
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          <Figure value={row.pending} />
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </Section>
             )}
+            <Section title="Sudah kedaluwarsa" total={data.expired.total} shown={data.expired.items.length}>
+              <CredentialTable tenantId={tenantId} items={data.expired.items} />
+            </Section>
             <Section
               title="Segera kedaluwarsa"
               hint="Masuk ambang pengingat dari aturan masa berlaku tiap kredensial."
@@ -144,9 +159,6 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
               shown={data.expiring.items.length}
             >
               <CredentialTable tenantId={tenantId} items={data.expiring.items} />
-            </Section>
-            <Section title="Sudah kedaluwarsa" total={data.expired.total} shown={data.expired.items.length}>
-              <CredentialTable tenantId={tenantId} items={data.expired.items} />
             </Section>
             <Section title="Menunggu verifikasi atau pengesahan" total={data.pending.total} shown={data.pending.items.length}>
               <CredentialTable tenantId={tenantId} items={data.pending.items} showAwaiting />
@@ -176,7 +188,9 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                       <TableCell className="whitespace-normal">
                         {item.title} v{item.version}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">{formatDay(item.dueDate)}</TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <Deadline date={item.dueDate} />
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -214,7 +228,7 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                   ))}
                 </TableBody>
               </Table>
-              <p className="text-muted-foreground p-2 text-xs">
+              <p className="text-muted-foreground p-2 text-sm">
                 Keputusan diambil di halaman{' '}
                 <Link to="/tenants/$tenantId/dispensations" params={{ tenantId }} className="underline">
                   Dispensasi

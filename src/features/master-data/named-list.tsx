@@ -71,7 +71,7 @@ export function NamedList({
       }
     >
       <ErrorBox error={list.error} />
-      <div className="rounded-md border">
+      <div>
         <Table>
           <TableHeader>
             <TableRow>

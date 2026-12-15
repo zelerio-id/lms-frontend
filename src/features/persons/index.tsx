@@ -48,7 +48,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Pekerja</h1>
+        <h1 className="text-lg font-semibold">Pekerja</h1>
       </Header>
       <Main>
         {canViewTenant(user, tenantId) && (
@@ -63,7 +63,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Pekerja</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">Pekerja</h2>
             <p className="text-muted-foreground">Karyawan dan pekerja kontraktor beserta penempatannya.</p>
           </div>
           {canManage && (
@@ -99,7 +99,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
           />
         </div>
         <ErrorBox error={persons.error} />
-        <div className="rounded-md border">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -131,7 +131,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
                   <TableCell className="max-w-36 font-mono text-sm break-all whitespace-normal">{person.workerId}</TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal sm:max-w-xs">
                     <div className="flex items-center gap-2">
-                      <PersonAvatar name={person.name} photoUrl={photos.data?.[person.id]} className="size-8 shrink-0 text-xs" />
+                      <PersonAvatar name={person.name} photoUrl={photos.data?.[person.id]} className="size-8 shrink-0 text-sm" />
                       <Link
                         to="/tenants/$tenantId/persons/$personId"
                         params={{ tenantId, personId: person.id }}

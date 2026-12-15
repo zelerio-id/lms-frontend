@@ -53,7 +53,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Tenant</h1>
+        <h1 className="text-lg font-semibold">Tenant</h1>
       </Header>
       <Main>
         {platformAdmin && (
@@ -69,7 +69,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
         <div className="mb-6">
           {tenant.data ? (
             <>
-              <h2 className="text-2xl font-bold tracking-tight">{tenant.data.name}</h2>
+              <h2 className="text-2xl font-semibold tracking-tight">{tenant.data.name}</h2>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="text-muted-foreground font-mono text-sm">{tenant.data.slug}</span>
                 <Badge variant={tenant.data.active ? 'secondary' : 'outline'}>
@@ -109,7 +109,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           Setiap perubahan tercatat permanen dan tidak bisa diubah atau dihapus.
         </p>
         <ErrorBox error={events.error} />
-        <div className="rounded-md border">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -143,7 +143,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                   <TableCell>
                     <div>{auditActionLabel(event.action)}</div>
                     {auditEventDetail(event) && (
-                      <div className="text-muted-foreground text-xs">{auditEventDetail(event)}</div>
+                      <div className="text-muted-foreground text-sm">{auditEventDetail(event)}</div>
                     )}
                   </TableCell>
                   <TableCell>
@@ -151,13 +151,13 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                       <>
                         <div>{event.actor.name ?? event.actor.email}</div>
                         {event.actor.name && (
-                          <div className="text-muted-foreground text-xs">{event.actor.email}</div>
+                          <div className="text-muted-foreground text-sm">{event.actor.email}</div>
                         )}
                       </>
                     ) : event.actorPerson ? (
                       <>
                         <div>{event.actorPerson.name}</div>
-                        <div className="text-muted-foreground text-xs">Pekerja {event.actorPerson.workerId}</div>
+                        <div className="text-muted-foreground text-sm">Pekerja {event.actorPerson.workerId}</div>
                       </>
                     ) : (
                       <span className="text-muted-foreground">Sistem</span>

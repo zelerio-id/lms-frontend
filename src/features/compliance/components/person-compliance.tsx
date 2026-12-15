@@ -26,7 +26,7 @@ export function PersonCompliance({ tenantId, personId }: { tenantId: string; per
     const live = liveDispensation(dispensations.data ?? [], requirementId, todayInJakarta());
     if (live) {
       return (
-        <span className="px-2 text-xs font-medium">
+        <span className="px-2 text-sm font-medium">
           {live.status === 'PENDING' ? 'Dispensasi menunggu persetujuan' : `Dispensasi disetujui, mulai ${formatDay(live.startDate)}`}
         </span>
       );
@@ -47,13 +47,13 @@ export function PersonCompliance({ tenantId, personId }: { tenantId: string; per
       )}
       <ul className="grid gap-3">
         {rows.map((row) => (
-          <li key={row.engagementId} className="rounded-md border p-3">
+          <li key={row.engagementId} className="border-2 p-3">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge state={row.state} />
               <span className="text-sm font-medium">
                 {row.position.name} · {row.site.name}
               </span>
-              <span className="text-muted-foreground text-xs">{row.organisation.name}</span>
+              <span className="text-muted-foreground text-sm">{row.organisation.name}</span>
             </div>
             {row.reasons.length > 0 ? (
               <ul className="text-muted-foreground mt-2 list-disc pl-5 text-sm">

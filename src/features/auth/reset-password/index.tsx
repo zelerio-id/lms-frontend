@@ -31,7 +31,7 @@ export function ResetPassword({ token }: { token: string }) {
           {!token && (
             <p
               role="alert"
-              className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+              className="border-destructive/30 bg-destructive/10 text-destructive border-2 px-3 py-2 text-sm"
             >
               Tautan tidak lengkap. Buka lagi tautan dari email, atau minta tautan baru.
             </p>

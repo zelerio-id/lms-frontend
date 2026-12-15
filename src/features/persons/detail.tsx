@@ -42,7 +42,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">{data?.name ?? 'Pekerja'}</h1>
+        <h1 className="text-lg font-semibold">{data?.name ?? 'Pekerja'}</h1>
       </Header>
       <Main>
         <Link
@@ -61,7 +61,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
               <div className="flex min-w-0 items-center gap-4">
                 <PersonAvatar name={data.name} photoUrl={photoUrl.data} className="size-16 text-xl" />
                 <div className="min-w-0">
-                  <h2 className="text-2xl font-bold tracking-tight break-words">{data.name}</h2>
+                  <h2 className="text-2xl font-semibold tracking-tight break-words">{data.name}</h2>
                   <p className="text-muted-foreground font-mono text-sm break-all">{data.workerId}</p>
                 </div>
               </div>
@@ -107,7 +107,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                 </Button>
               )}
             </div>
-            <div className="rounded-md border">
+            <div>
               <Table>
                 <TableHeader>
                   <TableRow>

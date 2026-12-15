@@ -46,11 +46,11 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Dispensasi</h1>
+        <h1 className="text-lg font-semibold">Dispensasi</h1>
       </Header>
       <Main>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Dispensasi</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Dispensasi</h2>
           <p className="text-muted-foreground">
             Izin sementara untuk pekerja yang belum memenuhi satu aturan matriks. Diajukan admin, diputuskan penyetuju.
           </p>
@@ -66,7 +66,7 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
             </Button>
           ))}
         </div>
-        <div className="rounded-md border">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -101,11 +101,11 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
                       <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: row.person.id }} className="font-medium hover:underline">
                         {row.person.name}
                       </Link>
-                      <div className="text-muted-foreground font-mono text-xs break-all">{row.person.workerId}</div>
+                      <div className="text-muted-foreground font-mono text-sm break-all">{row.person.workerId}</div>
                     </TableCell>
                     <TableCell className="max-w-44 break-words whitespace-normal">
                       {row.requirement.credentialType.name}
-                      <div className="text-muted-foreground text-xs">
+                      <div className="text-muted-foreground text-sm">
                         {row.requirement.position.name} · {row.site.name}
                       </div>
                     </TableCell>
@@ -114,12 +114,12 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
                     </TableCell>
                     <TableCell className="max-w-56 break-words whitespace-normal">
                       {row.reason}
-                      <div className="text-muted-foreground text-xs">Diajukan {row.requestedBy.name}</div>
-                      {row.decisionReason && <div className="text-muted-foreground text-xs">Ditolak: {row.decisionReason}</div>}
-                      {row.withdrawnReason && <div className="text-muted-foreground text-xs">Dicabut: {row.withdrawnReason}</div>}
+                      <div className="text-muted-foreground text-sm">Diajukan {row.requestedBy.name}</div>
+                      {row.decisionReason && <div className="text-muted-foreground text-sm">Ditolak: {row.decisionReason}</div>}
+                      {row.withdrawnReason && <div className="text-muted-foreground text-sm">Dicabut: {row.withdrawnReason}</div>}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={row.inForce ? 'default' : row.status === 'PENDING' ? 'secondary' : 'outline'}>
+                      <Badge variant={row.inForce ? 'outline' : row.status === 'PENDING' ? 'secondary' : 'outline'}>
                         {dispensationStatusLabel(row.status, row.inForce)}
                       </Badge>
                     </TableCell>
@@ -184,7 +184,7 @@ function MaxDaysSetting({ tenantId }: { tenantId: string }) {
         }}
       >
         <div className="grid gap-1">
-          <label htmlFor="max-days" className="text-muted-foreground text-xs">
+          <label htmlFor="max-days" className="text-muted-foreground text-sm">
             Hari (1–365)
           </label>
           <Input id="max-days" type="number" min={1} max={365} value={value} onChange={(event) => setValue(event.target.value)} className="w-28" />

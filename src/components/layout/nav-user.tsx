@@ -32,8 +32,8 @@ export function initials(user: Pick<User, 'name' | 'email'>): string {
 function UserLabel({ user }: { user: User }) {
   return (
     <>
-      <Avatar className="size-8 rounded-lg">
-        <AvatarFallback className="rounded-lg">{initials(user)}</AvatarFallback>
+      <Avatar className="size-8 ">
+        <AvatarFallback className="">{initials(user)}</AvatarFallback>
       </Avatar>
       <div className="grid flex-1 text-start text-sm leading-tight">
         <span className="truncate font-semibold">{user.name ?? user.email}</span>
@@ -68,7 +68,7 @@ export function NavUser({ user }: { user: User }) {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 "
             side={isMobile ? 'bottom' : 'right'}
             align="end"
             sideOffset={4}

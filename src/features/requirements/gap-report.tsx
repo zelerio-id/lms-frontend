@@ -5,7 +5,7 @@ import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Pager } from '@/components/pager';
-import { Badge } from '@/components/ui/badge';
+import { Figure, SectionTitle } from '@/components/data-parts';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -20,7 +20,10 @@ export function GapReport({ tenantId }: { tenantId: string }) {
   const [page, setPage] = useState(1);
   const summary = useGapSummary(tenantId, { by });
   const lines = useGapLines(tenantId, { page });
-  const groups = summary.data?.groups ?? [];
+  const groups = [...(summary.data?.groups ?? [])].sort((a, b) => b.gaps - a.gaps || b.personsWithGaps - a.personsWithGaps || a.name.localeCompare(b.name));
+  const largestGap = Math.max(1, ...groups.map((group) => group.gaps));
+  const totalGaps = groups.reduce((sum, group) => sum + group.gaps, 0);
+  const totalPersons = groups.reduce((sum, group) => sum + group.personsWithGaps, 0);
   const items = lines.data?.data ?? [];
 
   const row = (group: GapGroupRow) => (
@@ -34,21 +37,36 @@ export function GapReport({ tenantId }: { tenantId: string }) {
           group.name
         )}
       </TableCell>
-      <TableCell>{group.engagements}</TableCell>
-      <TableCell>{group.personsWithGaps}</TableCell>
-      <TableCell>{group.gaps > 0 ? <Badge variant="destructive">{group.gaps}</Badge> : 0}</TableCell>
-      <TableCell>{group.upcoming > 0 ? <Badge variant="secondary">{group.upcoming}</Badge> : 0}</TableCell>
+      <TableCell className="w-[30%]">
+        <div className="flex items-center gap-3">
+          <div className="flex-1">
+            <div className="bg-destructive h-4" style={{ width: `${(group.gaps / largestGap) * 100}%` }} />
+          </div>
+          <span className="w-8 text-right tabular-nums">
+            <Figure value={group.gaps} alert />
+          </span>
+        </div>
+      </TableCell>
+      <TableCell className="text-right tabular-nums">
+        <Figure value={group.personsWithGaps} />
+      </TableCell>
+      <TableCell className="text-right tabular-nums">
+        <Figure value={group.engagements} />
+      </TableCell>
+      <TableCell className="text-right tabular-nums">
+        <Figure value={group.upcoming} />
+      </TableCell>
     </TableRow>
   );
 
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Laporan gap</h1>
+        <h1 className="text-lg font-semibold">Laporan gap</h1>
       </Header>
       <Main>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Laporan gap</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Laporan gap</h2>
           <p className="text-muted-foreground">
             Kredensial wajib yang belum dipegang pekerja yang sedang ditempatkan. Aturan yang belum berlaku ("akan wajib") tidak dihitung sebagai gap.
           </p>
@@ -61,20 +79,31 @@ export function GapReport({ tenantId }: { tenantId: string }) {
           ))}
         </div>
         <ErrorBox error={summary.error ?? lines.error} />
+        {summary.data && (
+          <p className="mb-6 text-3xl leading-tight font-semibold">
+            {totalGaps === 0 ? (
+              'Tidak ada gap kredensial.'
+            ) : (
+              <>
+                <span className="text-destructive">{totalGaps}</span> kredensial wajib belum terpenuhi, pada {totalPersons} pekerja.
+              </>
+            )}
+          </p>
+        )}
         {!!summary.data?.notEvaluated && (
           <p className="text-muted-foreground mb-3 text-sm">
             {summary.data.notEvaluated} aturan dipersempit ke area atau kelas unit dan belum bisa dievaluasi.
           </p>
         )}
-        <div className="mb-8 rounded-md border">
+        <div className="mb-8 border">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{GAP_GROUP_LABELS[by]}</TableHead>
-                <TableHead>Penempatan</TableHead>
-                <TableHead>Pekerja ber-gap</TableHead>
                 <TableHead>Gap</TableHead>
-                <TableHead>Akan wajib</TableHead>
+                <TableHead className="text-right">Pekerja ber-gap</TableHead>
+                <TableHead className="text-right">Penempatan</TableHead>
+                <TableHead className="text-right">Akan wajib</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -96,8 +125,8 @@ export function GapReport({ tenantId }: { tenantId: string }) {
             </TableBody>
           </Table>
         </div>
-        <h3 className="mb-2 text-lg font-semibold">Rincian</h3>
-        <div className="rounded-md border">
+        <SectionTitle title="Rincian" />
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -122,7 +151,7 @@ export function GapReport({ tenantId }: { tenantId: string }) {
                     <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: line.person.id }} className="font-medium hover:underline">
                       {line.person.name}
                     </Link>
-                    <div className="text-muted-foreground text-xs">{line.person.workerId}</div>
+                    <div className="text-muted-foreground text-sm">{line.person.workerId}</div>
                   </TableCell>
                   <TableCell className="whitespace-normal">{line.organisation.name}</TableCell>
                   <TableCell className="whitespace-normal">
@@ -131,9 +160,9 @@ export function GapReport({ tenantId }: { tenantId: string }) {
                   <TableCell>{line.credentialType.name}</TableCell>
                   <TableCell className="space-x-1 whitespace-normal">
                     {line.kind === 'UPCOMING' ? (
-                      <Badge variant="secondary">Akan wajib {formatDay(line.requirementEffectiveDate)}</Badge>
+                      <span className="text-muted-foreground">Akan wajib {formatDay(line.requirementEffectiveDate)}</span>
                     ) : (
-                      <Badge variant="destructive">{GAP_REASON_LABELS[line.reason]}</Badge>
+                      <span className="font-medium">{GAP_REASON_LABELS[line.reason]}</span>
                     )}
                   </TableCell>
                 </TableRow>

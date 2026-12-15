@@ -24,7 +24,7 @@ export function PageShell({
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">{title}</h1>
+        <h1 className="text-lg font-semibold">{title}</h1>
       </Header>
       <Main>
         {canViewTenant(user, tenantId) && (
@@ -39,7 +39,7 @@ export function PageShell({
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
             <p className="text-muted-foreground">{description}</p>
           </div>
           {action}

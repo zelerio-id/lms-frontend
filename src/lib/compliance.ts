@@ -1,3 +1,5 @@
+import { CircleCheck, CircleX, FileCheck2, Hourglass, type LucideIcon } from 'lucide-react';
+
 export type ComplianceState = 'COMPLIANT' | 'EXPIRING' | 'DISPENSED' | 'NON_COMPLIANT';
 export type ReasonKind = 'MISSING' | 'PENDING' | 'SUSPENDED' | 'EXPIRED' | 'EXPIRING' | 'DISPENSED';
 
@@ -11,12 +13,24 @@ export const COMPLIANCE_STATE_LABELS: Record<ComplianceState, string> = {
 /** Worst first, the order the lists use. */
 export const COMPLIANCE_STATES: ComplianceState[] = ['NON_COMPLIANT', 'DISPENSED', 'EXPIRING', 'COMPLIANT'];
 
-/** Green, green with a warning, yellow, red (PRD R8). */
+/**
+ * One palette for every status: colour directs the eye. Red is the only loud
+ * colour and means "may not work"; the two ambers warn; compliant is a calm
+ * pale green. The text colour is the one that reads on its own fill.
+ */
 export const COMPLIANCE_STATE_CLASSES: Record<ComplianceState, string> = {
-  COMPLIANT: 'border-transparent bg-emerald-600 text-white',
-  EXPIRING: 'border-transparent bg-emerald-600/20 text-emerald-700 ring-1 ring-amber-500 dark:text-emerald-300',
-  DISPENSED: 'border-transparent bg-amber-500 text-black',
-  NON_COMPLIANT: 'border-transparent bg-destructive text-white',
+  COMPLIANT: 'bg-emerald-200 text-emerald-950 dark:bg-emerald-900 dark:text-emerald-50',
+  EXPIRING: 'bg-amber-300 text-amber-950 dark:bg-amber-400',
+  DISPENSED: 'bg-orange-400 text-black',
+  NON_COMPLIANT: 'bg-destructive text-white dark:text-black',
+};
+
+/** An icon goes with every colour, so colour is never the only signal. */
+export const COMPLIANCE_STATE_ICONS: Record<ComplianceState, LucideIcon> = {
+  COMPLIANT: CircleCheck,
+  EXPIRING: Hourglass,
+  DISPENSED: FileCheck2,
+  NON_COMPLIANT: CircleX,
 };
 
 const dayFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' });

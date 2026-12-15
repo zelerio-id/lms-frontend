@@ -14,7 +14,7 @@ export function AppTitle({ tenantName }: { tenantName?: string | null }) {
       <SidebarMenuItem>
         <SidebarMenuButton size="lg" asChild>
           <Link to="/" onClick={() => setOpenMobile(false)}>
-            <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
+            <img src="/icon.svg" alt="" className="size-8 " />
             <div className="grid flex-1 text-start text-sm leading-tight">
               <span className="truncate font-semibold">LMS</span>
               <span className="text-sidebar-foreground/75 truncate text-sm">

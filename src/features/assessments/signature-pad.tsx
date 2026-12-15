@@ -64,7 +64,7 @@ export function SignaturePad({ label, onChange }: { label: string; onChange: (fi
         width={600}
         height={220}
         aria-label={label}
-        className="w-full max-w-md touch-none rounded-md border bg-white"
+        className="w-full max-w-md touch-none border bg-white"
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
