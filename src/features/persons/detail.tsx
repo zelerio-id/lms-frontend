@@ -42,7 +42,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">{data?.name ?? 'Pekerja'}</h1>
+        <h1 className="text-xl font-semibold">{data?.name ?? 'Pekerja'}</h1>
       </Header>
       <Main>
         <Link

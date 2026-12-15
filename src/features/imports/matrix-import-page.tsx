@@ -32,14 +32,13 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Impor matriks kompetensi</h1>
+        <h1 className="text-xl font-semibold">Impor matriks kompetensi</h1>
       </Header>
       <Main>
         <Link to="/tenants/$tenantId/competency-matrix" params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">
           ← Matriks kompetensi
         </Link>
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Impor matriks kompetensi</h2>
           <p className="text-muted-foreground">
             Unduh matriks yang berlaku, ubah di Excel, lalu impor kembali. Periksa dulu: pratinjau menunjukkan aturan yang ditambah, diubah, dan dinonaktifkan sebelum disimpan. Status kepatuhan pekerja dihitung ulang setelah impor.
           </p>

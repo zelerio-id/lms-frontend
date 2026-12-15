@@ -19,20 +19,14 @@ export function Dashboard() {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Dashboard</h1>
+        <h1 className="text-xl font-semibold">Dashboard</h1>
       </Header>
       <Main>
-        <div className="mb-6">
-          <h2 className="text-3xl font-semibold tracking-tight">Ringkasan kepatuhan</h2>
-          <p className="text-muted-foreground mt-1 text-lg">
-            Selamat datang{me.data?.name ? `, ${me.data.name}` : ''}.
-          </p>
-        </div>
+        <h2 className="sr-only">Ringkasan kepatuhan</h2>
         <ErrorBox error={me.error} />
         {tenantsWhere(me.data, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']).map((tenant) => (
           <section key={tenant.id} className="mb-12">
-            <h3 className="text-muted-foreground mb-4 text-lg font-medium">{tenant.name}</h3>
-            <ComplianceDashboard tenantId={tenant.id} />
+            <ComplianceDashboard tenantId={tenant.id} tenantName={tenant.name} />
           </section>
         ))}
         {me.data && (

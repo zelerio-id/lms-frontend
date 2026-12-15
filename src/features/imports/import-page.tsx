@@ -63,7 +63,7 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">{config.title}</h1>
+        <h1 className="text-xl font-semibold">{config.title}</h1>
       </Header>
       <Main>
         <Link to="/tenants/$tenantId/persons" params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">

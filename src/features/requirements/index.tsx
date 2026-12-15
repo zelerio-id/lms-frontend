@@ -37,7 +37,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Matriks kompetensi</h1>
+        <h1 className="text-xl font-semibold">Matriks kompetensi</h1>
       </Header>
       <Main>
         {canManage && (
@@ -52,7 +52,6 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Matriks kompetensi</h2>
             <p className="text-muted-foreground">Kredensial yang wajib dipegang tiap posisi di tiap site.</p>
           </div>
           <div className="flex gap-2">

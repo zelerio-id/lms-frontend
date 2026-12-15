@@ -46,11 +46,10 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Dispensasi</h1>
+        <h1 className="text-xl font-semibold">Dispensasi</h1>
       </Header>
       <Main>
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Dispensasi</h2>
           <p className="text-muted-foreground">
             Izin sementara untuk pekerja yang belum memenuhi satu aturan matriks. Diajukan admin, diputuskan penyetuju.
           </p>

@@ -25,7 +25,7 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Pengesahan kredensial</h1>
+        <h1 className="text-xl font-semibold">Pengesahan kredensial</h1>
       </Header>
       <Main>
         <Link
@@ -37,7 +37,6 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
           Pekerja
         </Link>
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Pengesahan kredensial</h2>
           <p className="text-muted-foreground">
             Kredensial jenis tertentu baru berlaku setelah disahkan penyetuju.
             {meta ? ` ${meta.total} menunggu.` : ''}

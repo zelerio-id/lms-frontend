@@ -65,10 +65,10 @@ function GroupTable({ title, rows, label }: { title: string; rows: DashboardGrou
 
 function FilterSelect({ label, value, onChange, options }: { label: string; value: string | undefined; onChange: (value: string | undefined) => void; options: { id: string; name: string }[] }) {
   return (
-    <div className="grid gap-1">
-      <span className="text-sm font-medium">{label}</span>
+    <div className="flex items-center gap-2">
+      <span className="text-muted-foreground text-base">{label}</span>
       <Select value={value ?? ALL} onValueChange={(next) => onChange(next === ALL ? undefined : next)}>
-        <SelectTrigger className="w-56" aria-label={label}>
+        <SelectTrigger size="sm" className="w-44" aria-label={label}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -94,7 +94,7 @@ function PersonLink({ tenantId, person }: { tenantId: string; person: { id: stri
 }
 
 /** The compliance dashboard of a Tenant (PRD R11): the headline, the split by status, by Site, Contractor and Position, plus what needs attention. */
-export function ComplianceDashboard({ tenantId }: { tenantId: string }) {
+export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string; tenantName: string }) {
   const [filters, setFilters] = useState<DashboardFilters>({});
   const dashboard = useDashboard(tenantId, filters);
   const sites = useMasterData(tenantId, 'sites');
@@ -106,7 +106,9 @@ export function ComplianceDashboard({ tenantId }: { tenantId: string }) {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end gap-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h3 className="text-muted-foreground text-base font-medium">{tenantName}</h3>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <FilterSelect label="Site" value={filters.siteId} onChange={set('siteId')} options={(sites.data ?? []).map((s) => ({ id: s.id, name: s.name }))} />
         <FilterSelect
           label="Kontraktor"
@@ -115,6 +117,7 @@ export function ComplianceDashboard({ tenantId }: { tenantId: string }) {
           options={(organisations.data ?? []).map((o) => ({ id: o.id, name: o.name }))}
         />
         <FilterSelect label="Posisi" value={filters.positionId} onChange={set('positionId')} options={(positions.data ?? []).map((p) => ({ id: p.id, name: p.name }))} />
+        </div>
       </div>
       <ErrorBox error={dashboard.error} />
       {dashboard.isPending && <Skeleton className="h-48 w-full" />}
@@ -122,7 +125,7 @@ export function ComplianceDashboard({ tenantId }: { tenantId: string }) {
         <>
           <StateHeadline counts={data.counts} total={data.total} />
           {data.total > 0 && (
-            <div className="mb-12">
+            <div className="mb-8">
               <StateBar counts={data.counts} total={data.total} tall numbers />
               <StateLegend counts={data.counts} total={data.total} />
             </div>

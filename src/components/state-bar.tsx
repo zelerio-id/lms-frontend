@@ -10,7 +10,7 @@ const percent = (n: number, total: number) => (total === 0 ? 0 : Math.round((n /
 export function StateBar({ counts, total, tall, scale = 1, numbers }: { counts: StateCounts; total: number; tall?: boolean; scale?: number; numbers?: boolean }) {
   return (
     <div
-      className={`flex overflow-hidden ${tall ? 'h-10' : 'h-5'}`}
+      className={`flex overflow-hidden ${tall ? 'h-9' : 'h-5'}`}
       style={{ width: `${Math.max(scale, 0.04) * 100}%` }}
       role="img"
       aria-label={COMPLIANCE_STATES.map((s) => `${COMPLIANCE_STATE_LABELS[s]} ${counts[s]}`).join(', ')}
@@ -34,7 +34,7 @@ export function StateBar({ counts, total, tall, scale = 1, numbers }: { counts: 
 /** The key of the bar and the figures it stands for, each with its swatch, icon and word. */
 export function StateLegend({ counts, total }: { counts: StateCounts; total: number }) {
   return (
-    <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
       {COMPLIANCE_STATES.map((state) => {
         const Icon = COMPLIANCE_STATE_ICONS[state];
         const value = counts[state];
@@ -46,7 +46,7 @@ export function StateLegend({ counts, total }: { counts: StateCounts; total: num
               <Icon className="size-4 shrink-0" aria-hidden />
               {COMPLIANCE_STATE_LABELS[state]}
             </dt>
-            <dd className={`ml-auto tabular-nums ${loud ? 'text-destructive text-3xl font-semibold' : 'text-2xl'}`}>
+            <dd className={`ml-auto tabular-nums ${loud ? 'text-destructive text-2xl font-semibold' : 'text-2xl'}`}>
               {value}
               <span className="text-muted-foreground ml-1.5 text-base">{percent(value, total)}%</span>
             </dd>
@@ -62,8 +62,8 @@ export function StateHeadline({ counts, total }: { counts: StateCounts; total: n
   const bad = counts.NON_COMPLIANT;
   const notes = [counts.DISPENSED > 0 && `${counts.DISPENSED} bekerja dengan dispensasi`, counts.EXPIRING > 0 && `${counts.EXPIRING} segera kedaluwarsa`].filter(Boolean);
   return (
-    <div className="mb-6">
-      <p className="text-3xl leading-tight font-semibold">
+    <div className="mb-4">
+      <p className="text-[1.75rem] leading-tight font-semibold">
         {total === 0 ? (
           'Belum ada pekerja yang ditempatkan.'
         ) : bad === 0 ? (

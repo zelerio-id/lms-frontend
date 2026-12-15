@@ -68,7 +68,7 @@ export function Organisations({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Organisasi</h1>
+        <h1 className="text-xl font-semibold">Organisasi</h1>
       </Header>
       <Main>
         {canViewTenant(user, tenantId) && (
@@ -83,7 +83,6 @@ export function Organisations({ tenantId }: { tenantId: string }) {
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Organisasi</h2>
             <p className="text-muted-foreground">
               {manageAll
                 ? `Pemegang IUP ${tenantName}, kontraktornya, dan subkontraktor di bawahnya.`

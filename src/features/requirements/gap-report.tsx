@@ -62,11 +62,10 @@ export function GapReport({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Laporan gap</h1>
+        <h1 className="text-xl font-semibold">Laporan gap</h1>
       </Header>
       <Main>
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Laporan gap</h2>
           <p className="text-muted-foreground">
             Kredensial wajib yang belum dipegang pekerja yang sedang ditempatkan. Aturan yang belum berlaku ("akan wajib") tidak dihitung sebagai gap.
           </p>
@@ -80,7 +79,7 @@ export function GapReport({ tenantId }: { tenantId: string }) {
         </div>
         <ErrorBox error={summary.error ?? lines.error} />
         {summary.data && (
-          <p className="mb-6 text-3xl leading-tight font-semibold">
+          <p className="mb-6 text-[1.75rem] leading-tight font-semibold">
             {totalGaps === 0 ? (
               'Tidak ada gap kredensial.'
             ) : (

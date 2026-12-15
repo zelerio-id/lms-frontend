@@ -19,7 +19,7 @@ export function VisitPage({ token }: { token: string }) {
       {data && (
         <>
           <div>
-            <h1 className="text-lg font-semibold">Selamat datang, {data.name}</h1>
+            <h1 className="text-xl font-semibold">Selamat datang, {data.name}</h1>
             <p className="text-muted-foreground text-sm">
               {data.company} · {data.siteName} · {formatDay(data.visitDate)} · tamu {data.hostName}
             </p>

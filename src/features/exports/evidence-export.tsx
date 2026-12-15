@@ -36,11 +36,10 @@ export function EvidenceExport({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Ekspor bukti audit</h1>
+        <h1 className="text-xl font-semibold">Ekspor bukti audit</h1>
       </Header>
       <Main>
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Ekspor bukti audit</h2>
           <p className="text-muted-foreground">
             Satu berkas Excel dengan lembar pekerja, kredensial, riwayat, dan dispensasi, sesuai cakupan dan periode di bawah. Setiap unduhan tercatat di catatan audit.
           </p>

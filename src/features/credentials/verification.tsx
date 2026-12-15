@@ -27,7 +27,7 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Verifikasi kredensial</h1>
+        <h1 className="text-xl font-semibold">Verifikasi kredensial</h1>
       </Header>
       <Main>
         <Link

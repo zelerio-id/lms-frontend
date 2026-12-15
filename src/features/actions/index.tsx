@@ -90,11 +90,10 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Perlu tindakan</h1>
+        <h1 className="text-xl font-semibold">Perlu tindakan</h1>
       </Header>
       <Main>
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Perlu tindakan</h2>
           <p className="text-muted-foreground">
             Kredensial yang segera atau sudah kedaluwarsa dan yang menunggu proses. Daftar yang sama dikirim lewat email tiap pagi, hanya bila ada isinya.
           </p>
@@ -105,7 +104,7 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
         {data && !empty && (
           <>
             <div className="mb-8">
-              <p className="text-3xl leading-tight font-semibold">
+              <p className="text-[1.75rem] leading-tight font-semibold">
                 {data.expired.total > 0 ? (
                   <>
                     <span className="text-destructive">{data.expired.total}</span> kredensial sudah kedaluwarsa

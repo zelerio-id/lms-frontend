@@ -27,7 +27,7 @@ export function Courses({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header>
-        <h1 className="text-lg font-semibold">Kursus</h1>
+        <h1 className="text-xl font-semibold">Kursus</h1>
       </Header>
       <Main>
         <div className="mb-4 flex items-start justify-between gap-4">

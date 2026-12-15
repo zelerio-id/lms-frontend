@@ -46,7 +46,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header>
-        <h1 className="text-lg font-semibold">Tamu</h1>
+        <h1 className="text-xl font-semibold">Tamu</h1>
       </Header>
       <Main>
         <p className="text-muted-foreground mb-4 max-w-2xl text-sm">

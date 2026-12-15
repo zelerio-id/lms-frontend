@@ -37,7 +37,7 @@ export function Assessments({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header>
-        <h1 className="text-lg font-semibold">Asesmen praktik (VOC)</h1>
+        <h1 className="text-xl font-semibold">Asesmen praktik (VOC)</h1>
       </Header>
       <Main>
         <div className="grid gap-8">

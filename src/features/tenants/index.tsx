@@ -29,12 +29,11 @@ export function Tenants() {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Tenant</h1>
+        <h1 className="text-xl font-semibold">Tenant</h1>
       </Header>
       <Main>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Tenant</h2>
             <p className="text-muted-foreground">Klien platform. Data tiap tenant terpisah dari tenant lain.</p>
           </div>
           <CreateTenantDialog />

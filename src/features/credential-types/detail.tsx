@@ -26,7 +26,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Jenis kredensial</h1>
+        <h1 className="text-xl font-semibold">Jenis kredensial</h1>
       </Header>
       <Main>
         <Link

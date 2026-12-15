@@ -46,12 +46,11 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Status kepatuhan</h1>
+        <h1 className="text-xl font-semibold">Status kepatuhan</h1>
       </Header>
       <Main>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Status kepatuhan</h2>
             <p className="text-muted-foreground">Apakah tiap pekerja memenuhi matriks kompetensi di site tempatnya ditempatkan.</p>
           </div>
           {isAdmin && (

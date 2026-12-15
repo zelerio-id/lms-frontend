@@ -61,7 +61,7 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
   return (
     <>
       <Header>
-        <h1 className="text-lg font-semibold">{version.data?.title ?? 'Kursus'}</h1>
+        <h1 className="text-xl font-semibold">{version.data?.title ?? 'Kursus'}</h1>
       </Header>
       <Main>
         <ErrorBox error={course.error ?? version.error ?? setActive.error ?? start.error} />

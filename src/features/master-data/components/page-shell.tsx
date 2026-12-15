@@ -24,7 +24,7 @@ export function PageShell({
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">{title}</h1>
+        <h1 className="text-xl font-semibold">{title}</h1>
       </Header>
       <Main>
         {canViewTenant(user, tenantId) && (

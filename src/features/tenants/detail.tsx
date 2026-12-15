@@ -53,7 +53,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-lg font-semibold">Tenant</h1>
+        <h1 className="text-xl font-semibold">Tenant</h1>
       </Header>
       <Main>
         {platformAdmin && (
