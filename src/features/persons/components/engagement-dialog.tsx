@@ -20,19 +20,21 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Isi tanggal.');
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t('persons.placement.validation.date'));
 const schema = z
   .object({
-    organisationId: z.string().min(1, 'Pilih organisasi.'),
-    siteId: z.string().min(1, 'Pilih site.'),
-    positionId: z.string().min(1, 'Pilih posisi.'),
+    organisationId: z.string().min(1, t('persons.placement.validation.organisation')),
+    siteId: z.string().min(1, t('persons.placement.validation.site')),
+    positionId: z.string().min(1, t('persons.placement.validation.position')),
     startDate: date,
-    endDate: z.string().refine((value) => value === '' || /^\d{4}-\d{2}-\d{2}$/.test(value), 'Tanggal tidak valid.'),
+    endDate: z.string().refine((value) => value === '' || /^\d{4}-\d{2}-\d{2}$/.test(value), t('persons.placement.validation.dateInvalid')),
   })
   .refine((values) => values.endDate === '' || values.endDate >= values.startDate, {
     path: ['endDate'],
-    message: 'Tanggal selesai sebelum tanggal mulai.',
+    message: t('persons.placement.validation.endBeforeStart'),
   });
 type Values = z.infer<typeof schema>;
 
@@ -54,6 +56,7 @@ export function EngagementDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const organisations = useOrganisations(tenantId);
   const sites = useMasterData(tenantId, 'sites');
   const positions = useMasterData(tenantId, 'positions');
@@ -105,7 +108,7 @@ export function EngagementDialog({
     if (engagement) {
       update.mutate(
         { id: engagement.id, positionId: values.positionId, startDate: values.startDate, endDate },
-        done('Penempatan diubah.'),
+        done(t('persons.placement.changed')),
       );
     } else {
       create.mutate(
@@ -116,7 +119,7 @@ export function EngagementDialog({
           startDate: values.startDate,
           endDate,
         },
-        done('Penempatan ditambahkan.'),
+        done(t('persons.placement.added')),
       );
     }
   }
@@ -144,7 +147,7 @@ export function EngagementDialog({
               {options.map((option) => (
                 <SelectItem key={option.id} value={option.id}>
                   {option.name}
-                  {option.active === false && ' (nonaktif)'}
+                  {option.active === false && ` ${t('common.inactive')}`}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -159,31 +162,31 @@ export function EngagementDialog({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{engagement ? 'Ubah penempatan' : 'Tambah penempatan'}</DialogTitle>
+          <DialogTitle>{engagement ? t('persons.placement.editTitle') : t('persons.placement.addTitle')}</DialogTitle>
           <DialogDescription>
             {engagement
-              ? 'Organisasi dan site tidak bisa diubah. Buat penempatan baru untuk pindah.'
-              : 'Menempatkan pekerja di organisasi, site dan posisi untuk satu periode.'}
+              ? t('persons.placement.editHint')
+              : t('persons.placement.addHint')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(submit)} className="grid gap-4">
             {select(
               'organisationId',
-              'Organisasi',
-              'Pilih organisasi',
+              t('common.fields.organisation'),
+              t('persons.placement.chooseOrganisation'),
               engagement ? [{ ...engagement.organisation }] : activeOrganisations,
               !!engagement,
             )}
-            {select('siteId', 'Site', 'Pilih site', engagement ? [{ ...engagement.site }] : activeSites, !!engagement)}
-            {select('positionId', 'Posisi', 'Pilih posisi', positionChoices)}
+            {select('siteId', t('common.fields.site'), t('persons.placement.chooseSite'), engagement ? [{ ...engagement.site }] : activeSites, !!engagement)}
+            {select('positionId', t('common.fields.position'), t('persons.placement.choosePosition'), positionChoices)}
             <div className="grid grid-cols-2 gap-3">
               <FormField
                 control={form.control}
                 name="startDate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mulai</FormLabel>
+                    <FormLabel>{t('persons.placement.start')}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -196,7 +199,7 @@ export function EngagementDialog({
                 name="endDate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Selesai (opsional)</FormLabel>
+                    <FormLabel>{t('persons.placement.endOptional')}</FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
                     </FormControl>
@@ -205,14 +208,14 @@ export function EngagementDialog({
                 )}
               />
             </div>
-            <FormDescription>Kedua tanggal ikut dihitung. Kosongkan tanggal selesai jika belum diketahui.</FormDescription>
+            <FormDescription>{t('persons.placement.datesHint')}</FormDescription>
             <ErrorBox error={serverError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending ? 'Menyimpan…' : 'Simpan'}
+                {pending ? t('common.actions.saving') : t('common.actions.save')}
               </Button>
             </DialogFooter>
           </form>

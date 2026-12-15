@@ -6,25 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from 'react-i18next';
 
 export type DecisionKind = 'reject' | 'withdraw';
-
-const TEXT: Record<DecisionKind, { title: string; hint: string; confirm: string; busy: string; done: string }> = {
-  reject: {
-    title: 'Tolak dispensasi',
-    hint: 'Alasan ini terlihat oleh pengaju.',
-    confirm: 'Tolak',
-    busy: 'Menolak…',
-    done: 'Dispensasi ditolak.',
-  },
-  withdraw: {
-    title: 'Cabut dispensasi',
-    hint: 'Pekerja kembali ke status sebenarnya segera setelah dicabut.',
-    confirm: 'Cabut',
-    busy: 'Mencabut…',
-    done: 'Dispensasi dicabut.',
-  },
-};
 
 /** Asks for the mandatory reason of a rejection or an early withdrawal. */
 export function DispensationDecisionDialog({
@@ -38,10 +22,17 @@ export function DispensationDecisionDialog({
   dispensation: Dispensation | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const reject = useReasonedDispensation(tenantId, 'reject');
   const withdraw = useReasonedDispensation(tenantId, 'withdraw');
   const action = kind === 'reject' ? reject : withdraw;
-  const text = TEXT[kind];
+  const text = {
+    title: t(`dispensations.decision.${kind}.title`),
+    hint: t(`dispensations.decision.${kind}.hint`),
+    confirm: t(`dispensations.decision.${kind}.confirm`),
+    busy: t(`dispensations.decision.${kind}.busy`),
+    done: t(`dispensations.decision.${kind}.done`),
+  };
   const [reason, setReason] = useState('');
   const trimmed = reason.trim();
 
@@ -57,19 +48,19 @@ export function DispensationDecisionDialog({
         <DialogHeader>
           <DialogTitle>{text.title}</DialogTitle>
           <DialogDescription>
-            {dispensation && `${dispensation.requirement.credentialType.name} milik ${dispensation.person.name}. `}
+            {dispensation && `${t('dispensations.decision.of', { credential: dispensation.requirement.credentialType.name, name: dispensation.person.name })} `}
             {text.hint}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
-          <Label htmlFor="decision-reason">Alasan</Label>
-          <Textarea id="decision-reason" value={reason} maxLength={500} placeholder="Tulis alasannya" onChange={(event) => setReason(event.target.value)} />
-          {reason.length > 0 && trimmed.length < 3 && <p className="text-destructive text-sm">Alasan minimal 3 karakter.</p>}
+          <Label htmlFor="decision-reason">{t('dispensations.decision.reason')}</Label>
+          <Textarea id="decision-reason" value={reason} maxLength={500} placeholder={t('dispensations.decision.placeholder')} onChange={(event) => setReason(event.target.value)} />
+          {reason.length > 0 && trimmed.length < 3 && <p className="text-destructive text-sm">{t('dispensations.decision.tooShort')}</p>}
         </div>
         <ErrorBox error={action.error} />
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Batal
+            {t('common.actions.cancel')}
           </Button>
           <Button
             type="button"

@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { todayInJakarta } from '@/lib/credentials';
 import { dispensationDays } from '@/lib/dispensations';
+import { useTranslation } from 'react-i18next';
 
 export interface DispensationTarget {
   personId: string;
@@ -27,6 +28,7 @@ export function DispensationRequestDialog({
   target: DispensationTarget | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const create = useCreateDispensation(tenantId);
   const settings = useDispensationSettings(tenantId);
   const [reason, setReason] = useState('');
@@ -49,37 +51,37 @@ export function DispensationRequestDialog({
     <Dialog open={target !== null} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Ajukan dispensasi</DialogTitle>
+          <DialogTitle>{t('dispensations.request.title')}</DialogTitle>
           <DialogDescription>
-            {target && `${target.credentialTypeName} milik ${target.personName}. `}
-            Selama berlaku, pekerja tampil kuning (Dispensasi) dan bukan hijau. Penyetuju yang memutuskan.
+            {target && `${t('dispensations.decision.of', { credential: target.credentialTypeName, name: target.personName })} `}
+            {t('dispensations.request.hint')}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="dispensation-reason">Alasan</Label>
-            <Textarea id="dispensation-reason" value={reason} maxLength={500} placeholder="Mis. sertifikat sedang diperpanjang" onChange={(event) => setReason(event.target.value)} />
+            <Label htmlFor="dispensation-reason">{t('dispensations.request.reason')}</Label>
+            <Textarea id="dispensation-reason" value={reason} maxLength={500} placeholder={t('dispensations.request.reasonPlaceholder')} onChange={(event) => setReason(event.target.value)} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-2">
-              <Label htmlFor="dispensation-start">Mulai</Label>
+              <Label htmlFor="dispensation-start">{t('dispensations.request.start')}</Label>
               <Input id="dispensation-start" type="date" value={startDate} min={todayInJakarta()} onChange={(event) => setStartDate(event.target.value)} />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="dispensation-end">Berakhir</Label>
+              <Label htmlFor="dispensation-end">{t('dispensations.request.end')}</Label>
               <Input id="dispensation-end" type="date" value={endDate} min={startDate} onChange={(event) => setEndDate(event.target.value)} />
             </div>
           </div>
           {maxDays !== undefined && (
             <p className={tooLong ? 'text-destructive text-sm' : 'text-muted-foreground text-sm'}>
-              Paling lama {maxDays} hari{days !== null && days > 0 ? `, pengajuan ini ${days} hari` : ''}.
+              {t('dispensations.request.maxDays', { max: maxDays })}{days !== null && days > 0 ? t('dispensations.request.thisRequest', { days }) : ''}.
             </p>
           )}
         </div>
         <ErrorBox error={create.error} />
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Batal
+            {t('common.actions.cancel')}
           </Button>
           <Button
             type="button"
@@ -90,14 +92,14 @@ export function DispensationRequestDialog({
                 { personId: target.personId, requirementId: target.requirementId, reason: reason.trim(), startDate, endDate },
                 {
                   onSuccess: () => {
-                    toast.success('Dispensasi diajukan. Menunggu penyetuju.');
+                    toast.success(t('dispensations.request.done'));
                     onClose();
                   },
                 },
               )
             }
           >
-            {create.isPending ? 'Mengajukan…' : 'Ajukan'}
+            {create.isPending ? t('dispensations.request.submitting') : t('dispensations.request.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

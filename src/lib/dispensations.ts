@@ -1,13 +1,15 @@
+import { t } from '@/i18n';
+
 export type DispensationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'EXPIRED';
 
 export const DISPENSATION_STATUSES: DispensationStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN', 'EXPIRED'];
 
 export const DISPENSATION_STATUS_LABELS: Record<DispensationStatus, string> = {
-  PENDING: 'Menunggu persetujuan',
-  APPROVED: 'Disetujui',
-  REJECTED: 'Ditolak',
-  WITHDRAWN: 'Dicabut',
-  EXPIRED: 'Berakhir',
+  PENDING: t('dispensations.statuses.PENDING'),
+  APPROVED: t('dispensations.statuses.APPROVED'),
+  REJECTED: t('dispensations.statuses.REJECTED'),
+  WITHDRAWN: t('dispensations.statuses.WITHDRAWN'),
+  EXPIRED: t('dispensations.statuses.EXPIRED'),
 };
 
 /** Days a request covers, counting both ends. */
@@ -18,7 +20,7 @@ export function dispensationDays(startDate: string, endDate: string): number {
 
 /** The status to show: an approved one is "Berlaku" while in force, "Terjadwal" before it starts. */
 export function dispensationStatusLabel(status: DispensationStatus, inForce: boolean): string {
-  if (status === 'APPROVED') return inForce ? 'Berlaku' : 'Disetujui, belum mulai';
+  if (status === 'APPROVED') return inForce ? t('dispensations.statuses.inForce') : t('dispensations.statuses.notStarted');
   return DISPENSATION_STATUS_LABELS[status];
 }
 

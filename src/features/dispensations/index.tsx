@@ -23,9 +23,11 @@ import { formatDay } from '@/lib/credentials';
 import { DISPENSATION_STATUSES, DISPENSATION_STATUS_LABELS, dispensationStatusLabel, withdrawLabel, type DispensationStatus } from '@/lib/dispensations';
 import { useSession } from '@/lib/use-session';
 import { DispensationDecisionDialog, type DecisionKind } from './components/decision-dialog';
+import { useTranslation } from 'react-i18next';
 
 /** Dispensations: the approvers' queue, and the history for everyone who may read them. */
 export function DispensationList({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const canDecide = canDecideDispensations(user, tenantId);
   const canRequest = canRequestDispensations(user, tenantId);
@@ -46,18 +48,18 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Dispensasi</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.dispensations')}</h1>
       </Header>
       <Main>
         <div className="mb-6">
           <p className="text-muted-foreground">
-            Izin sementara untuk pekerja yang belum memenuhi satu aturan matriks. Diajukan admin, diputuskan penyetuju.
+            {t('dispensations.description')}
           </p>
         </div>
         <ErrorBox error={list.error ?? approve.error} />
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Saring status">
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('dispensations.filterLabel')}>
           <Button size="sm" variant={status === undefined ? 'default' : 'outline'} aria-pressed={status === undefined} onClick={() => pick(undefined)}>
-            Semua
+            {t('common.actions.all')}
           </Button>
           {DISPENSATION_STATUSES.map((value) => (
             <Button key={value} size="sm" variant={status === value ? 'default' : 'outline'} aria-pressed={status === value} onClick={() => pick(value)}>
@@ -69,12 +71,12 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Pekerja</TableHead>
-                <TableHead>Aturan</TableHead>
-                <TableHead>Periode</TableHead>
-                <TableHead>Alasan</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+                <TableHead>{t('common.fields.worker')}</TableHead>
+                <TableHead>{t('dispensations.columns.rule')}</TableHead>
+                <TableHead>{t('common.fields.period')}</TableHead>
+                <TableHead>{t('dispensations.columns.reason')}</TableHead>
+                <TableHead>{t('common.fields.status')}</TableHead>
+                <TableHead className="text-right">{t('dispensations.columns.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -88,7 +90,7 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
               {!list.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground h-20 text-center">
-                    Tidak ada dispensasi.
+                    {t('dispensations.none')}
                   </TableCell>
                 </TableRow>
               )}
@@ -113,9 +115,9 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
                     </TableCell>
                     <TableCell className="max-w-56 break-words whitespace-normal">
                       {row.reason}
-                      <div className="text-muted-foreground text-sm">Diajukan {row.requestedBy.name}</div>
-                      {row.decisionReason && <div className="text-muted-foreground text-sm">Ditolak: {row.decisionReason}</div>}
-                      {row.withdrawnReason && <div className="text-muted-foreground text-sm">Dicabut: {row.withdrawnReason}</div>}
+                      <div className="text-muted-foreground text-sm">{t('dispensations.requestedBy', { name: row.requestedBy.name })}</div>
+                      {row.decisionReason && <div className="text-muted-foreground text-sm">{t('dispensations.rejected', { reason: row.decisionReason })}</div>}
+                      {row.withdrawnReason && <div className="text-muted-foreground text-sm">{t('dispensations.revoked', { reason: row.withdrawnReason })}</div>}
                     </TableCell>
                     <TableCell>
                       <Badge variant={row.inForce ? 'outline' : row.status === 'PENDING' ? 'secondary' : 'outline'}>
@@ -129,21 +131,21 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
                             <Button
                               size="sm"
                               disabled={approve.isPending}
-                              aria-label={`Setujui dispensasi ${row.person.name}`}
-                              onClick={() => approve.mutate(row.id, { onSuccess: () => toast.success('Dispensasi disetujui.') })}
+                              aria-label={t('dispensations.approveFor', { name: row.person.name })}
+                              onClick={() => approve.mutate(row.id, { onSuccess: () => toast.success(t('dispensations.approved')) })}
                             >
                               <Check />
-                              Setujui
+                              {t('dispensations.approve')}
                             </Button>
-                            <Button size="sm" variant="outline" aria-label={`Tolak dispensasi ${row.person.name}`} onClick={() => setDeciding({ kind: 'reject', row })}>
+                            <Button size="sm" variant="outline" aria-label={t('dispensations.rejectFor', { name: row.person.name })} onClick={() => setDeciding({ kind: 'reject', row })}>
                               <X />
-                              Tolak
+                              {t('dispensations.reject')}
                             </Button>
                           </>
                         )}
                         {withdraw && (
-                          <Button size="sm" variant="ghost" aria-label={`${withdraw} dispensasi ${row.person.name}`} onClick={() => setDeciding({ kind: 'withdraw', row })}>
-                            {withdraw}
+                          <Button size="sm" variant="ghost" aria-label={t('dispensations.withdrawFor', { action: t(`dispensations.withdraw.${withdraw}`), name: row.person.name })} onClick={() => setDeciding({ kind: 'withdraw', row })}>
+                            {t(`dispensations.withdraw.${withdraw}`)}
                           </Button>
                         )}
                       </div>
@@ -164,6 +166,7 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
 
 /** The longest a Dispensation may last in this Tenant. */
 function MaxDaysSetting({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const settings = useDispensationSettings(tenantId);
   const update = useUpdateDispensationSettings(tenantId);
   const [value, setValue] = useState('');
@@ -174,22 +177,22 @@ function MaxDaysSetting({ tenantId }: { tenantId: string }) {
   const valid = Number.isInteger(days) && days >= 1 && days <= 365;
   return (
     <section className="mt-8 max-w-sm">
-      <h3 className="mb-2 text-sm font-semibold">Batas lama dispensasi</h3>
+      <h3 className="mb-2 text-sm font-semibold">{t('dispensations.maxDays.heading')}</h3>
       <form
         className="flex items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          if (valid) update.mutate(days, { onSuccess: () => toast.success('Batas disimpan.') });
+          if (valid) update.mutate(days, { onSuccess: () => toast.success(t('dispensations.maxDays.saved')) });
         }}
       >
         <div className="grid gap-1">
           <label htmlFor="max-days" className="text-muted-foreground text-sm">
-            Hari (1–365)
+            {t('dispensations.maxDays.days')}
           </label>
           <Input id="max-days" type="number" min={1} max={365} value={value} onChange={(event) => setValue(event.target.value)} className="w-28" />
         </div>
         <Button type="submit" size="sm" variant="outline" disabled={!valid || update.isPending || days === settings.data?.maxDays}>
-          Simpan
+          {t('common.actions.save')}
         </Button>
       </form>
       <ErrorBox error={settings.error ?? update.error} />

@@ -1,0 +1,42 @@
+import type { Messages } from '../types';
+import type { dispensations as idDispensations } from '../id/dispensations';
+
+export const dispensations: Messages<typeof idDispensations> = {
+  description: 'Temporary permission for a worker who does not meet one matrix rule. Requested by an admin, decided by an approver.',
+  filterLabel: 'Filter by status',
+  statuses: { PENDING: 'Awaiting approval', APPROVED: 'Approved', REJECTED: 'Rejected', WITHDRAWN: 'Revoked', EXPIRED: 'Ended', inForce: 'In force', notStarted: 'Approved, not started' },
+  columns: { rule: 'Rule', reason: 'Reason', actions: 'Actions' },
+  none: 'No dispensations.',
+  requestedBy: 'Requested by {{name}}',
+  rejected: 'Rejected: {{reason}}',
+  revoked: 'Revoked: {{reason}}',
+  approve: 'Approve',
+  approveFor: "Approve {{name}}'s dispensation",
+  approved: 'Dispensation approved.',
+  reject: 'Reject',
+  rejectFor: "Reject {{name}}'s dispensation",
+  withdraw: { Tarik: 'Withdraw', Cabut: 'Revoke' },
+  withdrawFor: "{{action}} {{name}}'s dispensation",
+  maxDays: { heading: 'Longest dispensation', days: 'Days (1–365)', saved: 'Limit saved.' },
+  decision: {
+    of: "{{name}}'s {{credential}}.",
+    reason: 'Reason',
+    placeholder: 'Write the reason',
+    tooShort: 'The reason must be at least 3 characters.',
+    reject: { title: 'Reject dispensation', hint: 'The requester can see this reason.', confirm: 'Reject', busy: 'Rejecting…', done: 'Dispensation rejected.' },
+    withdraw: { title: 'Revoke dispensation', hint: 'The worker goes back to their real status as soon as it is revoked.', confirm: 'Revoke', busy: 'Revoking…', done: 'Dispensation revoked.' },
+  },
+  request: {
+    title: 'Request a dispensation',
+    hint: 'While in force, the worker shows yellow (Dispensation) instead of green. An approver decides.',
+    reason: 'Reason',
+    reasonPlaceholder: 'E.g. the certificate is being renewed',
+    start: 'Start',
+    end: 'End',
+    maxDays: 'At most {{max}} days',
+    thisRequest: ', this request is {{days}} days',
+    submit: 'Request',
+    submitting: 'Requesting…',
+    done: 'Dispensation requested. Waiting for an approver.',
+  },
+};

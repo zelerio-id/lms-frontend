@@ -1,12 +1,16 @@
 import type { Messages } from '../types';
 import type { id } from '../id';
+import { actions } from './actions';
 import { auth } from './auth';
 import { common } from './common';
 import { compliance } from './compliance';
 import { dashboard } from './dashboard';
+import { dispensations } from './dispensations';
 import { errors } from './errors';
 import { nav } from './nav';
+import { persons } from './persons';
+import { requirements } from './requirements';
 import { status } from './status';
 import { ui } from './ui';
 
-export const en: Messages<typeof id> = { auth, common, compliance, dashboard, errors, nav, status, ui };
+export const en: Messages<typeof id> = { actions, auth, common, compliance, dashboard, dispensations, errors, nav, persons, requirements, status, ui };

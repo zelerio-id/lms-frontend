@@ -21,6 +21,7 @@ import { EndEngagementDialog } from './components/end-engagement-dialog';
 import { EngagementDialog } from './components/engagement-dialog';
 import { PersonDialog } from './components/person-dialog';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'UTC' });
 /** `YYYY-MM-DD` as a calendar date, without the viewer's time zone moving it. */
@@ -30,6 +31,7 @@ const STATUS_VARIANT = { UPCOMING: 'outline', CURRENT: 'secondary', ENDED: 'outl
 
 /** One worker: identity, photo and every Engagement the user may see. */
 export function PersonDetail({ tenantId, personId }: { tenantId: string; personId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const canManage = canManagePersons(user, tenantId);
   const person = usePerson(tenantId, personId);
@@ -43,7 +45,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">{data?.name ?? 'Pekerja'}</h1>
+        <h1 className="text-xl font-semibold">{data?.name ?? t('persons.detail.title')}</h1>
       </Header>
       <Main>
         <Link
@@ -52,7 +54,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
           className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          Semua pekerja
+          {t('persons.detail.all')}
         </Link>
         <ErrorBox error={person.error} />
         {person.isPending && <Skeleton className="h-32 w-full" />}
@@ -69,18 +71,18 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
               {canManage && (
                 <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
                   <Pencil />
-                  Ubah
+                  {t('common.actions.edit')}
                 </Button>
               )}
             </div>
             <dl className="mb-8 grid max-w-2xl grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">Organisasi</dt>
+              <dt className="text-muted-foreground">{t('common.fields.organisation')}</dt>
               <dd className="break-words">{data.organisation.name}</dd>
-              <dt className="text-muted-foreground">Nomor badge</dt>
+              <dt className="text-muted-foreground">{t('persons.detail.badgeNumber')}</dt>
               <dd className="break-all">{data.badgeNumber ?? '–'}</dd>
-              <dt className="text-muted-foreground">NIK</dt>
+              <dt className="text-muted-foreground">{t('persons.detail.nik')}</dt>
               <dd>{data.hasNik ? `•••• •••• •••• ${data.nikLast4 ?? '••••'}` : '–'}</dd>
-              <dt className="text-muted-foreground">Foto wajah</dt>
+              <dt className="text-muted-foreground">{t('persons.detail.photo')}</dt>
               <dd>
                 {data.photo ? (
                   <Button
@@ -90,21 +92,21 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                     onClick={() => open.mutate(data.photo!.id)}
                   >
                     <FileImage />
-                    Buka foto
+                    {t('persons.detail.openPhoto')}
                   </Button>
                 ) : (
-                  <span className="text-muted-foreground">Belum ada. Wajib sebelum kartu QR diterbitkan.</span>
+                  <span className="text-muted-foreground">{t('persons.detail.noPhoto')}</span>
                 )}
                 <ErrorBox error={open.error} />
               </dd>
             </dl>
 
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold">Penempatan</h3>
+              <h3 className="text-lg font-semibold">{t('persons.detail.placements')}</h3>
               {canManage && (
                 <Button size="sm" onClick={() => setEngagement('new')}>
                   <Plus />
-                  Tambah penempatan
+                  {t('persons.detail.addPlacement')}
                 </Button>
               )}
             </div>
@@ -112,14 +114,14 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Organisasi</TableHead>
-                    <TableHead>Site</TableHead>
-                    <TableHead>Posisi</TableHead>
-                    <TableHead>Periode</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t('common.fields.organisation')}</TableHead>
+                    <TableHead>{t('common.fields.site')}</TableHead>
+                    <TableHead>{t('common.fields.position')}</TableHead>
+                    <TableHead>{t('common.fields.period')}</TableHead>
+                    <TableHead>{t('common.fields.status')}</TableHead>
                     {canManage && (
                       <TableHead className="w-12">
-                        <span className="sr-only">Aksi</span>
+                        <span className="sr-only">{t('persons.detail.actions')}</span>
                       </TableHead>
                     )}
                   </TableRow>
@@ -128,7 +130,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                   {data.engagements.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={canManage ? 6 : 5} className="text-muted-foreground h-20 text-center">
-                        Belum ada penempatan.
+                        {t('persons.detail.noPlacements')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -138,7 +140,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                       <TableCell className="max-w-32 break-words whitespace-normal">{row.site.name}</TableCell>
                       <TableCell className="max-w-40 break-words whitespace-normal">{row.position.name}</TableCell>
                       <TableCell className="whitespace-nowrap">
-                        {day(row.startDate)} – {row.endDate ? day(row.endDate) : 'terbuka'}
+                        {day(row.startDate)} – {row.endDate ? day(row.endDate) : t('persons.detail.openEnded')}
                       </TableCell>
                       <TableCell>
                         <Badge variant={STATUS_VARIANT[row.status]}>{ENGAGEMENT_STATUS_LABELS[row.status]}</Badge>
@@ -148,7 +150,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                           <Button
                             variant="ghost"
                             size="icon"
-                            aria-label={`Ubah penempatan di ${row.site.name}`}
+                            aria-label={t('persons.detail.editPlacementAt', { site: row.site.name })}
                             onClick={() => setEngagement(row)}
                           >
                             <Pencil />
@@ -157,7 +159,7 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label={`Akhiri penempatan di ${row.site.name}`}
+                              aria-label={t('persons.detail.endPlacementAt', { site: row.site.name })}
                               onClick={() => setEnding(row)}
                             >
                               <Power />

@@ -3,6 +3,7 @@ import { useEndEngagement, type Engagement } from '@/api/persons';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useTranslation } from 'react-i18next';
 
 /** Confirms ending a placement, saying what goes with it: this cannot be undone. */
 export function EndEngagementDialog({
@@ -16,6 +17,7 @@ export function EndEngagementDialog({
   engagement: Engagement | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const end = useEndEngagement(tenantId, personId);
   const close = () => {
     end.reset();
@@ -25,17 +27,16 @@ export function EndEngagementDialog({
     <Dialog open={engagement !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Akhiri penempatan?</DialogTitle>
+          <DialogTitle>{t('persons.end.title')}</DialogTitle>
           <DialogDescription>
-            {engagement && `${engagement.position.name} di ${engagement.site.name} (${engagement.organisation.name}). `}
-            Kredensial yang terikat pemberi kerja dari penempatan ini dicabut dengan alasan "engagement berakhir", dan kartu QR
-            dinonaktifkan bila tidak ada penempatan lain yang berjalan. Kredensial lain dan riwayat tetap. Tidak bisa dibatalkan.
+            {engagement && `${t('persons.end.where', { position: engagement.position.name, site: engagement.site.name, organisation: engagement.organisation.name })} `}
+            {t('persons.end.effects')}
           </DialogDescription>
         </DialogHeader>
         <ErrorBox error={end.error} />
         <DialogFooter>
           <Button variant="outline" onClick={close}>
-            Batal
+            {t('common.actions.cancel')}
           </Button>
           <Button
             variant="destructive"
@@ -44,15 +45,13 @@ export function EndEngagementDialog({
               engagement &&
               end.mutate(engagement.id, {
                 onSuccess: ({ effects }) => {
-                  toast.success(
-                    `Penempatan diakhiri. ${effects.revokedCredentials} kredensial dicabut${effects.cardRevoked ? ', kartu QR dinonaktifkan' : ''}.`,
-                  );
+                  toast.success(t(effects.cardRevoked ? 'persons.end.doneCard' : 'persons.end.done', { count: effects.revokedCredentials }));
                   close();
                 },
               })
             }
           >
-            Akhiri penempatan
+            {t('persons.end.action')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -24,17 +24,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ApiError } from '@/lib/api';
 import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const schema = z.object({
   workerId: z
     .string()
     .trim()
-    .max(40, 'Maksimal 40 karakter.')
-    .refine((value) => value === '' || /^[A-Za-z0-9][A-Za-z0-9._\-/]{1,}$/.test(value), 'Huruf, angka dan . _ - / saja, minimal 2 karakter.'),
-  name: z.string().trim().min(2, 'Nama minimal 2 karakter.').max(120, 'Nama maksimal 120 karakter.'),
-  badgeNumber: z.string().trim().max(40, 'Maksimal 40 karakter.'),
-  nik: z.string().trim().refine((value) => value === '' || /^\d{16}$/.test(value), 'NIK harus 16 angka.'),
-  organisationId: z.string().min(1, 'Pilih organisasi.'),
+    .max(40, t('persons.dialog.validation.max40'))
+    .refine((value) => value === '' || /^[A-Za-z0-9][A-Za-z0-9._\-/]{1,}$/.test(value), t('persons.dialog.validation.workerIdFormat')),
+  name: z.string().trim().min(2, t('persons.dialog.validation.nameMin')).max(120, t('persons.dialog.validation.nameMax')),
+  badgeNumber: z.string().trim().max(40, t('persons.dialog.validation.max40')),
+  nik: z.string().trim().refine((value) => value === '' || /^\d{16}$/.test(value), t('persons.dialog.validation.nik')),
+  organisationId: z.string().min(1, t('persons.dialog.validation.organisation')),
 });
 type Values = z.infer<typeof schema>;
 
@@ -54,6 +56,7 @@ export function PersonDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const organisations = useOrganisations(tenantId);
   const create = useCreatePerson(tenantId);
@@ -111,7 +114,7 @@ export function PersonDialog({
         },
         {
           onSuccess: (created) => {
-            toast.success(`${created.name} didaftarkan dengan ID ${created.workerId}.`);
+            toast.success(t('persons.dialog.registered', { name: created.name, workerId: created.workerId }));
             onClose();
             void navigate({
               to: '/tenants/$tenantId/persons/$personId',
@@ -132,7 +135,7 @@ export function PersonDialog({
       },
       {
         onSuccess: () => {
-          toast.success('Data pekerja disimpan.');
+          toast.success(t('persons.dialog.saved'));
           onClose();
         },
         onError,
@@ -144,11 +147,11 @@ export function PersonDialog({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{person ? 'Ubah data pekerja' : 'Daftarkan pekerja'}</DialogTitle>
+          <DialogTitle>{person ? t('persons.dialog.editTitle') : t('persons.dialog.registerTitle')}</DialogTitle>
           <DialogDescription>
             {person
-              ? 'ID pekerja dan organisasi pendaftar tidak bisa diubah.'
-              : 'Penempatan di site dan posisi ditambahkan setelah pekerja terdaftar.'}
+              ? t('persons.dialog.editHint')
+              : t('persons.dialog.registerHint')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -158,9 +161,9 @@ export function PersonDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nama</FormLabel>
+                  <FormLabel>{t('common.fields.name')}</FormLabel>
                   <FormControl>
-                    <Input autoFocus placeholder="Budi Santoso" {...field} />
+                    <Input autoFocus placeholder={t('persons.dialog.namePlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -173,11 +176,11 @@ export function PersonDialog({
                   name="organisationId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Organisasi</FormLabel>
+                      <FormLabel>{t('common.fields.organisation')}</FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
                           <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Pilih organisasi" />
+                            <SelectValue placeholder={t('persons.dialog.chooseOrganisation')} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -197,12 +200,12 @@ export function PersonDialog({
                   name="workerId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ID pekerja (opsional)</FormLabel>
+                      <FormLabel>{t('persons.dialog.workerIdOptional')}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Kosongkan agar dibuat otomatis" {...field} />
+                        <Input placeholder={t('persons.dialog.workerIdPlaceholder')} {...field} />
                       </FormControl>
                       <FormDescription>
-                        Nomor induk dari pemegang IUP. Kosong: dibuat otomatis, mis. BK-0001.
+                        {t('persons.dialog.workerIdHint')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -215,7 +218,7 @@ export function PersonDialog({
               name="badgeNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nomor badge (opsional)</FormLabel>
+                  <FormLabel>{t('persons.dialog.badgeOptional')}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -228,24 +231,24 @@ export function PersonDialog({
               name="nik"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>NIK (opsional)</FormLabel>
+                  <FormLabel>{t('persons.dialog.nikOptional')}</FormLabel>
                   <FormControl>
                     <Input
                       inputMode="numeric"
                       autoComplete="off"
-                      placeholder={person?.hasNik ? `Tersimpan, berakhir ${person.nikLast4 ?? '••••'}` : '16 angka'}
+                      placeholder={person?.hasNik ? t('persons.dialog.nikStored', { last4: person.nikLast4 ?? '••••' }) : t('persons.dialog.nikPlaceholder')}
                       {...field}
                     />
                   </FormControl>
                   <FormDescription>
-                    Disimpan terenkripsi. Tidak dipakai untuk pencarian.
-                    {person?.hasNik && ' Kosongkan agar tidak berubah.'}
+                    {t('persons.dialog.nikHint')}
+                    {person?.hasNik && t('persons.dialog.nikUnchanged')}
                   </FormDescription>
                   <FormMessage />
                   {person?.hasNik && (
                     <label className="flex items-center gap-2 text-sm">
                       <input type="checkbox" checked={clearNik} onChange={(event) => setClearNik(event.target.checked)} />
-                      Hapus NIK tersimpan
+                      {t('persons.dialog.nikClear')}
                     </label>
                   )}
                 </FormItem>
@@ -254,22 +257,22 @@ export function PersonDialog({
             <div className="grid gap-1">
               <AttachmentUpload
                 tenantId={tenantId}
-                label={person?.photo ? 'Ganti foto wajah' : 'Foto wajah'}
+                label={person?.photo ? t('persons.dialog.changePhoto') : t('persons.dialog.photo')}
                 value={photo}
                 onChange={(next) => {
                   setPhoto(next);
                   setPhotoChanged(true);
                 }}
               />
-              <p className="text-muted-foreground text-sm">JPEG, PNG atau WebP. Wajib sebelum kartu QR diterbitkan.</p>
+              <p className="text-muted-foreground text-sm">{t('persons.dialog.photoHint')}</p>
             </div>
             <ErrorBox error={serverError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending ? 'Menyimpan…' : person ? 'Simpan' : 'Daftarkan'}
+                {pending ? t('common.actions.saving') : person ? t('common.actions.save') : t('common.actions.register')}
               </Button>
             </DialogFooter>
           </form>

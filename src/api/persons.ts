@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { t } from '@/i18n';
 
 export type EngagementStatus = 'UPCOMING' | 'CURRENT' | 'ENDED';
 
@@ -163,7 +164,7 @@ export function useEndEngagement(tenantId: string, personId: string) {
 }
 
 export const ENGAGEMENT_STATUS_LABELS: Record<EngagementStatus, string> = {
-  UPCOMING: 'Akan datang',
-  CURRENT: 'Berjalan',
-  ENDED: 'Selesai',
+  UPCOMING: t('persons.detail.status.UPCOMING'),
+  CURRENT: t('persons.detail.status.CURRENT'),
+  ENDED: t('persons.detail.status.ENDED'),
 };

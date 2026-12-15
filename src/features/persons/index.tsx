@@ -15,6 +15,7 @@ import { PersonAvatar } from '@/components/person-avatar';
 import { canManagePersons, canViewTenant } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { PersonDialog } from './components/person-dialog';
+import { useTranslation } from 'react-i18next';
 
 /** Waits `ms` after the last change before reporting a value, so typing does not fire a request per key. */
 function useDebounced(value: string, ms = 300) {
@@ -28,6 +29,7 @@ function useDebounced(value: string, ms = 300) {
 
 /** A Tenant's workers the user may see, searched by Worker ID or name (never by NIK). */
 export function Persons({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const canManage = canManagePersons(user, tenantId);
   const [search, setSearch] = useState('');
@@ -48,7 +50,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Pekerja</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.persons')}</h1>
       </Header>
       <Main>
         {canViewTenant(user, tenantId) && (
@@ -58,30 +60,30 @@ export function Persons({ tenantId }: { tenantId: string }) {
             className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
           >
             <ArrowLeft className="size-4" aria-hidden />
-            Ringkasan tenant
+            {t('persons.list.tenantOverview')}
           </Link>
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-muted-foreground">Karyawan dan pekerja kontraktor beserta penempatannya.</p>
+            <p className="text-muted-foreground">{t('persons.list.description')}</p>
           </div>
           {canManage && (
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" asChild>
                 <Link to="/tenants/$tenantId/persons-import" params={{ tenantId }}>
                   <Upload />
-                  Impor pekerja
+                  {t('persons.list.importPersons')}
                 </Link>
               </Button>
               <Button size="sm" variant="outline" asChild>
                 <Link to="/tenants/$tenantId/credentials-import" params={{ tenantId }}>
                   <Upload />
-                  Impor kredensial
+                  {t('persons.list.importCredentials')}
                 </Link>
               </Button>
               <Button size="sm" onClick={() => setCreating(true)}>
                 <Plus />
-                Daftarkan pekerja
+                {t('persons.list.register')}
               </Button>
             </div>
           )}
@@ -91,8 +93,8 @@ export function Persons({ tenantId }: { tenantId: string }) {
           <Input
             type="search"
             className="pl-8"
-            placeholder="Cari ID pekerja atau nama"
-            aria-label="Cari ID pekerja atau nama"
+            placeholder={t('persons.list.search')}
+            aria-label={t('persons.list.search')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -102,11 +104,11 @@ export function Persons({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>ID pekerja</TableHead>
-                <TableHead>Nama</TableHead>
-                <TableHead>Organisasi</TableHead>
-                <TableHead>Penempatan saat ini</TableHead>
-                <TableHead>Badge</TableHead>
+                <TableHead>{t('common.fields.workerId')}</TableHead>
+                <TableHead>{t('common.fields.name')}</TableHead>
+                <TableHead>{t('common.fields.organisation')}</TableHead>
+                <TableHead>{t('persons.list.currentPlacement')}</TableHead>
+                <TableHead>{t('persons.list.badge')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -121,7 +123,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
               {!persons.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground h-20 text-center">
-                    {q.trim() ? 'Tidak ada pekerja yang cocok.' : 'Belum ada pekerja.'}
+                    {q.trim() ? t('persons.list.noMatch') : t('persons.list.none')}
                   </TableCell>
                 </TableRow>
               )}

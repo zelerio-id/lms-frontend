@@ -14,6 +14,9 @@ export const common: Messages<typeof idCommon> = {
     INSTRUCTOR: 'Instructor',
     ASSESSOR: 'Assessor',
   },
+  actions: { cancel: 'Cancel', save: 'Save', saving: 'Saving…', edit: 'Edit', add: 'Add', all: 'All', register: 'Register' },
+  fields: { organisation: 'Organisation', site: 'Site', position: 'Position', name: 'Name', status: 'Status', period: 'Period', workerId: 'Worker ID', credential: 'Credential', worker: 'Worker' },
+  inactive: '(inactive)',
   language: { label: 'Language', change: 'Change language' },
   theme: { change: 'Change theme', light: 'Light', dark: 'Dark', system: 'Follow system' },
 };

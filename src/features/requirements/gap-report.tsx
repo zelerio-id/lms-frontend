@@ -11,11 +11,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
 import { GAP_GROUP_LABELS, GAP_REASON_LABELS, type GapGroup } from '@/lib/requirements';
+import { Trans, useTranslation } from 'react-i18next';
 
 const GROUPS = Object.keys(GAP_GROUP_LABELS) as GapGroup[];
 
 /** What each current worker lacks against the Competency matrix: counts per group, then the lines. */
 export function GapReport({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const [by, setBy] = useState<GapGroup>('person');
   const [page, setPage] = useState(1);
   const summary = useGapSummary(tenantId, { by });
@@ -62,15 +64,15 @@ export function GapReport({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Laporan gap</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.gaps')}</h1>
       </Header>
       <Main>
         <div className="mb-6">
           <p className="text-muted-foreground">
-            Kredensial wajib yang belum dipegang pekerja yang sedang ditempatkan. Aturan yang belum berlaku ("akan wajib") tidak dihitung sebagai gap.
+            {t('requirements.gap.description')}
           </p>
         </div>
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Kelompokkan menurut">
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('requirements.gap.groupBy')}>
           {GROUPS.map((group) => (
             <Button key={group} size="sm" variant={by === group ? 'default' : 'outline'} aria-pressed={by === group} onClick={() => setBy(group)}>
               {GAP_GROUP_LABELS[group]}
@@ -81,17 +83,15 @@ export function GapReport({ tenantId }: { tenantId: string }) {
         {summary.data && (
           <p className="mb-6 text-[1.75rem] leading-tight font-semibold">
             {totalGaps === 0 ? (
-              'Tidak ada gap kredensial.'
+              t('requirements.gap.none')
             ) : (
-              <>
-                <span className="text-destructive">{totalGaps}</span> kredensial wajib belum terpenuhi, pada {totalPersons} pekerja.
-              </>
+              <Trans i18nKey="requirements.gap.headline" values={{ gaps: totalGaps, count: totalPersons }} components={{ red: <span className="text-destructive" /> }} />
             )}
           </p>
         )}
         {!!summary.data?.notEvaluated && (
           <p className="text-muted-foreground mb-3 text-sm">
-            {summary.data.notEvaluated} aturan dipersempit ke area atau kelas unit dan belum bisa dievaluasi.
+            {t('requirements.gap.notEvaluated', { count: summary.data.notEvaluated })}
           </p>
         )}
         <div className="mb-8 border">
@@ -99,10 +99,10 @@ export function GapReport({ tenantId }: { tenantId: string }) {
             <TableHeader>
               <TableRow>
                 <TableHead>{GAP_GROUP_LABELS[by]}</TableHead>
-                <TableHead>Gap</TableHead>
-                <TableHead className="text-right">Pekerja ber-gap</TableHead>
-                <TableHead className="text-right">Penempatan</TableHead>
-                <TableHead className="text-right">Akan wajib</TableHead>
+                <TableHead>{t('requirements.gap.columns.gap')}</TableHead>
+                <TableHead className="text-right">{t('requirements.gap.columns.personsWithGaps')}</TableHead>
+                <TableHead className="text-right">{t('requirements.gap.columns.placements')}</TableHead>
+                <TableHead className="text-right">{t('requirements.gap.columns.upcoming')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -116,7 +116,7 @@ export function GapReport({ tenantId }: { tenantId: string }) {
               {!summary.isPending && groups.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground h-20 text-center">
-                    Belum ada penempatan aktif.
+                    {t('requirements.gap.noPlacements')}
                   </TableCell>
                 </TableRow>
               )}
@@ -124,23 +124,23 @@ export function GapReport({ tenantId }: { tenantId: string }) {
             </TableBody>
           </Table>
         </div>
-        <SectionTitle title="Rincian" />
+        <SectionTitle title={t('requirements.gap.details')} />
         <div>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Pekerja</TableHead>
-                <TableHead>Kontraktor</TableHead>
-                <TableHead>Posisi dan site</TableHead>
-                <TableHead>Kredensial</TableHead>
-                <TableHead>Keterangan</TableHead>
+                <TableHead>{t('common.fields.worker')}</TableHead>
+                <TableHead>{t('requirements.gap.columns.contractor')}</TableHead>
+                <TableHead>{t('requirements.gap.columns.positionSite')}</TableHead>
+                <TableHead>{t('common.fields.credential')}</TableHead>
+                <TableHead>{t('requirements.gap.columns.notes')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {!lines.isPending && items.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground h-20 text-center">
-                    Tidak ada gap.
+                    {t('requirements.gap.noGaps')}
                   </TableCell>
                 </TableRow>
               )}
@@ -159,7 +159,7 @@ export function GapReport({ tenantId }: { tenantId: string }) {
                   <TableCell>{line.credentialType.name}</TableCell>
                   <TableCell className="space-x-1 whitespace-normal">
                     {line.kind === 'UPCOMING' ? (
-                      <span className="text-muted-foreground">Akan wajib {formatDay(line.requirementEffectiveDate)}</span>
+                      <span className="text-muted-foreground">{t('requirements.gap.upcomingOn', { date: formatDay(line.requirementEffectiveDate) })}</span>
                     ) : (
                       <span className="font-medium">{GAP_REASON_LABELS[line.reason]}</span>
                     )}

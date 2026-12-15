@@ -8,8 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
-
-const AWAITING_LABELS = { VERIFICATION: 'Menunggu verifikasi', ENDORSEMENT: 'Menunggu pengesahan' } as const;
+import { Trans, useTranslation } from 'react-i18next';
 
 function PersonLink({ tenantId, person }: { tenantId: string; person: ActionCredential['person'] }) {
   return (
@@ -21,32 +20,34 @@ function PersonLink({ tenantId, person }: { tenantId: string; person: ActionCred
 }
 
 function Section({ title, hint, total, shown, children }: { title: string; hint?: string; total: number; shown: number; children: React.ReactNode }) {
+  const { t } = useTranslation();
   return (
     <section className="mb-10">
       <SectionTitle title={title} count={total} />
       {hint && <p className="text-muted-foreground mb-1 text-base">{hint}</p>}
       <div>{children}</div>
-      {total > shown && <p className="text-muted-foreground mt-1 text-sm">Menampilkan {shown} dari {total}.</p>}
+      {total > shown && <p className="text-muted-foreground mt-1 text-sm">{t('actions.showing', { shown, total })}</p>}
     </section>
   );
 }
 
 function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; items: ActionCredential[]; showAwaiting?: boolean }) {
+  const { t } = useTranslation();
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Pekerja</TableHead>
-          <TableHead>Organisasi</TableHead>
-          <TableHead>Kredensial</TableHead>
-          <TableHead className="text-right">{showAwaiting ? 'Menunggu' : 'Masa berlaku'}</TableHead>
+          <TableHead>{t('common.fields.worker')}</TableHead>
+          <TableHead>{t('common.fields.organisation')}</TableHead>
+          <TableHead>{t('common.fields.credential')}</TableHead>
+          <TableHead className="text-right">{showAwaiting ? t('actions.columns.awaiting') : t('actions.columns.validity')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.length === 0 && (
           <TableRow>
             <TableCell colSpan={4} className="text-muted-foreground h-16 text-center">
-              Tidak ada.
+              {t('actions.none')}
             </TableCell>
           </TableRow>
         )}
@@ -60,13 +61,13 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
               {item.credentialType.name}
               {item.course && (
                 <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: item.course.id }} className="text-muted-foreground block text-sm underline">
-                  Kursus: {item.course.title}
+                  {t('actions.course', { title: item.course.title })}
                 </Link>
               )}
             </TableCell>
             <TableCell className="text-right whitespace-nowrap">
               {showAwaiting && item.awaiting ? (
-                <Badge variant="outline">{AWAITING_LABELS[item.awaiting]}</Badge>
+                <Badge variant="outline">{t(`actions.awaiting.${item.awaiting}`)}</Badge>
               ) : item.expiryDate ? (
                 <Deadline date={item.expiryDate} />
               ) : (
@@ -82,51 +83,52 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
 
 /** "Perlu tindakan": the same lists the daily digest email carries, for the user's own scope. */
 export function ActionsPage({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const actions = useActions(tenantId);
   const data = actions.data;
-  const waiting = data ? [data.pending.total > 0 && `${data.pending.total} kredensial`, data.dispensations.total > 0 && `${data.dispensations.total} dispensasi`, data.sops.total > 0 && `${data.sops.total} SOP lewat batas`].filter(Boolean) : [];
+  const waiting = data ? [data.pending.total > 0 && t('actions.headline.waitingCredentials', { count: data.pending.total }), data.dispensations.total > 0 && t('actions.headline.waitingDispensations', { count: data.dispensations.total }), data.sops.total > 0 && t('actions.headline.waitingSops', { count: data.sops.total })].filter(Boolean) : [];
   const empty = data && data.expiring.total + data.expired.total + data.pending.total + data.dispensations.total + data.sops.total === 0;
 
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Perlu tindakan</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.actions')}</h1>
       </Header>
       <Main>
         <div className="mb-6">
           <p className="text-muted-foreground">
-            Kredensial yang segera atau sudah kedaluwarsa dan yang menunggu proses. Daftar yang sama dikirim lewat email tiap pagi, hanya bila ada isinya.
+            {t('actions.description')}
           </p>
         </div>
         <ErrorBox error={actions.error} />
         {actions.isPending && <Skeleton className="h-32 w-full" />}
-        {empty && <p className="text-muted-foreground border-2 p-6 text-center">Tidak ada yang perlu ditindaklanjuti hari ini.</p>}
+        {empty && <p className="text-muted-foreground border-2 p-6 text-center">{t('actions.empty')}</p>}
         {data && !empty && (
           <>
             <div className="mb-8">
               <p className="text-[1.75rem] leading-tight font-semibold">
                 {data.expired.total > 0 ? (
                   <>
-                    <span className="text-destructive">{data.expired.total}</span> kredensial sudah kedaluwarsa
-                    {data.expiring.total > 0 ? `, ${data.expiring.total} segera kedaluwarsa.` : '.'}
+                    <Trans i18nKey="actions.headline.expired" values={{ count: data.expired.total }} components={{ red: <span className="text-destructive" /> }} />
+                    {data.expiring.total > 0 ? t('actions.headline.withExpiring', { count: data.expiring.total }) : t('actions.headline.end')}
                   </>
                 ) : data.expiring.total > 0 ? (
-                  `${data.expiring.total} kredensial segera kedaluwarsa.`
+                  t('actions.headline.onlyExpiring', { count: data.expiring.total })
                 ) : (
-                  'Tidak ada kredensial kedaluwarsa.'
+                  t('actions.headline.clear')
                 )}
               </p>
-              {waiting.length > 0 && <p className="text-muted-foreground mt-1 text-lg">Menunggu proses: {waiting.join(', ')}.</p>}
+              {waiting.length > 0 && <p className="text-muted-foreground mt-1 text-lg">{t('actions.headline.waiting', { items: waiting.join(', ') })}</p>}
             </div>
             {data.byOrganisation && data.byOrganisation.length > 0 && (
-              <Section title="Ringkasan per kontraktor" total={data.byOrganisation.length} shown={data.byOrganisation.length}>
+              <Section title={t('actions.sections.byContractor')} total={data.byOrganisation.length} shown={data.byOrganisation.length}>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Organisasi</TableHead>
-                      <TableHead className="text-right">Sudah kedaluwarsa</TableHead>
-                      <TableHead className="text-right">Segera kedaluwarsa</TableHead>
-                      <TableHead className="text-right">Menunggu</TableHead>
+                      <TableHead>{t('common.fields.organisation')}</TableHead>
+                      <TableHead className="text-right">{t('actions.columns.expired')}</TableHead>
+                      <TableHead className="text-right">{t('actions.columns.expiring')}</TableHead>
+                      <TableHead className="text-right">{t('actions.columns.awaiting')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -148,34 +150,34 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                 </Table>
               </Section>
             )}
-            <Section title="Sudah kedaluwarsa" total={data.expired.total} shown={data.expired.items.length}>
+            <Section title={t('actions.sections.expired')} total={data.expired.total} shown={data.expired.items.length}>
               <CredentialTable tenantId={tenantId} items={data.expired.items} />
             </Section>
             <Section
-              title="Segera kedaluwarsa"
-              hint="Masuk ambang pengingat dari aturan masa berlaku tiap kredensial."
+              title={t('actions.sections.expiring')}
+              hint={t('actions.sections.expiringHint')}
               total={data.expiring.total}
               shown={data.expiring.items.length}
             >
               <CredentialTable tenantId={tenantId} items={data.expiring.items} />
             </Section>
-            <Section title="Menunggu verifikasi atau pengesahan" total={data.pending.total} shown={data.pending.items.length}>
+            <Section title={t('actions.sections.pending')} total={data.pending.total} shown={data.pending.items.length}>
               <CredentialTable tenantId={tenantId} items={data.pending.items} showAwaiting />
             </Section>
-            <Section title="SOP belum diakui (lewat batas)" total={data.sops.total} shown={data.sops.items.length}>
+            <Section title={t('actions.sections.sops')} total={data.sops.total} shown={data.sops.items.length}>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Pekerja</TableHead>
-                    <TableHead>SOP</TableHead>
-                    <TableHead>Batas</TableHead>
+                    <TableHead>{t('common.fields.worker')}</TableHead>
+                    <TableHead>{t('actions.columns.sop')}</TableHead>
+                    <TableHead>{t('actions.columns.due')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.sops.items.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={3} className="text-muted-foreground h-16 text-center">
-                        Tidak ada.
+                        {t('actions.none')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -195,21 +197,21 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                 </TableBody>
               </Table>
             </Section>
-            <Section title="Dispensasi menunggu keputusan" total={data.dispensations.total} shown={data.dispensations.items.length}>
+            <Section title={t('actions.sections.dispensations')} total={data.dispensations.total} shown={data.dispensations.items.length}>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Pekerja</TableHead>
-                    <TableHead>Kredensial</TableHead>
-                    <TableHead>Site</TableHead>
-                    <TableHead>Periode</TableHead>
+                    <TableHead>{t('common.fields.worker')}</TableHead>
+                    <TableHead>{t('common.fields.credential')}</TableHead>
+                    <TableHead>{t('common.fields.site')}</TableHead>
+                    <TableHead>{t('common.fields.period')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.dispensations.items.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={4} className="text-muted-foreground h-16 text-center">
-                        Tidak ada.
+                        {t('actions.none')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -228,11 +230,7 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                 </TableBody>
               </Table>
               <p className="text-muted-foreground p-2 text-sm">
-                Keputusan diambil di halaman{' '}
-                <Link to="/tenants/$tenantId/dispensations" params={{ tenantId }} className="underline">
-                  Dispensasi
-                </Link>
-                .
+                <Trans i18nKey="actions.decide" components={{ link: <Link to="/tenants/$tenantId/dispensations" params={{ tenantId }} className="underline" /> }} />
               </p>
             </Section>
           </>

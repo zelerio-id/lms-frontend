@@ -12,6 +12,9 @@ export const common = {
     INSTRUCTOR: 'Instruktur',
     ASSESSOR: 'Asesor',
   },
+  actions: { cancel: 'Batal', save: 'Simpan', saving: 'Menyimpan…', edit: 'Ubah', add: 'Tambah', all: 'Semua', register: 'Daftarkan' },
+  fields: { organisation: 'Organisasi', site: 'Site', position: 'Posisi', name: 'Nama', status: 'Status', period: 'Periode', workerId: 'ID pekerja', credential: 'Kredensial', worker: 'Pekerja' },
+  inactive: '(nonaktif)',
   language: { label: 'Bahasa', change: 'Ganti bahasa' },
   theme: { change: 'Ganti tema', light: 'Terang', dark: 'Gelap', system: 'Ikuti sistem' },
 };
