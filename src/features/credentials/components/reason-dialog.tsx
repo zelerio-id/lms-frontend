@@ -6,32 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from 'react-i18next';
 
 export type ReasonKind = 'reject' | 'suspend' | 'revoke';
-
-const TEXT: Record<ReasonKind, { title: string; who: string; confirm: string; busy: string; done: string }> = {
-  reject: {
-    title: 'Tolak kredensial',
-    who: 'Alasan ini terlihat oleh admin kontraktor yang menginput.',
-    confirm: 'Tolak',
-    busy: 'Menolak…',
-    done: 'Kredensial ditolak.',
-  },
-  suspend: {
-    title: 'Tangguhkan kredensial',
-    who: 'Penangguhan bisa dibatalkan. Pekerja dianggap tidak memenuhi syarat selama ditangguhkan.',
-    confirm: 'Tangguhkan',
-    busy: 'Menangguhkan…',
-    done: 'Kredensial ditangguhkan.',
-  },
-  revoke: {
-    title: 'Cabut kredensial',
-    who: 'Pencabutan bersifat final dan tidak bisa dibatalkan.',
-    confirm: 'Cabut',
-    busy: 'Mencabut…',
-    done: 'Kredensial dicabut.',
-  },
-};
 
 /** Asks for the mandatory reason of a rejection, suspension or revocation, then does it. */
 export function ReasonDialog({
@@ -45,11 +22,18 @@ export function ReasonDialog({
   credential: Credential | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const reject = useRejectCredential(tenantId);
   const suspend = useHoldCredential(tenantId, 'suspend');
   const revoke = useHoldCredential(tenantId, 'revoke');
   const action = kind === 'reject' ? reject : kind === 'suspend' ? suspend : revoke;
-  const text = TEXT[kind];
+  const text = {
+    title: t(`credentials.reason.${kind}.title`),
+    who: t(`credentials.reason.${kind}.who`),
+    confirm: t(`credentials.reason.${kind}.confirm`),
+    busy: t(`credentials.reason.${kind}.busy`),
+    done: t(`credentials.reason.${kind}.done`),
+  };
   const [reason, setReason] = useState('');
   const trimmed = reason.trim();
 
@@ -65,25 +49,25 @@ export function ReasonDialog({
         <DialogHeader>
           <DialogTitle>{text.title}</DialogTitle>
           <DialogDescription>
-            {credential && `${credential.credentialType.name} milik ${credential.person.name}. `}
+            {credential && `${t('credentials.reason.of', { credential: credential.credentialType.name, name: credential.person.name })} `}
             {text.who}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
-          <Label htmlFor="reason">Alasan</Label>
+          <Label htmlFor="reason">{t('credentials.reason.label')}</Label>
           <Textarea
             id="reason"
             value={reason}
             maxLength={500}
-            placeholder="Tulis alasannya"
+            placeholder={t('credentials.reason.placeholder')}
             onChange={(event) => setReason(event.target.value)}
           />
-          {reason.length > 0 && trimmed.length < 3 && <p className="text-destructive text-sm">Alasan minimal 3 karakter.</p>}
+          {reason.length > 0 && trimmed.length < 3 && <p className="text-destructive text-sm">{t('credentials.reason.tooShort')}</p>}
         </div>
         <ErrorBox error={action.error} />
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Batal
+            {t('common.actions.cancel')}
           </Button>
           <Button
             type="button"

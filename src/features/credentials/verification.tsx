@@ -13,9 +13,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
 import { ReasonDialog } from './components/reason-dialog';
+import { useTranslation } from 'react-i18next';
 
 /** The tenant admin's queue: Credentials entered by contractors, waiting to be checked against their scan. */
 export function CredentialVerification({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const queue = useCredentialList(tenantId, { awaiting: 'VERIFICATION', page });
   const verify = useVerifyCredential(tenantId);
@@ -27,7 +29,7 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Verifikasi kredensial</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.verification')}</h1>
       </Header>
       <Main>
         <Link
@@ -36,13 +38,12 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
           className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          Ringkasan tenant
+          {t('credentials.queue.backOverview')}
         </Link>
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Verifikasi kredensial</h2>
           <p className="text-muted-foreground">
-            Cocokkan data dengan scan dokumen, lalu setujui atau tolak dengan alasan.
-            {meta ? ` ${meta.total} menunggu.` : ''}
+            {t('credentials.queue.verifyDescription')}
+            {meta ? ` ${t('credentials.queue.waiting', { count: meta.total })}` : ''}
           </p>
         </div>
         <ErrorBox error={queue.error ?? verify.error ?? open.error} />
@@ -50,12 +51,12 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Pekerja</TableHead>
-                <TableHead>Kredensial</TableHead>
-                <TableHead className="hidden xl:table-cell">Terbit</TableHead>
-                <TableHead>Kedaluwarsa</TableHead>
-                <TableHead className="hidden xl:table-cell">Diinput oleh</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+                <TableHead>{t('credentials.queue.columns.worker')}</TableHead>
+                <TableHead>{t('credentials.queue.columns.credential')}</TableHead>
+                <TableHead className="hidden xl:table-cell">{t('credentials.queue.columns.issued')}</TableHead>
+                <TableHead>{t('credentials.queue.columns.expires')}</TableHead>
+                <TableHead className="hidden xl:table-cell">{t('credentials.queue.columns.enteredBy')}</TableHead>
+                <TableHead className="text-right">{t('credentials.queue.columns.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -69,7 +70,7 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
               {!queue.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground h-20 text-center">
-                    Tidak ada yang menunggu verifikasi.
+                    {t('credentials.queue.noneVerify')}
                   </TableCell>
                 </TableRow>
               )}
@@ -87,21 +88,21 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
                   </TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal">
                     {row.credentialType.name}
-                    <div className="text-muted-foreground text-sm break-all">{row.number ?? 'tanpa nomor'}</div>
+                    <div className="text-muted-foreground text-sm break-all">{row.number ?? t('credentials.noNumber')}</div>
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap xl:table-cell">{formatDay(row.issueDate)}</TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {row.expiryDate ? formatDay(row.expiryDate) : 'Tanpa kedaluwarsa'}
-                    {row.expiryOverridden && <div className="text-muted-foreground text-sm">sesuai dokumen</div>}
+                    {row.expiryDate ? formatDay(row.expiryDate) : t('credentials.duration.never')}
+                    {row.expiryOverridden && <div className="text-muted-foreground text-sm">{t('credentials.section.perDocument')}</div>}
                   </TableCell>
-                  <TableCell className="hidden max-w-32 break-words whitespace-normal xl:table-cell">{row.enteredBy?.name ?? 'Sistem (kursus)'}</TableCell>
+                  <TableCell className="hidden max-w-32 break-words whitespace-normal xl:table-cell">{row.enteredBy?.name ?? t('credentials.queue.systemCourse')}</TableCell>
                   <TableCell>
                     <div className="flex min-w-36 flex-wrap justify-end gap-1">
                       {row.attachment && (
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`Buka scan ${row.person.name}`}
+                          aria-label={t('credentials.queue.openScan', { name: row.person.name })}
                           disabled={open.isPending}
                           onClick={() => open.mutate(row.attachment!.id)}
                         >
@@ -111,22 +112,22 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
                       <Button
                         size="sm"
                         disabled={verify.isPending}
-                        aria-label={`Setujui ${row.credentialType.name} ${row.person.name}`}
+                        aria-label={t('credentials.queue.approveFor', { credential: row.credentialType.name, name: row.person.name })}
                         onClick={() =>
-                          verify.mutate(row.id, { onSuccess: () => toast.success('Kredensial disetujui.') })
+                          verify.mutate(row.id, { onSuccess: () => toast.success(t('credentials.queue.approved')) })
                         }
                       >
                         <Check />
-                        Setujui
+                        {t('credentials.queue.approve')}
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
-                        aria-label={`Tolak ${row.credentialType.name} ${row.person.name}`}
+                        aria-label={t('credentials.queue.rejectFor', { credential: row.credentialType.name, name: row.person.name })}
                         onClick={() => setRejecting(row)}
                       >
                         <X />
-                        Tolak
+                        {t('credentials.queue.reject')}
                       </Button>
                     </div>
                   </TableCell>

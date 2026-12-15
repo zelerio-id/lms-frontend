@@ -1,0 +1,33 @@
+import type { Messages } from '../types';
+import type { cards as idCards } from '../id/cards';
+
+export const cards: Messages<typeof idCards> = {
+  title: 'QR card',
+  active: 'Active',
+  issuedAt: 'Issued {{time}} by {{name}}',
+  none: 'No card yet.',
+  noPhoto: 'No face photo yet. It is required before a card is issued.',
+  noEngagement: 'There is no placement running.',
+  issue: 'Issue card',
+  replace: 'Replace card (lost)',
+  revoke: 'Revoke card',
+  revokedAt: 'Revoked {{time}}',
+  revokedAtReason: 'Revoked {{time}}: {{reason}}',
+  issuedTitle: 'Card issued',
+  issuedHint: 'This code is shown only now. Print it or save the PDF before closing; if you miss it, replace the card to get a new code.',
+  qrAlt: 'Card QR code',
+  openVerify: 'Open the verification page',
+  close: 'Close',
+  preparing: 'Preparing…',
+  printPdf: 'Print / download PDF',
+  replaceTitle: 'Replace card',
+  revokeTitle: 'Revoke card',
+  replaceHint: 'The old card stops working at once and a new card is issued.',
+  revokeHint: 'The card stops working at once. Scanning it will show "not valid".',
+  reason: 'Reason',
+  reasonPlaceholder: 'E.g. the card was lost',
+  reasonTooShort: 'The reason must be at least 3 characters.',
+  replaceConfirm: 'Replace',
+  revokeConfirm: 'Revoke',
+  revoked: 'Card revoked.',
+};

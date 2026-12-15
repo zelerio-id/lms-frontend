@@ -12,9 +12,11 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
+import { useTranslation } from 'react-i18next';
 
 /** The approver's queue: Credentials already checked (where the type needs it) and waiting for a sign-off. */
 export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const queue = useCredentialList(tenantId, { awaiting: 'ENDORSEMENT', page });
   const endorse = useEndorseCredential(tenantId);
@@ -25,7 +27,7 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Pengesahan kredensial</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.endorsement')}</h1>
       </Header>
       <Main>
         <Link
@@ -34,12 +36,12 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
           className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          Pekerja
+          {t('credentials.queue.backPersons')}
         </Link>
         <div className="mb-6">
           <p className="text-muted-foreground">
-            Kredensial jenis tertentu baru berlaku setelah disahkan penyetuju.
-            {meta ? ` ${meta.total} menunggu.` : ''}
+            {t('credentials.queue.endorseDescription')}
+            {meta ? ` ${t('credentials.queue.waiting', { count: meta.total })}` : ''}
           </p>
         </div>
         <ErrorBox error={queue.error ?? endorse.error ?? open.error} />
@@ -47,11 +49,11 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Pekerja</TableHead>
-                <TableHead>Kredensial</TableHead>
-                <TableHead>Kedaluwarsa</TableHead>
-                <TableHead>Diverifikasi oleh</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+                <TableHead>{t('credentials.queue.columns.worker')}</TableHead>
+                <TableHead>{t('credentials.queue.columns.credential')}</TableHead>
+                <TableHead>{t('credentials.queue.columns.expires')}</TableHead>
+                <TableHead>{t('credentials.queue.columns.verifiedBy')}</TableHead>
+                <TableHead className="text-right">{t('credentials.queue.columns.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -65,7 +67,7 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
               {!queue.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground h-20 text-center">
-                    Tidak ada yang menunggu pengesahan.
+                    {t('credentials.queue.noneEndorse')}
                   </TableCell>
                 </TableRow>
               )}
@@ -83,10 +85,10 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
                   </TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal">
                     {row.credentialType.name}
-                    <div className="text-muted-foreground text-sm break-all">{row.number ?? 'tanpa nomor'}</div>
+                    <div className="text-muted-foreground text-sm break-all">{row.number ?? t('credentials.noNumber')}</div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {row.expiryDate ? formatDay(row.expiryDate) : 'Tanpa kedaluwarsa'}
+                    {row.expiryDate ? formatDay(row.expiryDate) : t('credentials.duration.never')}
                   </TableCell>
                   <TableCell className="max-w-32 break-words whitespace-normal">{row.verifiedBy?.name ?? '–'}</TableCell>
                   <TableCell>
@@ -95,7 +97,7 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`Buka scan ${row.person.name}`}
+                          aria-label={t('credentials.queue.openScan', { name: row.person.name })}
                           disabled={open.isPending}
                           onClick={() => open.mutate(row.attachment!.id)}
                         >
@@ -105,11 +107,11 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
                       <Button
                         size="sm"
                         disabled={endorse.isPending}
-                        aria-label={`Sahkan ${row.credentialType.name} ${row.person.name}`}
-                        onClick={() => endorse.mutate(row.id, { onSuccess: () => toast.success('Kredensial disahkan.') })}
+                        aria-label={t('credentials.queue.endorseFor', { credential: row.credentialType.name, name: row.person.name })}
+                        onClick={() => endorse.mutate(row.id, { onSuccess: () => toast.success(t('credentials.queue.endorsed')) })}
                       >
                         <Stamp />
-                        Sahkan
+                        {t('credentials.queue.endorse')}
                       </Button>
                     </div>
                   </TableCell>

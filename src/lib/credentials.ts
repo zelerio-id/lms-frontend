@@ -1,4 +1,4 @@
-import { intlLocale } from '@/i18n';
+import { intlLocale, t } from '@/i18n';
 const dayFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'UTC' });
 
 /** `YYYY-MM-DD` as a calendar date, without the viewer's time zone moving it. */
@@ -22,12 +22,12 @@ export type CredentialStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED' |
 export type Awaiting = 'VERIFICATION' | 'ENDORSEMENT';
 
 export const CREDENTIAL_STATUS_LABELS: Record<CredentialStatus, string> = {
-  PENDING: 'Menunggu verifikasi',
-  ACTIVE: 'Aktif',
-  REJECTED: 'Ditolak',
-  SUSPENDED: 'Ditangguhkan',
-  REVOKED: 'Dicabut',
-  SUPERSEDED: 'Digantikan',
+  PENDING: t('credentials.statuses.PENDING'),
+  ACTIVE: t('credentials.statuses.ACTIVE'),
+  REJECTED: t('credentials.statuses.REJECTED'),
+  SUSPENDED: t('credentials.statuses.SUSPENDED'),
+  REVOKED: t('credentials.statuses.REVOKED'),
+  SUPERSEDED: t('credentials.statuses.SUPERSEDED'),
 };
 
 export interface BadgeInfo {
@@ -42,9 +42,9 @@ export function credentialBadge(
   awaiting: Awaiting | null = null,
   today = todayInJakarta(),
 ): BadgeInfo {
-  if (status === 'ACTIVE' && isExpired(expiryDate, today)) return { label: 'Kedaluwarsa', variant: 'destructive' };
+  if (status === 'ACTIVE' && isExpired(expiryDate, today)) return { label: t('credentials.statuses.expired'), variant: 'destructive' };
   if (status === 'ACTIVE') return { label: CREDENTIAL_STATUS_LABELS.ACTIVE, variant: 'outline' };
-  if (status === 'PENDING' && awaiting === 'ENDORSEMENT') return { label: 'Menunggu pengesahan', variant: 'secondary' };
+  if (status === 'PENDING' && awaiting === 'ENDORSEMENT') return { label: t('credentials.statuses.awaitingEndorsement'), variant: 'secondary' };
   if (status === 'SUPERSEDED') return { label: CREDENTIAL_STATUS_LABELS.SUPERSEDED, variant: 'outline' };
   if (status === 'SUSPENDED') return { label: CREDENTIAL_STATUS_LABELS.SUSPENDED, variant: 'outline' };
   return { label: CREDENTIAL_STATUS_LABELS[status], variant: status === 'PENDING' ? 'secondary' : 'destructive' };

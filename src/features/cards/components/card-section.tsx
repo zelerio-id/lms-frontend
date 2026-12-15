@@ -10,11 +10,13 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { svgDataUrl, pdfBlobUrl } from '@/lib/verification';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const timeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** A Person's QR card: state, and for the admins who keep them, issue, replace and revoke. */
 export function CardSection({ tenantId, personId, canManage }: { tenantId: string; personId: string; canManage: boolean }) {
+  const { t } = useTranslation();
   const state = usePersonCard(tenantId, personId);
   const issue = useIssueCard(tenantId, personId);
   const replace = useReplaceCard(tenantId, personId);
@@ -45,25 +47,25 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
     <section className="mb-8">
       <h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
         <QrCode className="size-5" aria-hidden />
-        Kartu QR
+        {t('cards.title')}
       </h3>
       <ErrorBox error={state.error ?? issue.error ?? replace.error ?? revoke.error ?? pdf.error} />
       {data && (
         <div className="border-2 p-3">
           {data.card ? (
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">Aktif</Badge>
+              <Badge variant="outline">{t('cards.active')}</Badge>
               <span className="text-muted-foreground text-sm">
-                Diterbitkan {timeFormat.format(new Date(data.card.issuedAt))} oleh {data.card.issuedBy.name}
+                {t('cards.issuedAt', { time: timeFormat.format(new Date(data.card.issuedAt)), name: data.card.issuedBy.name })}
               </span>
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">Belum ada kartu.</p>
+            <p className="text-muted-foreground text-sm">{t('cards.none')}</p>
           )}
           {!data.eligibility.eligible && (
             <ul className="text-muted-foreground mt-2 list-disc pl-5 text-sm">
-              {!data.eligibility.hasPhoto && <li>Foto wajah belum ada. Wajib sebelum kartu diterbitkan.</li>}
-              {!data.eligibility.hasCurrentEngagement && <li>Tidak ada penempatan yang sedang berjalan.</li>}
+              {!data.eligibility.hasPhoto && <li>{t('cards.noPhoto')}</li>}
+              {!data.eligibility.hasCurrentEngagement && <li>{t('cards.noEngagement')}</li>}
             </ul>
           )}
           {canManage && (
@@ -74,16 +76,16 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
                   disabled={busy || !data.eligibility.eligible}
                   onClick={() => issue.mutate(undefined, { onSuccess: (result) => setIssued(result) })}
                 >
-                  Terbitkan kartu
+                  {t('cards.issue')}
                 </Button>
               )}
               {data.card && (
                 <>
                   <Button size="sm" variant="outline" disabled={busy || !data.eligibility.eligible} onClick={() => { setReason(''); setAsking('replace'); }}>
-                    Ganti kartu (hilang)
+                    {t('cards.replace')}
                   </Button>
                   <Button size="sm" variant="outline" disabled={busy} onClick={() => { setReason(''); setAsking('revoke'); }}>
-                    Cabut kartu
+                    {t('cards.revoke')}
                   </Button>
                 </>
               )}
@@ -93,8 +95,9 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
             <ul className="text-muted-foreground mt-3 grid gap-1 text-sm">
               {data.history.map((card) => (
                 <li key={card.id}>
-                  Dicabut {card.revokedAt ? timeFormat.format(new Date(card.revokedAt)) : ''}
-                  {card.revokedReason ? `: ${card.revokedReason}` : ''}
+                  {card.revokedReason
+                    ? t('cards.revokedAtReason', { time: card.revokedAt ? timeFormat.format(new Date(card.revokedAt)) : '', reason: card.revokedReason })
+                    : t('cards.revokedAt', { time: card.revokedAt ? timeFormat.format(new Date(card.revokedAt)) : '' })}
                 </li>
               ))}
             </ul>
@@ -105,26 +108,26 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
       <Dialog open={issued !== null} onOpenChange={(next) => !next && setIssued(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Kartu diterbitkan</DialogTitle>
+            <DialogTitle>{t('cards.issuedTitle')}</DialogTitle>
             <DialogDescription>
-              Kode ini hanya ditampilkan sekarang. Cetak atau simpan PDF-nya sebelum menutup; kalau terlewat, ganti kartu untuk mendapat kode baru.
+              {t('cards.issuedHint')}
             </DialogDescription>
           </DialogHeader>
           {issued && (
             <div className="grid justify-items-center gap-3">
-              <img src={svgDataUrl(issued.qrSvg)} alt="Kode QR kartu" width={192} height={192} className="border bg-white" />
+              <img src={svgDataUrl(issued.qrSvg)} alt={t('cards.qrAlt')} width={192} height={192} className="border bg-white" />
               <a href={issued.verifyUrl} target="_blank" rel="noreferrer" className="text-muted-foreground inline-flex items-center gap-1 text-sm break-all underline">
                 <ExternalLink className="size-3" aria-hidden />
-                Buka halaman verifikasi
+                {t('cards.openVerify')}
               </a>
             </div>
           )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setIssued(null)}>
-              Tutup
+              {t('cards.close')}
             </Button>
             <Button type="button" disabled={pdf.isPending} onClick={() => issued && open(issued.token)}>
-              {pdf.isPending ? 'Menyiapkan…' : 'Cetak / unduh PDF'}
+              {pdf.isPending ? t('cards.preparing') : t('cards.printPdf')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -133,21 +136,21 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
       <Dialog open={asking !== null} onOpenChange={(next) => !next && setAsking(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{asking === 'replace' ? 'Ganti kartu' : 'Cabut kartu'}</DialogTitle>
+            <DialogTitle>{asking === 'replace' ? t('cards.replaceTitle') : t('cards.revokeTitle')}</DialogTitle>
             <DialogDescription>
               {asking === 'replace'
-                ? 'Kartu lama langsung tidak berlaku dan kartu baru diterbitkan.'
-                : 'Kartu langsung tidak berlaku. Pindai kartu ini akan menampilkan "tidak berlaku".'}
+                ? t('cards.replaceHint')
+                : t('cards.revokeHint')}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            <Label htmlFor="card-reason">Alasan</Label>
-            <Textarea id="card-reason" value={reason} maxLength={500} placeholder="Mis. kartu hilang" onChange={(event) => setReason(event.target.value)} />
-            {reason.length > 0 && reason.trim().length < 3 && <p className="text-destructive text-sm">Alasan minimal 3 karakter.</p>}
+            <Label htmlFor="card-reason">{t('cards.reason')}</Label>
+            <Textarea id="card-reason" value={reason} maxLength={500} placeholder={t('cards.reasonPlaceholder')} onChange={(event) => setReason(event.target.value)} />
+            {reason.length > 0 && reason.trim().length < 3 && <p className="text-destructive text-sm">{t('cards.reasonTooShort')}</p>}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setAsking(null)}>
-              Batal
+              {t('common.actions.cancel')}
             </Button>
             <Button
               type="button"
@@ -164,14 +167,14 @@ export function CardSection({ tenantId, personId, canManage }: { tenantId: strin
                 } else {
                   revoke.mutate(reason.trim(), {
                     onSuccess: () => {
-                      toast.success('Kartu dicabut.');
+                      toast.success(t('cards.revoked'));
                       setAsking(null);
                     },
                   });
                 }
               }}
             >
-              {asking === 'replace' ? 'Ganti' : 'Cabut'}
+              {asking === 'replace' ? t('cards.replaceConfirm') : t('cards.revokeConfirm')}
             </Button>
           </DialogFooter>
         </DialogContent>

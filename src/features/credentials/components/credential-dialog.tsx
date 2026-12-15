@@ -15,12 +15,14 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { categoryLabel, durationText } from '@/lib/credential-types';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Isi tanggal.');
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t('credentials.dialog.validation.date'));
 const schema = z.object({
-  credentialTypeId: z.string().min(1, 'Pilih jenis kredensial.'),
-  number: z.string().trim().max(80, 'Maksimal 80 karakter.'),
-  issuer: z.string().trim().max(120, 'Maksimal 120 karakter.'),
+  credentialTypeId: z.string().min(1, t('credentials.dialog.validation.type')),
+  number: z.string().trim().max(80, t('credentials.dialog.validation.max80')),
+  issuer: z.string().trim().max(120, t('credentials.dialog.validation.max120')),
   issueDate: date,
   expiryDate: z.union([date, z.literal('')]),
 });
@@ -46,6 +48,7 @@ export function CredentialDialog({
   renewing?: Credential | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const types = useCredentialTypes(tenantId);
   const create = useCreateCredential(tenantId, personId);
   const [scan, setScan] = useState<Attachment | null>(null);
@@ -92,10 +95,11 @@ export function CredentialDialog({
         onSuccess: (credential) => {
           toast.success(
             credential.status === 'PENDING'
-              ? `Kredensial tersimpan, menunggu ${credential.awaiting === 'ENDORSEMENT' ? 'pengesahan' : 'verifikasi'}.${renewing ? ' Yang lama tetap berlaku sampai itu.' : ''}`
+              ? t('credentials.dialog.savedWaiting', { what: credential.awaiting === 'ENDORSEMENT' ? t('credentials.dialog.waitEndorsement') : t('credentials.dialog.waitVerification') }) +
+                  (renewing ? t('credentials.dialog.oldStays') : '')
               : renewing
-                ? 'Perpanjangan tersimpan. Kredensial lama digantikan.'
-                : 'Kredensial tersimpan.',
+                ? t('credentials.dialog.renewed')
+                : t('credentials.dialog.saved'),
           );
           onClose();
         },
@@ -110,11 +114,11 @@ export function CredentialDialog({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{renewing ? 'Perpanjang kredensial' : 'Tambah kredensial'}</DialogTitle>
+          <DialogTitle>{renewing ? t('credentials.dialog.renewTitle') : t('credentials.dialog.addTitle')}</DialogTitle>
           <DialogDescription>
             {renewing
-              ? `Catat dokumen baru untuk ${renewing.credentialType.name}. Yang lama tetap berlaku sampai yang baru aktif.`
-              : 'Catat kredensial pekerja beserta scan dokumennya.'}
+              ? t('credentials.dialog.renewHint', { name: renewing.credentialType.name })
+              : t('credentials.dialog.addHint')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -124,11 +128,11 @@ export function CredentialDialog({
               name="credentialTypeId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Jenis kredensial</FormLabel>
+                  <FormLabel>{t('credentials.dialog.type')}</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange} disabled={!!renewing}>
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder={types.isPending ? 'Memuat…' : 'Pilih jenis'} />
+                        <SelectValue placeholder={types.isPending ? t('credentials.dialog.loading') : t('credentials.dialog.chooseType')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -141,12 +145,12 @@ export function CredentialDialog({
                   </Select>
                   {chosen?.currentPolicy && (
                     <FormDescription>
-                      {categoryLabel(chosen.category)} · masa berlaku {durationText(chosen.currentPolicy.durationMonths)}
-                      {chosen.needsVerification ? ' · diperiksa admin tenant' : ''}
+                      {t('credentials.dialog.typeInfo', { category: categoryLabel(chosen.category), duration: durationText(chosen.currentPolicy.durationMonths) })}
+                      {chosen.needsVerification ? t('credentials.dialog.typeChecked') : ''}
                     </FormDescription>
                   )}
                   {!types.isPending && usable.length === 0 && (
-                    <FormDescription>Belum ada jenis kredensial yang siap dipakai. Hubungi admin tenant.</FormDescription>
+                    <FormDescription>{t('credentials.dialog.noUsable')}</FormDescription>
                   )}
                   <FormMessage />
                 </FormItem>
@@ -157,7 +161,7 @@ export function CredentialDialog({
               name="number"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nomor (opsional)</FormLabel>
+                  <FormLabel>{t('credentials.dialog.number')}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -170,7 +174,7 @@ export function CredentialDialog({
               name="issuer"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Penerbit (opsional)</FormLabel>
+                  <FormLabel>{t('credentials.dialog.issuer')}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -183,7 +187,7 @@ export function CredentialDialog({
               name="issueDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tanggal terbit</FormLabel>
+                  <FormLabel>{t('credentials.dialog.issueDate')}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -196,12 +200,12 @@ export function CredentialDialog({
               name="expiryDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tanggal kedaluwarsa (opsional)</FormLabel>
+                  <FormLabel>{t('credentials.dialog.expiryDate')}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
                   <FormDescription>
-                    Kosongkan agar dihitung dari aturan masa berlaku. Isi hanya jika tercetak lain di dokumen.
+                    {t('credentials.dialog.expiryHint')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -210,22 +214,22 @@ export function CredentialDialog({
             <div className="grid gap-1">
               <AttachmentUpload
                 tenantId={tenantId}
-                label="Scan dokumen"
+                label={t('credentials.dialog.scan')}
                 value={scan}
                 onChange={(next) => {
                   setScan(next);
                   setScanMissing(false);
                 }}
               />
-              {scanMissing && <p className="text-destructive text-sm">Jenis ini wajib dilampiri scan dokumen.</p>}
+              {scanMissing && <p className="text-destructive text-sm">{t('credentials.dialog.scanMissing')}</p>}
             </div>
             <ErrorBox error={serverError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={create.isPending}>
-                {create.isPending ? 'Menyimpan…' : 'Simpan'}
+                {create.isPending ? t('common.actions.saving') : t('common.actions.save')}
               </Button>
             </DialogFooter>
           </form>

@@ -1,6 +1,7 @@
 import { FileText, MoreHorizontal, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
 import { useOpenAttachment } from '@/api/attachments';
 import {
@@ -24,11 +25,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { credentialBadge, credentialChains, formatDay } from '@/lib/credentials';
 import { CredentialDialog } from './credential-dialog';
 import { ReasonDialog, type ReasonKind } from './reason-dialog';
+import { Trans, useTranslation } from 'react-i18next';
 
 /** Names the Credential a renewal replaces: by number, else by its issue date. */
-function previousLabel(previous: Credential | undefined): string {
-  if (!previous) return 'kredensial sebelumnya';
-  return previous.number ?? `kredensial terbit ${formatDay(previous.issueDate)}`;
+function previousLabel(previous: Credential | undefined, t: TFunction): string {
+  if (!previous) return t('credentials.section.previous');
+  return previous.number ?? t('credentials.section.previousIssued', { date: formatDay(previous.issueDate) });
 }
 
 /** A worker's Credentials with status badges; a rejection shows its reason to whoever entered it. */
@@ -44,6 +46,7 @@ export function CredentialsSection({
   /** Approvers and tenant admins can suspend, reinstate and revoke. */
   canHold?: boolean;
 }) {
+  const { t } = useTranslation();
   const credentials = usePersonCredentials(tenantId, personId);
   const open = useOpenAttachment(tenantId);
   const reinstate = useReinstateCredential(tenantId);
@@ -58,23 +61,23 @@ export function CredentialsSection({
   return (
     <section className="mt-8">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold">Kredensial</h3>
+        <h3 className="text-lg font-semibold">{t('credentials.section.title')}</h3>
         {canManage && (
           <Button size="sm" onClick={() => setAdding(true)}>
             <Plus />
-            Tambah kredensial
+            {t('credentials.section.add')}
           </Button>
         )}
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
         <label htmlFor="valid-on" className="text-muted-foreground">
-          Berlaku pada tanggal
+          {t('credentials.section.validOn')}
         </label>
         <Input id="valid-on" type="date" className="w-40" value={onDate} onChange={(event) => setOnDate(event.target.value)} />
         {onDate && validity.data && (
           <span>
             {validity.data.credentials.length === 0
-              ? 'Tidak ada kredensial yang berlaku.'
+              ? t('credentials.section.noneValid')
               : validity.data.credentials
                   .map((row) => `${row.credentialType.name}${row.number ? ` (${row.number})` : ''}`)
                   .join(', ')}
@@ -86,13 +89,13 @@ export function CredentialsSection({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Jenis</TableHead>
-              <TableHead>Nomor</TableHead>
-              <TableHead>Terbit</TableHead>
-              <TableHead>Kedaluwarsa</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t('credentials.section.columns.type')}</TableHead>
+              <TableHead>{t('credentials.section.columns.number')}</TableHead>
+              <TableHead>{t('credentials.section.columns.issued')}</TableHead>
+              <TableHead>{t('credentials.section.columns.expires')}</TableHead>
+              <TableHead>{t('common.fields.status')}</TableHead>
               <TableHead>
-                <span className="sr-only">Scan</span>
+                <span className="sr-only">{t('credentials.section.columns.scan')}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -107,7 +110,7 @@ export function CredentialsSection({
             {!credentials.isPending && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} className="text-muted-foreground h-20 text-center">
-                  Belum ada kredensial.
+                  {t('credentials.section.none')}
                 </TableCell>
               </TableRow>
             )}
@@ -117,49 +120,50 @@ export function CredentialsSection({
                 <TableRow key={row.id}>
                   <TableCell className="max-w-40 break-words whitespace-normal">
                     <span className="font-medium">{row.credentialType.name}</span>
-                    <div className="text-muted-foreground text-sm">aturan versi {row.policyVersion}</div>
+                    <div className="text-muted-foreground text-sm">{t('credentials.section.policyVersion', { version: row.policyVersion })}</div>
                     {row.supersedesId && (
                       <div className="text-muted-foreground text-sm">
-                        memperpanjang {previousLabel(byId.get(row.supersedesId))}
+                        {t('credentials.section.renews', { what: previousLabel(byId.get(row.supersedesId), t) })}
                       </div>
                     )}
                     {row.origin && (
                       <div className="text-muted-foreground text-sm">
-                        diselesaikan lewat kursus{' '}
-                        <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: row.origin.courseId }} className="underline">
-                          {row.origin.courseTitle}
-                        </Link>{' '}
-                        (v{row.origin.version})
+                        <Trans
+                          i18nKey="credentials.section.fromCourse"
+                          values={{ title: row.origin.courseTitle, version: row.origin.version }}
+                          components={{ link: <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: row.origin.courseId }} className="underline" /> }}
+                        />
                       </div>
                     )}
                     {row.sopOrigin && (
                       <div className="text-muted-foreground text-sm">
-                        diakui lewat SOP {row.sopOrigin.title} (v{row.sopOrigin.version})
+                        {t('credentials.section.fromSop', { title: row.sopOrigin.title, version: row.sopOrigin.version })}
                       </div>
                     )}
                     {row.renewedById && row.status !== 'SUPERSEDED' && (
-                      <div className="text-muted-foreground text-sm">perpanjangan menunggu</div>
+                      <div className="text-muted-foreground text-sm">{t('credentials.section.renewalWaiting')}</div>
                     )}
                   </TableCell>
                   <TableCell className="max-w-32 break-all whitespace-normal">{row.number ?? '–'}</TableCell>
                   <TableCell className="whitespace-nowrap">{formatDay(row.issueDate)}</TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {row.expiryDate ? formatDay(row.expiryDate) : 'Tanpa kedaluwarsa'}
-                    {row.expiryOverridden && <div className="text-muted-foreground text-sm">sesuai dokumen</div>}
+                    {row.expiryDate ? formatDay(row.expiryDate) : t('credentials.duration.never')}
+                    {row.expiryOverridden && <div className="text-muted-foreground text-sm">{t('credentials.section.perDocument')}</div>}
                   </TableCell>
                   <TableCell className="max-w-48 whitespace-normal">
                     <Badge variant={badge.variant}>{badge.label}</Badge>
                     {row.status === 'REJECTED' && row.rejectionReason && (
-                      <div className="text-destructive mt-1 text-sm break-words">Alasan: {row.rejectionReason}</div>
+                      <div className="text-destructive mt-1 text-sm break-words">{t('credentials.section.reason', { reason: row.rejectionReason })}</div>
                     )}
                     {(row.status === 'SUSPENDED' || row.status === 'REVOKED') && row.statusReason && (
                       <div className="text-muted-foreground mt-1 text-sm break-words">
-                        Alasan: {row.statusReason}
-                        {row.statusChangedBy && ` (${row.statusChangedBy.name})`}
+                        {row.statusChangedBy
+                          ? t('credentials.section.reasonBy', { reason: row.statusReason, name: row.statusChangedBy.name })
+                          : t('credentials.section.reason', { reason: row.statusReason })}
                       </div>
                     )}
                     {row.endorsedBy && (
-                      <div className="text-muted-foreground mt-1 text-sm">Disahkan oleh {row.endorsedBy.name}</div>
+                      <div className="text-muted-foreground mt-1 text-sm">{t('credentials.section.endorsedBy', { name: row.endorsedBy.name })}</div>
                     )}
                   </TableCell>
                   <TableCell>
@@ -168,30 +172,30 @@ export function CredentialsSection({
                       (canManage && row.status === 'ACTIVE' && !row.renewedById)) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={`Aksi untuk ${row.credentialType.name}`}>
+                          <Button variant="ghost" size="icon" aria-label={t('credentials.section.actionsFor', { name: row.credentialType.name })}>
                             <MoreHorizontal />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           {canManage && row.status === 'ACTIVE' && !row.renewedById && (
-                            <DropdownMenuItem onSelect={() => setRenewing(row)}>Perpanjang</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setRenewing(row)}>{t('credentials.section.renew')}</DropdownMenuItem>
                           )}
                           {!canHold ? null : row.status === 'ACTIVE' ? (
                             <DropdownMenuItem onSelect={() => setHolding({ kind: 'suspend', credential: row })}>
-                              Tangguhkan
+                              {t('credentials.section.suspend')}
                             </DropdownMenuItem>
                           ) : (
                             <DropdownMenuItem
                               onSelect={() =>
-                                reinstate.mutate(row.id, { onSuccess: () => toast.success('Kredensial diaktifkan kembali.') })
+                                reinstate.mutate(row.id, { onSuccess: () => toast.success(t('credentials.section.reinstated')) })
                               }
                             >
-                              Aktifkan kembali
+                              {t('credentials.section.reinstate')}
                             </DropdownMenuItem>
                           )}
                           {canHold && (
                             <DropdownMenuItem variant="destructive" onSelect={() => setHolding({ kind: 'revoke', credential: row })}>
-                              Cabut
+                              {t('credentials.section.revoke')}
                             </DropdownMenuItem>
                           )}
                         </DropdownMenuContent>
@@ -201,7 +205,7 @@ export function CredentialsSection({
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Buka scan ${row.credentialType.name}`}
+                        aria-label={t('credentials.section.openScan', { name: row.credentialType.name })}
                         disabled={open.isPending}
                         onClick={() => open.mutate(row.attachment!.id)}
                       >
