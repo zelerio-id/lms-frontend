@@ -81,8 +81,8 @@ function SopReader({ sop, onBack }: { sop: WorkerSop; onBack: () => void }) {
           <p>Pada {new Date(sop.acknowledgedAt).toLocaleDateString('id-ID')}.</p>
         </Callout>
       ) : (
-        <div className="bg-card grid gap-3 border p-4">
-          <label className={`flex min-h-14 items-start gap-3 border-2 p-3 text-lg ${read ? 'border-primary bg-primary/10' : 'border-border'}`}>
+        <div className="bg-card grid gap-3 border px-3 py-3">
+          <label className={`flex min-h-14 items-start gap-3 border px-2 py-3 text-lg ${read ? 'border-primary bg-primary/10' : 'border-border'}`}>
             <input type="checkbox" className="mt-0.5 size-6 shrink-0" checked={read} onChange={(e) => setRead(e.target.checked)} />
             Saya sudah membaca dokumen ini sampai selesai dan memahaminya.
           </label>

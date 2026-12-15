@@ -114,13 +114,13 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
         <ArrowLeft className="size-4" aria-hidden /> {lesson ? 'Daftar pelajaran' : 'Kembali'}
       </Button>
       <div className="grid gap-2">
-        <h2 className="text-2xl font-bold">{data.title}</h2>
+        <h2 className="text-2xl font-semibold">{data.title}</h2>
         {data.description && <p className="text-muted-foreground text-lg">{data.description}</p>}
         <p className="text-muted-foreground text-lg">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
         {!data.completedOn && <ProgressBar done={done} total={data.lessons.length} />}
       </div>
       {data.waitingFor.length > 0 && (
-        <p className="bg-muted p-4 text-lg" role="status">
+        <p className="bg-muted px-3 py-3 text-lg" role="status">
           Kursus ini terbuka setelah kamu menyelesaikan: {data.waitingFor.join(', ')}.
         </p>
       )}
@@ -172,7 +172,7 @@ function LessonView({ enrolmentId, lesson, onDone }: { enrolmentId: string; less
   const complete = useCompleteLesson(enrolmentId);
   return (
     <div className="grid gap-4">
-      <h3 className="text-2xl font-bold">{lesson.title}</h3>
+      <h3 className="text-2xl font-semibold">{lesson.title}</h3>
       <ErrorBox error={file.error ?? complete.error} />
       {lesson.type === 'TEXT' && <p className="text-lg whitespace-pre-wrap">{lesson.body}</p>}
       {lesson.type === 'PDF' && (

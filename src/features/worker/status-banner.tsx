@@ -6,16 +6,16 @@ import { bannerText } from '@/lib/worker-guidance';
 import { cn } from '@/lib/utils';
 
 /**
- * A solid block like a signal board: white ink on an 800-level fill (7:1 or
- * better), black on amber. The state is also carried by an icon and its
- * words, never by colour alone.
+ * A tinted panel with a thick bar of the state's colour: dark ink on a pale
+ * tint in light mode, pale ink on a deep tint in dark mode (7:1). The state is
+ * also carried by an icon and its words, never by colour alone.
  */
 const LOOK: Record<ComplianceState | 'NONE', { icon: LucideIcon; box: string; button: string }> = {
-  COMPLIANT: { icon: CircleCheck, box: 'bg-emerald-800 text-white', button: 'bg-white text-black hover:bg-white/90' },
-  EXPIRING: { icon: TriangleAlert, box: 'bg-amber-400 text-black', button: 'bg-black text-white hover:bg-black/90' },
-  DISPENSED: { icon: Clock, box: 'bg-sky-800 text-white', button: 'bg-white text-black hover:bg-white/90' },
-  NON_COMPLIANT: { icon: OctagonX, box: 'bg-red-800 text-white', button: 'bg-white text-black hover:bg-white/90' },
-  NONE: { icon: UserRoundX, box: 'bg-muted text-foreground', button: '' },
+  COMPLIANT: { icon: CircleCheck, box: 'border-emerald-300 border-l-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:border-l-emerald-400 dark:bg-emerald-950 dark:text-emerald-50', button: '' },
+  EXPIRING: { icon: TriangleAlert, box: 'border-amber-300 border-l-amber-500 bg-amber-50 text-amber-950 dark:border-amber-800 dark:border-l-amber-400 dark:bg-amber-950 dark:text-amber-50', button: '' },
+  DISPENSED: { icon: Clock, box: 'border-sky-300 border-l-sky-600 bg-sky-50 text-sky-950 dark:border-sky-800 dark:border-l-sky-400 dark:bg-sky-950 dark:text-sky-50', button: '' },
+  NON_COMPLIANT: { icon: OctagonX, box: 'border-red-300 border-l-red-600 bg-red-50 text-red-950 dark:border-red-800 dark:border-l-red-400 dark:bg-red-950 dark:text-red-50', button: '' },
+  NONE: { icon: UserRoundX, box: 'border-border border-l-slate-500 bg-muted text-foreground', button: '' },
 };
 
 type Props = {
@@ -30,17 +30,17 @@ export function StatusBanner({ state, course, onOpenCourse }: Props) {
   const text = bannerText(state);
   const { icon: Icon, box, button } = LOOK[state ?? 'NONE'];
   return (
-    <div role="status" className={cn('border-foreground grid gap-3 border-4 p-4', box)}>
+    <div role="status" className={cn('grid gap-3 border border-l-8 px-3 py-3', box)}>
       <div className="flex items-start gap-3">
-        <Icon className="size-14 shrink-0" aria-hidden />
+        <Icon className="size-12 shrink-0" aria-hidden />
         <div className="min-w-0">
-          <p className="text-3xl leading-tight font-extrabold uppercase">{text.title}</p>
-          <p className="mt-1 text-lg font-medium">{text.detail}</p>
+          <p className="text-2xl leading-tight font-semibold">{text.title}</p>
+          <p className="mt-1 text-lg">{text.detail}</p>
         </div>
       </div>
-      {state && <p className="border-t-2 border-current pt-2 text-lg font-bold">Status: {COMPLIANCE_STATE_LABELS[state]}</p>}
+      {state && <p className="text-lg font-semibold">Status: {COMPLIANCE_STATE_LABELS[state]}</p>}
       {course && (
-        <Button size="lg" className={cn('h-14 text-lg font-bold', button)} onClick={() => onOpenCourse(course.enrolmentId)}>
+        <Button size="lg" className={cn('h-14 text-lg font-semibold', button)} onClick={() => onOpenCourse(course.enrolmentId)}>
           Buka kursus: {course.title}
         </Button>
       )}

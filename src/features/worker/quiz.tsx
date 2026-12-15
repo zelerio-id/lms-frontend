@@ -145,10 +145,10 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
         </div>
       </div>
       {attempt.questions.map((q, index) => (
-        <fieldset key={q.id} className="bg-card grid gap-3 border p-4">
+        <fieldset key={q.id} className="bg-card grid gap-3 border px-3 py-3">
           <legend className="sr-only">Soal {index + 1}</legend>
           <div className="flex items-start gap-3">
-            <span className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center text-lg font-bold">{index + 1}</span>
+            <span className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center text-lg font-semibold">{index + 1}</span>
             <p className="text-lg leading-snug font-semibold">{q.text}</p>
           </div>
           {q.kind === 'MULTIPLE' && <Chip className="justify-self-start">Pilih semua yang benar</Chip>}
@@ -158,7 +158,7 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
             return (
               <label
                 key={o.id}
-                className={cn('flex min-h-14 items-center gap-3 border-2 px-3 py-2 text-lg', on ? 'border-primary bg-primary/10 font-medium' : 'border-border')}
+                className={cn('flex min-h-14 items-center gap-3 border px-3 py-2 text-lg', on ? 'border-primary bg-primary/10 font-medium' : 'border-border')}
               >
                 <input
                   className="size-6 shrink-0"

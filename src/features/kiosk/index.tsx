@@ -16,7 +16,7 @@ import '../worker/font';
 /** Without a touch for this long, the screen signs the worker out (ADR 0009). */
 const IDLE_MS = 2 * 60 * 1000;
 
-const shell = 'font-worker font-medium [--radius:0px] mx-auto min-h-svh w-full max-w-md p-4 [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg';
+const shell = 'font-worker font-medium [--radius:0px] mx-auto min-h-svh w-full max-w-md px-3 py-4 [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg';
 
 /** A shared device at a gate or training room: scan the card, type the PIN, do one thing, and the screen resets. */
 export function KioskScreen() {

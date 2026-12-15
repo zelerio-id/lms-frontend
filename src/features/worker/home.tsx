@@ -42,7 +42,7 @@ export function WorkerHome() {
       {tab === 'home' && (
         <>
       <div className="flex items-center gap-3">
-        <PersonAvatar name={data.person.name} className="size-14 shrink-0 rounded-none text-xl font-bold" />
+        <PersonAvatar name={data.person.name} className="size-14 shrink-0 rounded-none text-xl font-semibold" />
         <div className="min-w-0">
           <h2 className="text-xl font-semibold break-words">{data.person.name}</h2>
           <p className="text-muted-foreground text-lg">
@@ -84,7 +84,7 @@ export function WorkerHome() {
         </section>
       ))}
 
-      <Button variant="outline" size="lg" className="border-foreground h-14 border-2 text-lg" onClick={() => void workerLogout()}>
+      <Button variant="outline" size="lg" className="h-14 text-lg" onClick={() => void workerLogout()}>
         Keluar
       </Button>
         </>
@@ -127,7 +127,7 @@ export function WorkerHome() {
       {tab === 'courses' &&
         (course ? <WorkerCoursePlayer enrolmentId={course} onBack={() => setCourse(null)} /> : <WorkerCourseList onOpen={setCourse} />)}
       {tab === 'qr' && (
-      <section className="bg-card grid gap-4 border p-4">
+      <section className="bg-card grid gap-4 border px-3 py-3">
         <SectionHeading icon={QrCode}>QR untuk gerbang</SectionHeading>
         {!data.card.active ? (
           <p className="text-muted-foreground text-lg">Kamu belum punya kartu QR. Hubungi admin kontraktormu.</p>
@@ -170,7 +170,7 @@ const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
 /** Fixed to the bottom of the phone, where a thumb reaches. */
 function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => void }) {
   return (
-    <nav aria-label="Menu pekerja" className="bg-background border-foreground fixed inset-x-0 bottom-0 z-40 border-t-4 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+    <nav aria-label="Menu pekerja" className="bg-background border-border fixed inset-x-0 bottom-0 z-40 border-t pb-[max(0.25rem,env(safe-area-inset-bottom))]">
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {TABS.map(({ id, label, icon: Icon }) => (
           <li key={id}>
@@ -179,8 +179,8 @@ function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => voi
               aria-current={tab === id ? 'page' : undefined}
               onClick={() => onChoose(id)}
               className={cn(
-                'border-foreground flex min-h-18 w-full flex-col items-center justify-center gap-1 border-r-2 px-1 py-2 text-sm font-bold last:border-r-0',
-                tab === id ? 'bg-foreground text-background' : 'text-foreground',
+                'flex min-h-18 w-full flex-col items-center justify-center gap-1 border-t-4 px-1 py-2 text-sm font-semibold',
+                tab === id ? 'border-primary text-primary' : 'text-muted-foreground border-transparent',
               )}
             >
               <Icon className="size-6" aria-hidden />

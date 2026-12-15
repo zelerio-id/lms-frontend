@@ -33,7 +33,7 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   // The signed-in page sits at the top like an app; the sign-in forms stay centred.
   if (mine && !mine.mustChangePin) {
     return (
-      <div className="font-worker font-medium mx-auto min-h-svh w-full max-w-sm p-4 [--radius:0px] [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_button]:font-bold [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg">
+      <div className="font-worker font-medium mx-auto min-h-svh w-full max-w-sm px-2 py-4 [--radius:0px] [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_button]:font-semibold [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg">
         <div className="mb-6 flex items-center justify-center gap-2">
           <img src="/icon.svg" alt="" className="size-10" />
           <h1 className="text-2xl font-medium">LMS</h1>
@@ -66,7 +66,7 @@ function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
   const signIn = useMutation({ mutationFn: (values: z.infer<typeof signInSchema>) => workerSignIn({ tenantSlug, ...values }) });
 
   return (
-    <Card className="border-foreground gap-4 border-2 shadow-none">
+    <Card className="gap-4 shadow-none">
       <CardHeader>
         <CardTitle className="text-xl tracking-tight">Masuk sebagai pekerja</CardTitle>
         <CardDescription>Masukkan ID pekerja dan PIN dari admin kontraktormu.</CardDescription>
@@ -127,7 +127,7 @@ function ChoosePin({ name }: { name: string }) {
   const change = useMutation({ mutationFn: (values: z.infer<typeof pinSchema>) => workerChangePin(values) });
 
   return (
-    <Card className="border-foreground gap-4 border-2 shadow-none">
+    <Card className="gap-4 shadow-none">
       <CardHeader>
         <CardTitle className="text-xl tracking-tight">Pilih PIN barumu</CardTitle>
         <CardDescription>
