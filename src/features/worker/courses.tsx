@@ -37,6 +37,7 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
                   title={row.title}
                   meta={row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
                   onClick={() => onOpen(row.enrolmentId)}
+                  locked={row.waitingFor.length > 0}
                 >
                   {!row.completedOn && <ProgressBar done={row.lessonsDone} total={row.lessonsTotal} />}
                   {row.waitingFor.length > 0 && (
@@ -111,7 +112,6 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
       </Button>
       <div className="grid gap-2">
         <h2 className="text-2xl font-semibold">{data.title}</h2>
-        {data.description && <p className="text-muted-foreground text-lg">{data.description}</p>}
         <p className="text-muted-foreground text-lg">{data.completedOn ? `Selesai ${formatDay(data.completedOn)}` : progressText(done, data.lessons.length)}</p>
         {!data.completedOn && <ProgressBar done={done} total={data.lessons.length} />}
       </div>
@@ -140,6 +140,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
                 title={`${index + 1}. ${l.title}`}
                 meta={l.completed ? 'Selesai' : LESSON_LABELS[l.type]}
                 onClick={() => setOpenId(l.id)}
+                locked={data.waitingFor.length > 0 && !l.completed}
                 trailing={l.completed ? <CheckCircle2 className="size-6 shrink-0 text-emerald-700 dark:text-emerald-400" aria-label="Selesai" /> : <Circle className="text-muted-foreground size-6 shrink-0" aria-label="Belum" />}
               />
             </li>

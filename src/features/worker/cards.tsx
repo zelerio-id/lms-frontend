@@ -1,4 +1,4 @@
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Lock, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -67,10 +67,12 @@ type CardProps = {
   /** Makes the whole card a button with a chevron. */
   onClick?: () => void;
   trailing?: ReactNode;
+  /** Not open yet: dimmed, a lock instead of the chevron, and it cannot be pressed. */
+  locked?: boolean;
 };
 
 /** Icon block, title, one line of meta, optional chips and actions. The one card for lists. */
-export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, onClick, trailing }: CardProps) {
+export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, onClick, trailing, locked }: CardProps) {
   const body = (
     <>
       <span className={cn('flex size-12 shrink-0 items-center justify-center', TONES[tone].tile)}>
@@ -80,19 +82,19 @@ export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, 
         <span className="block text-lg leading-snug font-semibold break-words">{title}</span>
         {meta && <span className="text-muted-foreground block text-lg">{meta}</span>}
       </span>
-      {trailing}
-      {onClick && <ChevronRight className="size-7 shrink-0" aria-hidden />}
+      {!locked && trailing}
+      {locked ? <Lock className="text-muted-foreground size-6 shrink-0" aria-label="Terkunci" /> : onClick && <ChevronRight className="size-7 shrink-0" aria-hidden />}
     </>
   );
   const frame = cn('bg-card border-border border border-l-4 px-3 py-3', TONES[tone].bar);
   return (
     <div className={frame}>
-      {onClick ? (
+      {onClick && !locked ? (
         <button type="button" onClick={onClick} className="flex w-full items-center gap-3 text-left">
           {body}
         </button>
       ) : (
-        <div className="flex items-center gap-3">{body}</div>
+        <div className={cn('flex items-center gap-3', locked && 'opacity-60')}>{body}</div>
       )}
       {children && <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>}
     </div>
