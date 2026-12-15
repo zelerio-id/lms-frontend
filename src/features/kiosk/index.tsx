@@ -12,6 +12,7 @@ import { clearWorkerSession } from '@/lib/worker-session';
 import { workerLogout } from '@/lib/worker-api';
 import { WorkerHome } from '../worker/home';
 import '../worker/font';
+import { useWorkerTheme } from '../worker/theme';
 
 /** Without a touch for this long, the screen signs the worker out (ADR 0009). */
 const IDLE_MS = 2 * 60 * 1000;
@@ -20,6 +21,7 @@ const shell = 'font-worker font-medium [--radius:0px] mx-auto min-h-svh w-full m
 
 /** A shared device at a gate or training room: scan the card, type the PIN, do one thing, and the screen resets. */
 export function KioskScreen() {
+  useWorkerTheme();
   const [key, setKey] = useState(loadKioskKey);
   const session = useWorkerSession();
 

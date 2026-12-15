@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 export type Tone = 'neutral' | 'ok' | 'warn' | 'bad' | 'info';
 
 const TONES: Record<Tone, { bar: string; tile: string; chip: string }> = {
-  neutral: { bar: 'border-l-slate-500', tile: 'bg-muted text-foreground', chip: 'bg-muted text-foreground border-border' },
+  neutral: { bar: 'border-l-stone-500', tile: 'bg-muted text-foreground', chip: 'bg-muted text-foreground border-border' },
   ok: {
     bar: 'border-l-emerald-600 dark:border-l-emerald-400',
     tile: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100',

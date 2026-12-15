@@ -180,7 +180,7 @@ function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => voi
               onClick={() => onChoose(id)}
               className={cn(
                 'flex min-h-18 w-full flex-col items-center justify-center gap-1 border-t-4 px-1 py-2 text-sm font-semibold',
-                tab === id ? 'border-primary text-primary' : 'text-muted-foreground border-transparent',
+                tab === id ? 'border-primary text-foreground' : 'text-muted-foreground border-transparent',
               )}
             >
               <Icon className="size-6" aria-hidden />

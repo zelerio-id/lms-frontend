@@ -14,6 +14,7 @@ import { workerChangePin, workerLogout, workerSignIn } from '@/lib/worker-api';
 import { AuthLayout } from '../auth/auth-layout';
 import { WorkerHome } from './home';
 import './font';
+import { useWorkerTheme } from './theme';
 
 /**
  * A worker's own page at `/w/<tenant>` (ADR 0007): sign in with Worker ID and
@@ -22,6 +23,7 @@ import './font';
 export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   const session = useWorkerSession();
   const mine = session && session.tenant.slug === tenantSlug ? session : null;
+  useWorkerTheme();
   const client = useQueryClient();
 
   // Worker data is cached under ['worker', …] without the worker's id, so it

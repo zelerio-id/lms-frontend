@@ -15,7 +15,7 @@ const LOOK: Record<ComplianceState | 'NONE', { icon: LucideIcon; box: string; bu
   EXPIRING: { icon: TriangleAlert, box: 'border-amber-300 border-l-amber-500 bg-amber-50 text-amber-950 dark:border-amber-800 dark:border-l-amber-400 dark:bg-amber-950 dark:text-amber-50', button: '' },
   DISPENSED: { icon: Clock, box: 'border-sky-300 border-l-sky-600 bg-sky-50 text-sky-950 dark:border-sky-800 dark:border-l-sky-400 dark:bg-sky-950 dark:text-sky-50', button: '' },
   NON_COMPLIANT: { icon: OctagonX, box: 'border-red-300 border-l-red-600 bg-red-50 text-red-950 dark:border-red-800 dark:border-l-red-400 dark:bg-red-950 dark:text-red-50', button: '' },
-  NONE: { icon: UserRoundX, box: 'border-border border-l-slate-500 bg-muted text-foreground', button: '' },
+  NONE: { icon: UserRoundX, box: 'border-border border-l-stone-500 bg-muted text-foreground', button: '' },
 };
 
 type Props = {
