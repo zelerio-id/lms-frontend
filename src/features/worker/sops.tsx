@@ -7,9 +7,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatDay } from '@/lib/credentials';
 import { Callout, Chip, ItemCard, SectionHeading } from './cards';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 /** "Dokumen yang harus dibaca" on a worker's page. */
 export function WorkerSopList() {
+  const { t } = useTranslation();
   const list = useWorkerSops();
   const [open, setOpen] = useState<WorkerSop | null>(null);
   const rows = list.data ?? [];
@@ -19,14 +21,14 @@ export function WorkerSopList() {
   if (rows.length === 0) {
     return (
       <section className="grid gap-3">
-        <SectionHeading icon={ClipboardCheck}>Dokumen yang harus dibaca</SectionHeading>
-        <p className="text-muted-foreground text-lg">Tidak ada SOP yang perlu kamu baca.</p>
+        <SectionHeading icon={ClipboardCheck}>{t('worker.sops.title')}</SectionHeading>
+        <p className="text-muted-foreground text-lg">{t('worker.sops.none')}</p>
       </section>
     );
   }
   return (
     <section className="grid gap-3">
-      <SectionHeading icon={ClipboardCheck}>Dokumen yang harus dibaca</SectionHeading>
+      <SectionHeading icon={ClipboardCheck}>{t('worker.sops.title')}</SectionHeading>
       <ul className="grid gap-3">
         {rows.map((row) => (
           <li key={row.id}>
@@ -39,15 +41,15 @@ export function WorkerSopList() {
               <Chip>v{row.version}</Chip>
               {row.acknowledgedAt ? (
                 <Chip icon={CircleCheck} tone="ok">
-                  Diakui {new Date(row.acknowledgedAt).toLocaleDateString(intlLocale)}
+                  {t('worker.sops.acknowledged', { date: new Date(row.acknowledgedAt).toLocaleDateString(intlLocale) })}
                 </Chip>
               ) : row.overdue ? (
                 <Chip icon={OctagonX} tone="bad">
-                  Terlambat, batas {formatDay(row.dueDate)}
+                  {t('worker.sops.overdue', { date: formatDay(row.dueDate) })}
                 </Chip>
               ) : (
                 <Chip icon={Clock} tone="warn">
-                  Batas {formatDay(row.dueDate)}
+                  {t('worker.sops.due', { date: formatDay(row.dueDate) })}
                 </Chip>
               )}
             </ItemCard>
@@ -59,36 +61,37 @@ export function WorkerSopList() {
 }
 
 function SopReader({ sop, onBack }: { sop: WorkerSop; onBack: () => void }) {
+  const { t } = useTranslation();
   const file = useSopFile();
   const ack = useAcknowledgeSop();
   const [read, setRead] = useState(false);
   return (
     <div className="grid gap-6">
       <Button variant="ghost" size="lg" className="h-14 justify-self-start text-lg" onClick={onBack}>
-        <ArrowLeft className="size-4" aria-hidden /> Kembali
+        <ArrowLeft className="size-4" aria-hidden /> {t('worker.courses.back')}
       </Button>
       <ItemCard icon={ClipboardCheck} tone={sop.acknowledgedAt ? 'ok' : sop.overdue ? 'bad' : 'warn'} title={sop.title}>
-        <Chip>Versi {sop.version}</Chip>
+        <Chip>{t('worker.sops.version', { version: sop.version })}</Chip>
         <Chip icon={Clock} tone={sop.overdue ? 'bad' : 'neutral'}>
-          Batas {formatDay(sop.dueDate)}
+          {t('worker.sops.due', { date: formatDay(sop.dueDate) })}
         </Chip>
       </ItemCard>
       <Button size="lg" variant="secondary" className="h-14 text-lg" disabled={file.isPending} onClick={() => file.mutate(sop.id, { onSuccess: (link) => window.open(link.url, '_blank', 'noopener') })}>
-        <ClipboardCheck className="size-5" aria-hidden /> Buka dokumen
+        <ClipboardCheck className="size-5" aria-hidden /> {t('worker.sops.openDocument')}
       </Button>
       <ErrorBox error={file.error ?? ack.error} />
       {sop.acknowledgedAt ? (
-        <Callout icon={CircleCheck} tone="ok" title="Sudah kamu akui">
-          <p>Pada {new Date(sop.acknowledgedAt).toLocaleDateString(intlLocale)}.</p>
+        <Callout icon={CircleCheck} tone="ok" title={t('worker.sops.alreadyAcknowledged')}>
+          <p>{t('worker.sops.onDate', { date: new Date(sop.acknowledgedAt).toLocaleDateString(intlLocale) })}</p>
         </Callout>
       ) : (
         <div className="bg-card grid gap-3 border px-3 py-3">
           <label className={`flex min-h-14 items-start gap-3 border px-2 py-3 text-lg ${read ? 'border-primary bg-primary/10' : 'border-border'}`}>
             <input type="checkbox" className="mt-0.5 size-6 shrink-0" checked={read} onChange={(e) => setRead(e.target.checked)} />
-            Saya sudah membaca dokumen ini sampai selesai dan memahaminya.
+            {t('worker.sops.readConfirm')}
           </label>
           <Button size="lg" className="h-14 text-lg" disabled={!read || ack.isPending} onClick={() => ack.mutate(sop.id)}>
-            Saya mengakui
+            {t('worker.sops.acknowledge')}
           </Button>
         </div>
       )}

@@ -1,10 +1,12 @@
+import { t } from '@/i18n';
+
 export type VerificationColour = 'GREEN' | 'YELLOW' | 'RED' | 'INACTIVE';
 
 export const VERIFICATION_LABELS: Record<VerificationColour, { title: string; hint: string }> = {
-  GREEN: { title: 'Memenuhi syarat', hint: 'Semua kredensial wajib terpenuhi.' },
-  YELLOW: { title: 'Dispensasi', hint: 'Izin sementara dari penyetuju. Periksa batas waktunya.' },
-  RED: { title: 'Belum memenuhi syarat', hint: 'Jangan izinkan bekerja sebelum dicek oleh pengawas.' },
-  INACTIVE: { title: 'Tidak aktif', hint: 'Pekerja tidak sedang ditempatkan.' },
+  GREEN: { title: t('worker.verify.colours.GREEN.title'), hint: t('worker.verify.colours.GREEN.hint') },
+  YELLOW: { title: t('worker.verify.colours.YELLOW.title'), hint: t('worker.verify.colours.YELLOW.hint') },
+  RED: { title: t('worker.verify.colours.RED.title'), hint: t('worker.verify.colours.RED.hint') },
+  INACTIVE: { title: t('worker.verify.colours.INACTIVE.title'), hint: t('worker.verify.colours.INACTIVE.hint') },
 };
 
 /** Solid colours with text that stays readable in sunlight; the label never relies on colour alone. */

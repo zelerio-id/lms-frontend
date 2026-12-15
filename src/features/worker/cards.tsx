@@ -1,6 +1,7 @@
 import { ChevronRight, Lock, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Card styles for the worker's pages: a clean work-order look. Square corners,
@@ -73,6 +74,7 @@ type CardProps = {
 
 /** Icon block, title, one line of meta, optional chips and actions. The one card for lists. */
 export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, onClick, trailing, locked }: CardProps) {
+  const { t } = useTranslation();
   const body = (
     <>
       <span className={cn('flex size-12 shrink-0 items-center justify-center', TONES[tone].tile)}>
@@ -83,7 +85,7 @@ export function ItemCard({ icon: Icon, tone = 'neutral', title, meta, children, 
         {meta && <span className="text-muted-foreground block text-lg">{meta}</span>}
       </span>
       {!locked && trailing}
-      {locked ? <Lock className="text-muted-foreground size-6 shrink-0" aria-label="Terkunci" /> : onClick && <ChevronRight className="size-7 shrink-0" aria-hidden />}
+      {locked ? <Lock className="text-muted-foreground size-6 shrink-0" aria-label={t('worker.home.locked')} /> : onClick && <ChevronRight className="size-7 shrink-0" aria-hidden />}
     </>
   );
   const frame = cn('bg-card border-border border border-l-4 px-3 py-3', TONES[tone].bar);

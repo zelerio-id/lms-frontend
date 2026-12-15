@@ -16,6 +16,8 @@ import { WorkerHome } from './home';
 import './font';
 import { useWorkerTheme } from './theme';
 import { useWorkerHome } from '@/api/worker-home';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 /**
  * A worker's own page at `/w/<tenant>` (ADR 0007): sign in with Worker ID and
@@ -59,11 +61,12 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
 }
 
 const signInSchema = z.object({
-  workerId: z.string().trim().min(1, 'ID pekerja wajib diisi.'),
-  pin: z.string().min(1, 'PIN wajib diisi.'),
+  workerId: z.string().trim().min(1, t('worker.signIn.workerIdRequired')),
+  pin: z.string().min(1, t('worker.signIn.pinRequired')),
 });
 
 function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
+  const { t } = useTranslation();
   const form = useForm<z.infer<typeof signInSchema>>({
     resolver: zodResolver(signInSchema),
     defaultValues: { workerId: '', pin: '' },
@@ -73,8 +76,8 @@ function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
   return (
     <Card className="gap-4 shadow-none">
       <CardHeader>
-        <CardTitle className="text-xl tracking-tight">Masuk sebagai pekerja</CardTitle>
-        <CardDescription>Masukkan ID pekerja dan PIN dari admin kontraktormu.</CardDescription>
+        <CardTitle className="text-xl tracking-tight">{t('worker.signIn.title')}</CardTitle>
+        <CardDescription>{t('worker.signIn.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -84,7 +87,7 @@ function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
               name="workerId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>ID pekerja</FormLabel>
+                  <FormLabel>{t('worker.signIn.workerId')}</FormLabel>
                   <FormControl>
                     <Input autoComplete="off" autoCapitalize="characters" autoFocus {...field} />
                   </FormControl>
@@ -97,7 +100,7 @@ function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
               name="pin"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>PIN</FormLabel>
+                  <FormLabel>{t('worker.signIn.pin')}</FormLabel>
                   <FormControl>
                     <PasswordInput inputMode="numeric" autoComplete="current-password" {...field} />
                   </FormControl>
@@ -107,7 +110,7 @@ function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
             />
             <ErrorBox error={signIn.error} />
             <Button type="submit" className="mt-2" disabled={signIn.isPending}>
-              {signIn.isPending ? 'Masuk…' : 'Masuk'}
+              {signIn.isPending ? t('worker.signIn.submitting') : t('worker.signIn.submit')}
             </Button>
           </form>
         </Form>
@@ -118,13 +121,14 @@ function WorkerSignIn({ tenantSlug }: { tenantSlug: string }) {
 
 const pinSchema = z
   .object({
-    currentPin: z.string().min(1, 'PIN dari admin wajib diisi.'),
-    newPin: z.string().regex(/^\d{6}$/, 'PIN baru terdiri dari 6 angka.'),
+    currentPin: z.string().min(1, t('worker.choosePin.currentRequired')),
+    newPin: z.string().regex(/^\d{6}$/, t('worker.choosePin.newFormat')),
     confirm: z.string(),
   })
-  .refine((values) => values.newPin === values.confirm, { path: ['confirm'], message: 'PIN tidak sama.' });
+  .refine((values) => values.newPin === values.confirm, { path: ['confirm'], message: t('worker.choosePin.mismatch') });
 
 function ChoosePin({ name }: { name: string }) {
+  const { t } = useTranslation();
   const form = useForm<z.infer<typeof pinSchema>>({
     resolver: zodResolver(pinSchema),
     defaultValues: { currentPin: '', newPin: '', confirm: '' },
@@ -134,9 +138,9 @@ function ChoosePin({ name }: { name: string }) {
   return (
     <Card className="gap-4 shadow-none">
       <CardHeader>
-        <CardTitle className="text-xl tracking-tight">Pilih PIN barumu</CardTitle>
+        <CardTitle className="text-xl tracking-tight">{t('worker.choosePin.title')}</CardTitle>
         <CardDescription>
-          Halo {name}. PIN dari admin hanya untuk masuk pertama kali. Pilih 6 angka yang mudah kamu ingat, bukan tanggal lahir atau angka berurutan.
+          {t('worker.choosePin.description', { name })}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -149,7 +153,7 @@ function ChoosePin({ name }: { name: string }) {
                 name={name}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{{ currentPin: 'PIN dari admin', newPin: 'PIN baru', confirm: 'Ulangi PIN baru' }[name]}</FormLabel>
+                    <FormLabel>{t(`worker.choosePin.${name}`)}</FormLabel>
                     <FormControl>
                       <PasswordInput inputMode="numeric" autoComplete={name === 'currentPin' ? 'current-password' : 'new-password'} {...field} />
                     </FormControl>
@@ -160,10 +164,10 @@ function ChoosePin({ name }: { name: string }) {
             ))}
             <ErrorBox error={change.error} />
             <Button type="submit" className="mt-2" disabled={change.isPending}>
-              {change.isPending ? 'Menyimpan…' : 'Simpan PIN'}
+              {change.isPending ? t('worker.choosePin.submitting') : t('worker.choosePin.submit')}
             </Button>
             <Button type="button" variant="ghost" onClick={() => void workerLogout()}>
-              Keluar
+              {t('worker.logout')}
             </Button>
           </form>
         </Form>

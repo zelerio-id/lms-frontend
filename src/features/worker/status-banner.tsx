@@ -4,6 +4,7 @@ import type { ComplianceState } from '@/lib/compliance';
 import { COMPLIANCE_STATE_LABELS } from '@/lib/compliance';
 import { bannerText } from '@/lib/worker-guidance';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A tinted panel with a thick bar of the state's colour: dark ink on a pale
@@ -27,6 +28,7 @@ type Props = {
 
 /** The big answer to "may I work today?": icon, plain words, and the next action. */
 export function StatusBanner({ state, course, onOpenCourse }: Props) {
+  const { t } = useTranslation();
   const text = bannerText(state);
   const { icon: Icon, box, button } = LOOK[state ?? 'NONE'];
   return (
@@ -38,10 +40,10 @@ export function StatusBanner({ state, course, onOpenCourse }: Props) {
           <p className="mt-1 text-lg">{text.detail}</p>
         </div>
       </div>
-      {state && <p className="text-lg font-semibold">Status: {COMPLIANCE_STATE_LABELS[state]}</p>}
+      {state && <p className="text-lg font-semibold">{t('worker.banner.status', { state: COMPLIANCE_STATE_LABELS[state] })}</p>}
       {course && (
         <Button size="lg" className={cn('h-14 text-lg font-semibold', button)} onClick={() => onOpenCourse(course.enrolmentId)}>
-          Buka kursus: {course.title}
+          {t('worker.home.openCourse', { title: course.title })}
         </Button>
       )}
     </div>

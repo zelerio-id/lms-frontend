@@ -13,6 +13,7 @@ import { workerLogout } from '@/lib/worker-api';
 import { WorkerHome } from '../worker/home';
 import '../worker/font';
 import { useWorkerTheme } from '../worker/theme';
+import { Trans, useTranslation } from 'react-i18next';
 
 /** Without a touch for this long, the screen signs the worker out (ADR 0009). */
 const IDLE_MS = 2 * 60 * 1000;
@@ -36,6 +37,7 @@ export function KioskScreen() {
 }
 
 function Setup({ onDone }: { onDone: (key: string) => void }) {
+  const { t } = useTranslation();
   const [value, setValue] = useState('');
   const check = useMutation({
     mutationFn: async (key: string) => {
@@ -53,15 +55,15 @@ function Setup({ onDone }: { onDone: (key: string) => void }) {
     <div className={shell}>
       <form onSubmit={submit} className="grid gap-4 pt-16">
         <MonitorSmartphone className="size-10" aria-hidden />
-        <h1 className="text-2xl font-semibold">Pasang perangkat kiosk</h1>
-        <p className="text-muted-foreground text-lg">Tempel kunci perangkat dari admin (menu Kiosk). Kunci ini hanya diketik sekali di perangkat ini.</p>
+        <h1 className="text-2xl font-semibold">{t('worker.kiosk.setupTitle')}</h1>
+        <p className="text-muted-foreground text-lg">{t('worker.kiosk.setupHint')}</p>
         <div className="grid gap-2">
-          <Label htmlFor="kiosk-key">Kunci perangkat</Label>
+          <Label htmlFor="kiosk-key">{t('worker.kiosk.deviceKey')}</Label>
           <Input id="kiosk-key" autoFocus autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} />
         </div>
         <ErrorBox error={check.error} />
         <Button type="submit" disabled={check.isPending || value.trim() === ''}>
-          Pasang
+          {t('worker.kiosk.install')}
         </Button>
       </form>
     </div>
@@ -69,6 +71,7 @@ function Setup({ onDone }: { onDone: (key: string) => void }) {
 }
 
 function Scan({ deviceKey, onForget }: { deviceKey: string; onForget: () => void }) {
+  const { t } = useTranslation();
   const device = useQuery({ queryKey: ['kiosk', 'me', deviceKey], queryFn: () => kioskMe(deviceKey), retry: false });
   const [card, setCard] = useState('');
   const [pin, setPin] = useState('');
@@ -91,21 +94,21 @@ function Scan({ deviceKey, onForget }: { deviceKey: string; onForget: () => void
       <form onSubmit={submit} className="grid gap-4 pt-10">
         <div className="flex items-center gap-2">
           <img src="/icon.svg?v=2" alt="" className="size-10" />
-          <h1 className="text-xl font-semibold">{device.data?.tenant.name ?? ""}</h1>
+          <h1 className="text-xl font-semibold">{device.data?.tenant.name ?? ''}</h1>
         </div>
         {device.data && (
           <p className="text-muted-foreground text-lg">
             {device.data.tenant.name} · {device.data.site.name} · {device.data.name}
           </p>
         )}
-        <h2 className="text-2xl font-semibold">Pindai kartu, lalu ketik PIN</h2>
+        <h2 className="text-2xl font-semibold">{t('worker.kiosk.scanTitle')}</h2>
         <div className="grid gap-2">
-          <Label htmlFor="kiosk-card">Kartu</Label>
+          <Label htmlFor="kiosk-card">{t('worker.kiosk.card')}</Label>
           <Input
             id="kiosk-card"
             autoFocus
             autoComplete="off"
-            placeholder="Arahkan pemindai ke QR di kartu"
+            placeholder={t('worker.kiosk.cardPlaceholder')}
             value={card}
             onChange={(e) => setCard(e.target.value)}
             onKeyDown={(e) => {
@@ -118,15 +121,15 @@ function Scan({ deviceKey, onForget }: { deviceKey: string; onForget: () => void
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="kiosk-pin">PIN</Label>
+          <Label htmlFor="kiosk-pin">{t('worker.signIn.pin')}</Label>
           <PasswordInput id="kiosk-pin" ref={pinRef} inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} />
         </div>
         <ErrorBox error={device.error ?? signIn.error} />
         <Button type="submit" disabled={signIn.isPending || card.trim() === '' || pin === ''}>
-          {signIn.isPending ? 'Masuk…' : 'Masuk'}
+          {signIn.isPending ? t('worker.signIn.submitting') : t('worker.signIn.submit')}
         </Button>
         <Button type="button" variant="ghost" className="text-muted-foreground" onClick={onForget}>
-          Lepas perangkat ini
+          {t('worker.kiosk.forget')}
         </Button>
       </form>
     </div>
@@ -135,6 +138,7 @@ function Scan({ deviceKey, onForget }: { deviceKey: string; onForget: () => void
 
 /** The worker's page with a clock: two idle minutes, or the end of the ten, and the screen resets. */
 function KioskSession({ name }: { name: string }) {
+  const { t } = useTranslation();
   const [idleAt, setIdleAt] = useState(() => Date.now() + IDLE_MS);
 
   useEffect(() => {
@@ -154,10 +158,10 @@ function KioskSession({ name }: { name: string }) {
     <div className={shell}>
       <div className="mb-4 flex items-center justify-between gap-2">
         <p className="text-lg">
-          Masuk sebagai <strong>{name}</strong>
+          <Trans i18nKey="worker.kiosk.signedInAs" values={{ name }} components={{ b: <strong /> }} />
         </p>
         <Button variant="outline" onClick={() => void workerLogout()}>
-          Selesai
+          {t('worker.kiosk.done')}
         </Button>
       </div>
       <WorkerHome />

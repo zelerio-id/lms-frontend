@@ -5,9 +5,11 @@ import { useAcknowledgeVisit, usePublicVisit } from '@/api/visitors';
 import { formatDay } from '@/lib/credentials';
 import { svgDataUrl } from '@/lib/verification';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 /** What a visitor opens from the link: the briefing, then the day's QR. Public, built for a phone. */
 export function VisitPage({ token }: { token: string }) {
+  const { t } = useTranslation();
   const visit = usePublicVisit(token);
   const ack = useAcknowledgeVisit(token);
   const data = visit.data;
@@ -20,9 +22,9 @@ export function VisitPage({ token }: { token: string }) {
       {data && (
         <>
           <div>
-            <h1 className="text-xl font-semibold">Selamat datang, {data.name}</h1>
+            <h1 className="text-xl font-semibold">{t('worker.visit.welcome', { name: data.name })}</h1>
             <p className="text-muted-foreground text-sm">
-              {data.company} · {data.siteName} · {formatDay(data.visitDate)} · tamu {data.hostName}
+              {data.company} · {data.siteName} · {formatDay(data.visitDate)} · {t('worker.visit.host', { host: data.hostName })}
             </p>
           </div>
           {!pass && (
@@ -38,15 +40,15 @@ export function VisitPage({ token }: { token: string }) {
               </section>
               <ErrorBox error={ack.error} />
               <Button disabled={ack.isPending} onClick={() => ack.mutate()}>
-                Saya sudah membaca dan memahami
+                {t('worker.visit.acknowledge')}
               </Button>
             </>
           )}
           {pass && (
             <section className="grid justify-items-center gap-2 text-center">
-              <p className="text-sm font-medium">Tunjukkan QR ini di gerbang.</p>
-              <img src={svgDataUrl(pass.qrSvg)} alt="QR tamu" className="size-56 bg-white p-2" />
-              <p className="text-muted-foreground text-sm">Berlaku sampai {new Date(pass.expiresAt).toLocaleString(intlLocale)}</p>
+              <p className="text-sm font-medium">{t('worker.visit.showQr')}</p>
+              <img src={svgDataUrl(pass.qrSvg)} alt={t('worker.visit.qrAlt')} className="size-56 bg-white p-2" />
+              <p className="text-muted-foreground text-sm">{t('worker.visit.validUntil', { time: new Date(pass.expiresAt).toLocaleString(intlLocale) })}</p>
             </section>
           )}
         </>

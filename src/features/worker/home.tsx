@@ -15,9 +15,11 @@ import { WorkerCourseList, WorkerCoursePlayer } from './courses';
 import { WorkerSopList } from './sops';
 import { StatusBanner } from './status-banner';
 import { Chip, ItemCard, SectionHeading, type Tone } from './cards';
+import { useTranslation } from 'react-i18next';
 
 /** "Halaman saya" (release 2, ticket 02): may I work, why not, my Credentials, and my QR. For a phone. */
 export function WorkerHome() {
+  const { t } = useTranslation();
   const home = useWorkerHome();
   const data = home.data;
   const pass = useWorkerPass(Boolean(data?.card.active));
@@ -46,7 +48,7 @@ export function WorkerHome() {
         <div className="min-w-0">
           <h2 className="text-xl font-semibold break-words">{data.person.name}</h2>
           <p className="text-muted-foreground text-lg">
-            ID {data.person.workerId}
+            {t('worker.home.id', { workerId: data.person.workerId })}
           </p>
         </div>
       </div>
@@ -57,11 +59,11 @@ export function WorkerHome() {
         <section key={status.engagementId} className="grid gap-4">
           <ItemCard icon={Pickaxe} title={status.position.name} meta={`${status.site.name} · ${status.organisation.name}`} />
           {status.reasons.length === 0 ? (
-            <ItemCard icon={CircleCheck} tone="ok" title="Tidak ada yang perlu diurus" />
+            <ItemCard icon={CircleCheck} tone="ok" title={t('worker.home.nothingToDo')} />
           ) : (
             <>
               <SectionHeading icon={ListTodo} count={status.reasons.length}>
-                Perlu diurus
+                {t('worker.home.toDo')}
               </SectionHeading>
               <ul className="grid gap-3">
                 {status.reasons.map((reason) => (
@@ -70,10 +72,10 @@ export function WorkerHome() {
                       {reason.course &&
                         (reason.course.enrolmentId ? (
                           <Button size="lg" variant="secondary" className="h-14 w-full text-lg" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>
-                            Buka kursus: {reason.course.title}
+                            {t('worker.home.openCourse', { title: reason.course.title })}
                           </Button>
                         ) : (
-                          <Chip icon={Clock}>Kursus {reason.course.title}: minta admin menugaskan</Chip>
+                          <Chip icon={Clock}>{t('worker.home.askAssign', { title: reason.course.title })}</Chip>
                         ))}
                     </ItemCard>
                   </li>
@@ -85,16 +87,16 @@ export function WorkerHome() {
       ))}
 
       <Button variant="outline" size="lg" className="h-14 text-lg" onClick={() => void workerLogout()}>
-        Keluar
+        {t('worker.logout')}
       </Button>
         </>
       )}
       {tab === 'credentials' && (
         <>
       <section className="grid gap-3">
-        <SectionHeading icon={IdCard}>Kredensialku</SectionHeading>
+        <SectionHeading icon={IdCard}>{t('worker.home.myCredentials')}</SectionHeading>
         {data.credentials.length === 0 ? (
-          <p className="text-muted-foreground text-lg">Belum ada kredensial tercatat.</p>
+          <p className="text-muted-foreground text-lg">{t('worker.home.noCredentials')}</p>
         ) : (
           <ul className="grid gap-3">
             {credentialChains(data.credentials).map((chain) => {
@@ -108,7 +110,7 @@ export function WorkerHome() {
                     icon={IdCard}
                     tone={tone}
                     title={latest.credentialType.name}
-                    meta={`${latest.number ? `No. ${latest.number} · ` : ''}${latest.expiryDate ? `berlaku sampai ${formatDay(latest.expiryDate)}` : 'tanpa batas waktu'}`}
+                    meta={`${latest.number ? `${t('worker.home.number', { number: latest.number })} · ` : ''}${latest.expiryDate ? t('worker.home.validUntil', { date: formatDay(latest.expiryDate) }) : t('worker.home.noLimit')}`}
                   >
                     <Chip icon={tone === 'bad' ? OctagonX : tone === 'ok' ? CircleCheck : Clock} tone={tone}>
                       {badge.label}
@@ -128,13 +130,13 @@ export function WorkerHome() {
         (course ? <WorkerCoursePlayer enrolmentId={course} onBack={() => setCourse(null)} /> : <WorkerCourseList onOpen={setCourse} />)}
       {tab === 'qr' && (
       <section className="bg-card grid gap-4 border px-3 py-3">
-        <SectionHeading icon={QrCode}>QR untuk gerbang</SectionHeading>
+        <SectionHeading icon={QrCode}>{t('worker.home.qrTitle')}</SectionHeading>
         {!data.card.active ? (
-          <p className="text-muted-foreground text-lg">Kamu belum punya kartu QR. Hubungi admin kontraktormu.</p>
+          <p className="text-muted-foreground text-lg">{t('worker.home.noCard')}</p>
         ) : pass.data ? (
           <div className="grid justify-items-center gap-2">
-            <img src={svgDataUrl(pass.data.qrSvg)} alt="Kode QR untuk dipindai di gerbang" width={224} height={224} className="border bg-white" />
-            <p className="text-muted-foreground text-center text-lg">Tunjukkan ke petugas. Kode ini diperbarui otomatis, jadi tangkapan layar lama tidak berlaku.</p>
+            <img src={svgDataUrl(pass.data.qrSvg)} alt={t('worker.home.qrAlt')} width={224} height={224} className="border bg-white" />
+            <p className="text-muted-foreground text-center text-lg">{t('worker.home.qrHint')}</p>
           </div>
         ) : (
           <ErrorBox error={pass.error} />
@@ -159,20 +161,21 @@ const REASON_ICON: Record<ReasonKind, LucideIcon> = { MISSING: OctagonX, EXPIRED
 
 type TabId = 'home' | 'courses' | 'sops' | 'credentials' | 'qr';
 
-const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
-  { id: 'home', label: 'Beranda', icon: Gauge },
-  { id: 'courses', label: 'Kursus', icon: HardHat },
-  { id: 'sops', label: 'SOP', icon: ClipboardCheck },
-  { id: 'credentials', label: 'Kredensial', icon: IdCard },
-  { id: 'qr', label: 'QR', icon: QrCode },
+const TABS: { id: TabId; icon: LucideIcon }[] = [
+  { id: 'home', icon: Gauge },
+  { id: 'courses', icon: HardHat },
+  { id: 'sops', icon: ClipboardCheck },
+  { id: 'credentials', icon: IdCard },
+  { id: 'qr', icon: QrCode },
 ];
 
 /** Fixed to the bottom of the phone, where a thumb reaches. */
 function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => void }) {
+  const { t } = useTranslation();
   return (
-    <nav aria-label="Menu pekerja" className="bg-background border-border fixed inset-x-0 bottom-0 z-40 border-t pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+    <nav aria-label={t('worker.menu')} className="bg-background border-border fixed inset-x-0 bottom-0 z-40 border-t pb-[max(0.25rem,env(safe-area-inset-bottom))]">
       <ul className="mx-auto grid max-w-md grid-cols-5">
-        {TABS.map(({ id, label, icon: Icon }) => (
+        {TABS.map(({ id, icon: Icon }) => (
           <li key={id}>
             <button
               type="button"
@@ -184,7 +187,7 @@ function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => voi
               )}
             >
               <Icon className="size-6" aria-hidden />
-              {label}
+              {t(`worker.tabs.${id}`)}
             </button>
           </li>
         ))}

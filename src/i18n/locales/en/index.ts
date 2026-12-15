@@ -6,6 +6,7 @@ import { cards } from './cards';
 import { common } from './common';
 import { compliance } from './compliance';
 import { credentials } from './credentials';
+import { courses } from './courses';
 import { dashboard } from './dashboard';
 import { dispensations } from './dispensations';
 import { errors } from './errors';
@@ -14,5 +15,6 @@ import { persons } from './persons';
 import { requirements } from './requirements';
 import { status } from './status';
 import { ui } from './ui';
+import { worker } from './worker';
 
-export const en: Messages<typeof id> = { actions, auth, cards, common, compliance, credentials, dashboard, dispensations, errors, nav, persons, requirements, status, ui };
+export const en: Messages<typeof id> = { actions, auth, cards, common, compliance, credentials, courses, dashboard, dispensations, errors, nav, persons, requirements, status, ui, worker };

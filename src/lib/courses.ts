@@ -1,15 +1,16 @@
 import type { LessonType, VersionStatus } from '@/api/courses';
+import { t } from '@/i18n';
 
 export const LESSON_TYPE_LABELS: Record<LessonType, string> = {
-  TEXT: 'Teks',
-  PDF: 'PDF',
-  VIDEO: 'Video',
-  YOUTUBE: 'Tautan YouTube',
+  TEXT: t('courses.lessonTypes.TEXT'),
+  PDF: t('courses.lessonTypes.PDF'),
+  VIDEO: t('courses.lessonTypes.VIDEO'),
+  YOUTUBE: t('courses.lessonTypes.YOUTUBE'),
 };
 
 export const VERSION_STATUS_LABELS: Record<VersionStatus, string> = {
-  DRAFT: 'Draf',
-  PUBLISHED: 'Terbit',
+  DRAFT: t('courses.versionStatuses.DRAFT'),
+  PUBLISHED: t('courses.versionStatuses.PUBLISHED'),
 };
 
 /** What a lesson's file picker accepts; the backend checks the real bytes and the size cap again. */
@@ -20,7 +21,7 @@ export const LESSON_FILE_ACCEPT: Record<'PDF' | 'VIDEO', string> = {
 
 /** `2 dari 5 pelajaran`. */
 export function progressText(done: number, total: number): string {
-  return `${done} dari ${total} pelajaran`;
+  return t('courses.progress', { done, count: total });
 }
 
 /** Moves the item at `index` by `by` places; the list unchanged when it would fall off either end. */
@@ -33,13 +34,13 @@ export function moved<T>(items: readonly T[], index: number, by: -1 | 1): T[] {
   return copy;
 }
 
-export const QUESTION_KIND_LABELS = { SINGLE: 'Pilihan tunggal', MULTIPLE: 'Pilihan ganda', TRUE_FALSE: 'Benar / salah' } as const;
+export const QUESTION_KIND_LABELS = { SINGLE: t('courses.questionKinds.SINGLE'), MULTIPLE: t('courses.questionKinds.MULTIPLE'), TRUE_FALSE: t('courses.questionKinds.TRUE_FALSE') } as const;
 
 /** `Lulus minimal 60%, 3 kesempatan, 10 menit`: the rules a worker reads before starting. */
 export function quizRulesText(quiz: { passMark: number; maxAttempts: number | null; timeLimitMinutes: number | null }): string {
-  const parts = [`Lulus minimal ${quiz.passMark}%`];
-  parts.push(quiz.maxAttempts === null ? 'kesempatan tidak dibatasi' : `${quiz.maxAttempts} kesempatan`);
-  if (quiz.timeLimitMinutes !== null) parts.push(`${quiz.timeLimitMinutes} menit`);
+  const parts = [t('courses.rules.passMark', { mark: quiz.passMark })];
+  parts.push(quiz.maxAttempts === null ? t('courses.rules.unlimited') : t('courses.rules.attempts', { count: quiz.maxAttempts }));
+  if (quiz.timeLimitMinutes !== null) parts.push(t('courses.rules.minutes', { count: quiz.timeLimitMinutes }));
   return parts.join(', ');
 }
 
