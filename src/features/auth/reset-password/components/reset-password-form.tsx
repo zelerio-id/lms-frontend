@@ -20,24 +20,27 @@ import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api';
 import { applyApiErrors } from '@/lib/errors';
 import { clearSession, loadSession } from '@/lib/session';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 // Same bounds as the API (10-128).
 const schema = z
   .object({
     password: z
       .string()
-      .min(10, 'Kata sandi minimal 10 karakter.')
-      .max(128, 'Kata sandi maksimal 128 karakter.'),
+      .min(10, t('auth.validation.passwordMin'))
+      .max(128, t('auth.validation.passwordMax')),
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'Kata sandi tidak sama.',
+    message: t('auth.validation.passwordMismatch'),
   });
 type Values = z.infer<typeof schema>;
 
 /** New password twice. Success sends the user to sign in with it. */
 export function ResetPasswordForm({ token, email }: { token: string; email: string }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -52,7 +55,7 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
         onSuccess: () => {
           // The server ended this account's sessions; drop ours if it is one.
           if (loadSession()?.user.email === email) clearSession();
-          toast.success('Kata sandi diganti. Silakan masuk dengan kata sandi baru.');
+          toast.success(t('auth.reset.done'));
           navigate({ to: '/sign-in' });
         },
         onError: (error) => applyApiErrors(form, error),
@@ -69,7 +72,7 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
     <Form {...form}>
       <form onSubmit={form.handleSubmit(submit)} className="grid gap-4">
         <div className="grid gap-2">
-          <FormLabel htmlFor="reset-email">Email</FormLabel>
+          <FormLabel htmlFor="reset-email">{t('auth.fields.email')}</FormLabel>
           {/* Lets password managers pair the account with the new password. */}
           <Input id="reset-email" type="email" autoComplete="username" value={email} readOnly disabled />
         </div>
@@ -78,11 +81,11 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Kata sandi baru</FormLabel>
+              <FormLabel>{t('auth.fields.newPassword')}</FormLabel>
               <FormControl>
                 <PasswordInput autoComplete="new-password" autoFocus {...field} />
               </FormControl>
-              <FormDescription>Minimal 10 karakter.</FormDescription>
+              <FormDescription>{t('auth.passwordHint')}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -92,7 +95,7 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
           name="confirmPassword"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Ulangi kata sandi baru</FormLabel>
+              <FormLabel>{t('auth.fields.repeatNewPassword')}</FormLabel>
               <FormControl>
                 <PasswordInput autoComplete="new-password" {...field} />
               </FormControl>
@@ -102,7 +105,7 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
         />
         <ErrorBox error={boxError} />
         <Button type="submit" className="mt-2" disabled={reset.isPending}>
-          {reset.isPending ? 'Menyimpan…' : 'Simpan kata sandi'}
+          {reset.isPending ? t('auth.reset.submitting') : t('auth.reset.submit')}
         </Button>
       </form>
     </Form>

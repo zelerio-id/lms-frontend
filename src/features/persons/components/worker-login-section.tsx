@@ -7,8 +7,9 @@ import { ErrorBox } from '@/components/error-box';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { intlLocale } from '@/i18n';
 
-const timeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const timeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** A worker's own sign-in: the admins who keep the Person issue a PIN, reset it and unlock the login. */
 export function WorkerLoginSection({ tenantId, personId, workerId }: { tenantId: string; personId: string; workerId: string }) {

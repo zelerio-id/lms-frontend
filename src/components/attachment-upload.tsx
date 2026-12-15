@@ -4,6 +4,7 @@ import { useOpenAttachment, useUploadAttachment, type Attachment } from '@/api/a
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { ATTACHMENT_ACCEPT, attachmentProblem, formatBytes } from '@/lib/attachments';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Picks a file, uploads it at once and reports the stored Attachment through
@@ -14,7 +15,7 @@ export function AttachmentUpload({
   tenantId,
   value,
   onChange,
-  label = 'Lampiran',
+  label,
   disabled,
 }: {
   tenantId: string;
@@ -23,6 +24,7 @@ export function AttachmentUpload({
   label?: string;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const upload = useUploadAttachment(tenantId);
   const open = useOpenAttachment(tenantId);
@@ -40,13 +42,13 @@ export function AttachmentUpload({
 
   return (
     <div className="grid gap-2">
-      <span className="text-sm leading-none font-medium">{label}</span>
+      <span className="text-sm leading-none font-medium">{label ?? t('ui.attachment.label')}</span>
       <input
         ref={input}
         type="file"
         accept={ATTACHMENT_ACCEPT}
         className="sr-only"
-        aria-label={label}
+        aria-label={label ?? t('ui.attachment.label')}
         tabIndex={-1}
         onChange={(event) => {
           pick(event.target.files?.[0]);
@@ -61,13 +63,13 @@ export function AttachmentUpload({
             {value.name} <span className="text-muted-foreground">· {formatBytes(value.sizeBytes)}</span>
           </span>
           <Button type="button" variant="outline" size="sm" disabled={open.isPending} onClick={() => open.mutate(value.id)}>
-            Buka
+            {t('ui.attachment.open')}
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Hapus lampiran"
+            aria-label={t('ui.attachment.remove')}
             disabled={disabled}
             onClick={() => {
               setProblem(null);
@@ -86,10 +88,10 @@ export function AttachmentUpload({
           onClick={() => input.current?.click()}
         >
           {upload.isPending ? <Loader2 className="animate-spin" /> : <Paperclip />}
-          {upload.isPending ? 'Mengunggah…' : 'Pilih berkas'}
+          {upload.isPending ? t('ui.attachment.uploading') : t('ui.attachment.choose')}
         </Button>
       )}
-      <p className="text-muted-foreground text-sm">PDF, JPEG, PNG, atau WebP, maksimal 10 MB.</p>
+      <p className="text-muted-foreground text-sm">{t('ui.attachment.hint')}</p>
       {problem && (
         <p role="alert" className="text-destructive text-sm">
           {problem}

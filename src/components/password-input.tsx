@@ -3,9 +3,11 @@ import { useState, type ComponentProps } from 'react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from 'react-i18next';
 
 /** A password field with a button that shows or hides what was typed. */
 export function PasswordInput({ className, disabled, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   return (
     <div className={cn('relative', className)}>
@@ -24,7 +26,7 @@ export function PasswordInput({ className, disabled, ...props }: Omit<ComponentP
         onClick={() => setVisible((shown) => !shown)}
       >
         {visible ? <EyeOff /> : <Eye />}
-        <span className="sr-only">{visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}</span>
+        <span className="sr-only">{visible ? t('ui.password.hide') : t('ui.password.show')}</span>
       </Button>
     </div>
   );

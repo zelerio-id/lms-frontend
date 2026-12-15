@@ -21,6 +21,7 @@ import { auditActionLabel, auditEventDetail } from '@/lib/audit-actions';
 import { useSession } from '@/lib/use-session';
 import { AccessSection } from './components/access-section';
 import { InvitationsSection } from './components/invitations-section';
+import { intlLocale } from '@/i18n';
 
 /** The tenant's other pages, linked from its overview (the platform admin has no sidebar entry for them). */
 const TENANT_PAGES = [
@@ -38,7 +39,7 @@ const TENANT_PAGES = [
   { to: '/tenants/$tenantId/unit-classes', label: 'Kelas unit', icon: Truck },
 ] as const;
 
-const dateTimeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const dateTimeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** One Tenant: its access list and audit log. For the platform admin and the tenant's admins. */
 export function TenantDetail({ tenantId }: { tenantId: string }) {

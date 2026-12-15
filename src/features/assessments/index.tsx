@@ -26,8 +26,9 @@ import { Label } from '@/components/ui/label';
 import { hasRoleIn } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { SignaturePad } from './signature-pad';
+import { intlLocale } from '@/i18n';
 
-const when = (iso: string) => new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const when = (iso: string) => new Date(iso).toLocaleString(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Practical assessment (VOC): admins keep checklists and authorisations; assessors sign. */
 export function Assessments({ tenantId }: { tenantId: string }) {

@@ -17,14 +17,17 @@ import {
 import { Input } from '@/components/ui/input';
 import { login } from '@/lib/api';
 import { returnTo } from '@/lib/return-to';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const schema = z.object({
-  email: z.string().trim().min(1, 'Email wajib diisi.').pipe(z.email('Email tidak valid.')),
-  password: z.string().min(1, 'Kata sandi wajib diisi.'),
+  email: z.string().trim().min(1, t('auth.validation.emailRequired')).pipe(z.email(t('auth.validation.emailInvalid'))),
+  password: z.string().min(1, t('auth.validation.passwordRequired')),
 });
 type Values = z.infer<typeof schema>;
 
 export function UserAuthForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const search = useSearch({ from: '/(auth)/sign-in' });
   const form = useForm<Values>({
@@ -46,7 +49,7 @@ export function UserAuthForm() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>{t('auth.fields.email')}</FormLabel>
               <FormControl>
                 <Input type="email" autoComplete="username" autoFocus {...field} />
               </FormControl>
@@ -60,9 +63,9 @@ export function UserAuthForm() {
           render={({ field }) => (
             <FormItem>
               <div className="flex items-center justify-between">
-                <FormLabel>Kata sandi</FormLabel>
+                <FormLabel>{t('auth.fields.password')}</FormLabel>
                 <Link to="/forgot-password" className="text-muted-foreground text-sm hover:underline">
-                  Lupa kata sandi?
+                  {t('auth.signIn.forgot')}
                 </Link>
               </div>
               <FormControl>
@@ -75,7 +78,7 @@ export function UserAuthForm() {
         {/* errorMessage() maps INVALID_CREDENTIALS and TOO_MANY_REQUESTS to Indonesian. */}
         <ErrorBox error={signIn.error} />
         <Button type="submit" className="mt-2" disabled={signIn.isPending}>
-          {signIn.isPending ? 'Masuk…' : 'Masuk'}
+          {signIn.isPending ? t('auth.signIn.submitting') : t('auth.signIn.submit')}
         </Button>
       </form>
     </Form>

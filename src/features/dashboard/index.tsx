@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { Trans, useTranslation } from 'react-i18next';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -11,6 +12,7 @@ import type { User } from '@/lib/session';
 
 /** Reads the profile from the API, which also proves the stored token works. */
 export function Dashboard() {
+  const { t } = useTranslation();
   const me = useQuery({
     queryKey: ['me'],
     queryFn: async () => (await api<User>('/users/me')).data,
@@ -19,10 +21,10 @@ export function Dashboard() {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Dashboard</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.dashboard')}</h1>
       </Header>
       <Main>
-        <h2 className="sr-only">Ringkasan kepatuhan</h2>
+        <h2 className="sr-only">{t('dashboard.summary')}</h2>
         <ErrorBox error={me.error} />
         {tenantsWhere(me.data, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']).map((tenant) => (
           <section key={tenant.id} className="mb-12">
@@ -31,19 +33,16 @@ export function Dashboard() {
         ))}
         {me.data && (
           <details className="max-w-xl" open={me.data.roles.length === 0}>
-            <summary className="text-muted-foreground cursor-pointer py-2 text-base font-medium">Akun dan peran</summary>
+            <summary className="text-muted-foreground cursor-pointer py-2 text-base font-medium">{t('dashboard.account')}</summary>
             <div className="space-y-3 border-t-2 pt-3 text-base">
               <p>
-                Masuk sebagai <strong>{me.data.email}</strong>
+                <Trans i18nKey="dashboard.signedInAs" values={{ email: me.data.email }} components={{ b: <strong /> }} />
               </p>
               {me.data.roles.length === 0 ? (
-                <p className="text-muted-foreground">
-                  Akun ini belum punya akses ke tenant mana pun. Minta admin platform atau admin tenant memberimu
-                  peran.
-                </p>
+                <p className="text-muted-foreground">{t('dashboard.noAccess')}</p>
               ) : (
                 <div>
-                  <p className="text-muted-foreground mb-1">Peran</p>
+                  <p className="text-muted-foreground mb-1">{t('dashboard.roles')}</p>
                   <ul className="space-y-1">
                     {me.data.roles.map((grant) => (
                       <li key={grant.id}>
@@ -81,7 +80,7 @@ export function Dashboard() {
                           </>
                         )}
                         {accessPeriodText(grant) && (
-                          <span className="text-muted-foreground"> · akses {accessPeriodText(grant)}</span>
+                          <span className="text-muted-foreground"> · {t('dashboard.access', { period: accessPeriodText(grant) })}</span>
                         )}
                       </li>
                     ))}

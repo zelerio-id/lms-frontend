@@ -16,8 +16,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { CreateTenantDialog } from './components/create-tenant-dialog';
+import { intlLocale } from '@/i18n';
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
+const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
 
 /** Platform admin: every client of the platform. */
 export function Tenants() {

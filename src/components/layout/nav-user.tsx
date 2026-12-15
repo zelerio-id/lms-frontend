@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/sidebar';
 import { logout } from '@/lib/api';
 import type { User } from '@/lib/session';
+import { useTranslation } from 'react-i18next';
 
 /** Up to two letters from the name, else the first letter of the email. */
 export function initials(user: Pick<User, 'name' | 'email'>): string {
@@ -45,6 +46,7 @@ function UserLabel({ user }: { user: User }) {
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -81,7 +83,7 @@ export function NavUser({ user }: { user: User }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => void signOut()}>
               <LogOut />
-              Keluar
+              {t('ui.signOut')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

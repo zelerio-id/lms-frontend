@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { formatDay, todayInJakarta } from '@/lib/credentials';
 
 /** A section heading: heavy rule, the title, and the count in a solid block. */
@@ -21,7 +22,7 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T
 /** Days left (or past), then the date: "13 hari lagi" reads faster than "28 Des 2026". */
 export function Deadline({ date }: { date: string }) {
   const days = daysBetween(todayInJakarta(), date);
-  const text = days < 0 ? `lewat ${-days} hari` : days === 0 ? 'hari ini' : `${days} hari lagi`;
+  const text = days < 0 ? t('common.deadline.overdue', { count: -days }) : days === 0 ? t('common.deadline.today') : t('common.deadline.left', { count: days });
   return (
     <span className="whitespace-nowrap">
       <span className={days < 0 ? 'text-destructive font-medium' : 'font-medium'}>{text}</span>

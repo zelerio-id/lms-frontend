@@ -16,14 +16,15 @@ import { formatDay } from '@/lib/credentials';
 import { COMPLIANCE_STATE_LABELS, COMPLIANCE_STATES, reasonText, type ComplianceState } from '@/lib/compliance';
 import { useSession } from '@/lib/use-session';
 import { StatusBadge } from './components/status-badge';
+import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
-const JOB_LABELS = { QUEUED: 'Antre', RUNNING: 'Berjalan', DONE: 'Selesai', FAILED: 'Gagal' } as const;
-const SOURCE_LABELS = { REQUIREMENT: 'Perubahan aturan matriks', FULL: 'Hitung ulang semua' } as const;
 const TIME_ZONE_LABELS: Record<string, string> = { 'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT' };
-const timeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const timeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Compliance status of every current placement, worst first, with the jobs that keep it up to date. */
 export function ComplianceList({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const isAdmin = canViewTenant(user, tenantId);
   const [state, setState] = useState<ComplianceState | undefined>();
@@ -46,21 +47,21 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Status kepatuhan</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.compliance')}</h1>
       </Header>
       <Main>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-muted-foreground">Apakah tiap pekerja memenuhi matriks kompetensi di site tempatnya ditempatkan.</p>
+            <p className="text-muted-foreground">{t('status.description')}</p>
           </div>
           {isAdmin && (
             <Button
               size="sm"
               variant="outline"
               disabled={recompute.isPending || running}
-              onClick={() => recompute.mutate(undefined, { onSuccess: () => toast.success('Perhitungan ulang dimulai.') })}
+              onClick={() => recompute.mutate(undefined, { onSuccess: () => toast.success(t('status.recomputeStarted')) })}
             >
-              Hitung ulang semua
+              {t('status.recomputeAll')}
             </Button>
           )}
         </div>
@@ -76,9 +77,9 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
             )}
           </div>
         )}
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Saring status">
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('status.filterLabel')}>
           <Button size="sm" variant={state === undefined ? 'default' : 'outline'} aria-pressed={state === undefined} onClick={() => { setState(undefined); setPage(1); }}>
-            Semua
+            {t('status.all')}
           </Button>
           {COMPLIANCE_STATES.map((value) => (
             <Button key={value} size="sm" variant={state === value ? 'default' : 'outline'} aria-pressed={state === value} onClick={() => { setState(value); setPage(1); }}>
@@ -89,16 +90,16 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
         </div>
         {isAdmin && (jobs.data?.length ?? 0) > 0 && (
           <div className="mb-6 border-2 p-3">
-            <h3 className="mb-2 text-sm font-semibold">Perhitungan ulang terbaru</h3>
+            <h3 className="mb-2 text-sm font-semibold">{t('status.jobs.heading')}</h3>
             <ul className="grid gap-2 text-sm">
               {jobs.data?.slice(0, 3).map((job) => (
                 <li key={job.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>{SOURCE_LABELS[job.source]}</span>
+                  <span>{t(`status.jobs.source.${job.source}`)}</span>
                   <span className="text-muted-foreground">{timeFormat.format(new Date(job.createdAt))}</span>
-                  <span className={job.status === 'FAILED' ? 'text-destructive' : undefined}>{JOB_LABELS[job.status]}</span>
-                  <progress className="h-2 w-32" max={job.total} value={job.processed} aria-label="Kemajuan" />
+                  <span className={job.status === 'FAILED' ? 'text-destructive' : undefined}>{t(`status.jobs.status.${job.status}`)}</span>
+                  <progress className="h-2 w-32" max={job.total} value={job.processed} aria-label={t('status.jobs.progress')} />
                   <span className="text-muted-foreground">
-                    {job.processed} dari {job.total}
+                    {t('status.jobs.of', { processed: job.processed, total: job.total })}
                   </span>
                   {job.error && <span className="text-destructive">{job.error}</span>}
                 </li>
@@ -108,16 +109,16 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
         )}
         {isAdmin && (expiryRuns.data?.length ?? 0) > 0 && (
           <div className="mb-6 border-2 p-3">
-            <h3 className="mb-1 text-sm font-semibold">Pemeriksaan harian</h3>
+            <h3 className="mb-1 text-sm font-semibold">{t('status.daily.heading')}</h3>
             <p className="text-muted-foreground mb-2 text-sm">
-              Dijalankan saat hari lokal tiap zona waktu site dimulai, supaya kredensial yang kedaluwarsa langsung memengaruhi status.
+              {t('status.daily.description')}
             </p>
             <ul className="grid gap-1 text-sm">
               {expiryRuns.data?.slice(0, 3).map((run) => (
                 <li key={run.id} className="flex flex-wrap gap-x-3">
                   <span>{formatDay(run.runOn)}</span>
                   <span className="text-muted-foreground">{TIME_ZONE_LABELS[run.timeZone] ?? run.timeZone}</span>
-                  <span>{run.finishedAt ? `${run.engagements} penempatan, ${run.changed} berubah` : 'Berjalan'}</span>
+                  <span>{run.finishedAt ? t('status.daily.summary', { engagements: run.engagements, changed: run.changed }) : t('status.daily.running')}</span>
                 </li>
               ))}
             </ul>
@@ -127,10 +128,10 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Pekerja</TableHead>
-                <TableHead>Posisi dan site</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Alasan</TableHead>
+                <TableHead>{t('status.columns.worker')}</TableHead>
+                <TableHead>{t('status.columns.positionSite')}</TableHead>
+                <TableHead>{t('status.columns.status')}</TableHead>
+                <TableHead>{t('status.columns.reasons')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -144,7 +145,7 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
               {!list.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground h-20 text-center">
-                    Belum ada status. {isAdmin ? 'Gunakan "Hitung ulang semua" jika penempatan sudah ada.' : ''}
+                    {t('status.empty')} {isAdmin ? t('status.emptyAdminHint') : ''}
                   </TableCell>
                 </TableRow>
               )}

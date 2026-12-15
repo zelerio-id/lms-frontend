@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from 'react-i18next';
 import type { StateCounts } from '@/api/dashboard';
 import { COMPLIANCE_STATE_CLASSES, COMPLIANCE_STATE_ICONS, COMPLIANCE_STATE_LABELS, COMPLIANCE_STATES } from '@/lib/compliance';
 
@@ -59,22 +60,24 @@ export function StateLegend({ counts, total }: { counts: StateCounts; total: num
 
 /** The picture as a sentence: what the reader should take away before any chart. */
 export function StateHeadline({ counts, total }: { counts: StateCounts; total: number }) {
+  const { t } = useTranslation();
   const bad = counts.NON_COMPLIANT;
-  const notes = [counts.DISPENSED > 0 && `${counts.DISPENSED} bekerja dengan dispensasi`, counts.EXPIRING > 0 && `${counts.EXPIRING} segera kedaluwarsa`].filter(Boolean);
+  const notes = [
+    counts.DISPENSED > 0 && t('compliance.headline.dispensed', { count: counts.DISPENSED }),
+    counts.EXPIRING > 0 && t('compliance.headline.expiring', { count: counts.EXPIRING }),
+  ].filter(Boolean);
   return (
     <div className="mb-4">
       <p className="text-[1.75rem] leading-tight font-semibold">
         {total === 0 ? (
-          'Belum ada pekerja yang ditempatkan.'
+          t('compliance.headline.none')
         ) : bad === 0 ? (
-          `Tidak ada pekerja yang tidak patuh, dari ${total} pekerja.`
+          t('compliance.headline.allClear', { count: total })
         ) : (
-          <>
-            <span className="text-destructive">{bad}</span> dari {total} pekerja belum boleh bekerja.
-          </>
+          <Trans i18nKey="compliance.headline.bad" values={{ bad, count: total }} components={{ red: <span className="text-destructive" /> }} />
         )}
       </p>
-      {notes.length > 0 && <p className="text-muted-foreground mt-1 text-lg">Perhatian: {notes.join(', ')}.</p>}
+      {notes.length > 0 && <p className="text-muted-foreground mt-1 text-lg">{t('compliance.headline.attention', { notes: notes.join(', ') })}</p>}
     </div>
   );
 }

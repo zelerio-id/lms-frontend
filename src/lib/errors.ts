@@ -1,6 +1,7 @@
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { ApiError } from './api';
-import { ERROR_MESSAGES } from './error-messages';
+import { t } from '@/i18n';
+import { errorText, hasErrorText } from './error-messages';
 
 /** One human sentence for any failure. */
 export function errorMessage(error: unknown): string {
@@ -9,9 +10,9 @@ export function errorMessage(error: unknown): string {
     const first = error.details?.[0];
     // A detail without a field (a bad path parameter) reads better as the code's message.
     if (first?.path) return `${first.path}: ${first.message}`;
-    return ERROR_MESSAGES[error.code] ?? error.message;
+    return hasErrorText(error.code) ? errorText(error.code) : error.message;
   }
-  return 'Terjadi kesalahan.';
+  return t('common.somethingWentWrong');
 }
 
 /**

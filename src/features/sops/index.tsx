@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
+import { intlLocale } from '@/i18n';
 
 
 /** SOPs and policies workers must read and acknowledge; a new version asks everyone again. */
@@ -243,7 +244,7 @@ function Report({ tenantId, sopId }: { tenantId: string; sopId: string }) {
                     </TableCell>
                     <TableCell>{r.organisation.name}</TableCell>
                     <TableCell>
-                      {r.acknowledgedAt ? `Mengakui ${new Date(r.acknowledgedAt).toLocaleDateString('id-ID')}` : r.overdue ? <Badge variant="destructive">Terlambat</Badge> : <Badge variant="secondary">Belum</Badge>}
+                      {r.acknowledgedAt ? `Mengakui ${new Date(r.acknowledgedAt).toLocaleDateString(intlLocale)}` : r.overdue ? <Badge variant="destructive">Terlambat</Badge> : <Badge variant="secondary">Belum</Badge>}
                     </TableCell>
                   </TableRow>
                 ))}

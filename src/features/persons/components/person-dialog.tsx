@@ -22,7 +22,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ApiError } from '@/lib/api';
-import { ERROR_MESSAGES } from '@/lib/error-messages';
+import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
 
 const schema = z.object({
@@ -91,7 +91,7 @@ export function PersonDialog({
 
   function onError(error: unknown) {
     if (error instanceof ApiError && error.code === 'WORKER_ID_TAKEN') {
-      form.setError('workerId', { message: ERROR_MESSAGES.WORKER_ID_TAKEN });
+      form.setError('workerId', { message: errorText('WORKER_ID_TAKEN') });
     } else if (!applyApiErrors(form, error)) {
       setServerError(error);
     }

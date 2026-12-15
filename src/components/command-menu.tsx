@@ -13,6 +13,7 @@ import { navGroupsFor, navTargets } from '@/components/layout/nav-links';
 import { useSearch } from '@/context/search-provider';
 import { useTheme } from '@/context/theme-provider';
 import { useSession } from '@/lib/use-session';
+import { useTranslation } from 'react-i18next';
 
 /** Jump to any page in the sidebar, or change the theme, from the keyboard. */
 export function CommandMenu() {
@@ -20,6 +21,7 @@ export function CommandMenu() {
   const { setTheme } = useTheme();
   const { open, setOpen } = useSearch();
   const session = useSession();
+  const { t } = useTranslation();
   const groups = navTargets(navGroupsFor(session?.user));
 
   function run(command: () => unknown) {
@@ -31,12 +33,12 @@ export function CommandMenu() {
     <CommandDialog
       open={open}
       onOpenChange={setOpen}
-      title="Cari"
-      description="Cari halaman atau perintah."
+      title={t('ui.search.title')}
+      description={t('ui.search.description')}
     >
-      <CommandInput placeholder="Ketik halaman atau perintah…" />
+      <CommandInput placeholder={t('ui.search.input')} />
       <CommandList>
-        <CommandEmpty>Tidak ada hasil.</CommandEmpty>
+        <CommandEmpty>{t('ui.search.empty')}</CommandEmpty>
         {groups.map((group) => (
           <CommandGroup key={group.title} heading={group.title}>
             {group.targets.map((target) => (
@@ -52,18 +54,18 @@ export function CommandMenu() {
           </CommandGroup>
         ))}
         <CommandSeparator />
-        <CommandGroup heading="Tema">
-          <CommandItem value="Tema terang" onSelect={() => run(() => setTheme('light'))}>
+        <CommandGroup heading={t('ui.theme.heading')}>
+          <CommandItem value={t('ui.theme.light')} onSelect={() => run(() => setTheme('light'))}>
             <Sun />
-            Terang
+            {t('common.theme.light')}
           </CommandItem>
-          <CommandItem value="Tema gelap" onSelect={() => run(() => setTheme('dark'))}>
+          <CommandItem value={t('ui.theme.dark')} onSelect={() => run(() => setTheme('dark'))}>
             <Moon />
-            Gelap
+            {t('common.theme.dark')}
           </CommandItem>
-          <CommandItem value="Tema ikuti sistem" onSelect={() => run(() => setTheme('system'))}>
+          <CommandItem value={t('ui.theme.system')} onSelect={() => run(() => setTheme('system'))}>
             <Laptop />
-            Ikuti sistem
+            {t('common.theme.system')}
           </CommandItem>
         </CommandGroup>
       </CommandList>

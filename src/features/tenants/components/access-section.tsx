@@ -16,8 +16,9 @@ import { roleLabel } from '@/lib/access';
 import { accessPeriodText } from '@/lib/audit-actions';
 import { GrantRoleDialog } from './grant-role-dialog';
 import { RevokeRoleButton } from './revoke-role-button';
+import { intlLocale } from '@/i18n';
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
+const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
 
 /**
  * Who holds which role in the tenant. Everyone who may open the page reads

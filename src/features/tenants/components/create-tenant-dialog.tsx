@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api';
-import { ERROR_MESSAGES } from '@/lib/error-messages';
+import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
 
 // Same rules as the API, so most mistakes are caught before a request.
@@ -70,7 +70,7 @@ export function CreateTenantDialog() {
       },
       onError: (error) => {
         if (error instanceof ApiError && error.code === 'TENANT_SLUG_TAKEN') {
-          form.setError('slug', { message: ERROR_MESSAGES.TENANT_SLUG_TAKEN });
+          form.setError('slug', { message: errorText('TENANT_SLUG_TAKEN') });
           return;
         }
         applyApiErrors(form, error);

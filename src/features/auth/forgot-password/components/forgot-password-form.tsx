@@ -7,13 +7,16 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const schema = z.object({
-  email: z.string().trim().min(1, 'Email wajib diisi.').pipe(z.email('Email tidak valid.')),
+  email: z.string().trim().min(1, t('auth.validation.emailRequired')).pipe(z.email(t('auth.validation.emailInvalid'))),
 });
 type Values = z.infer<typeof schema>;
 
 export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void }) {
+  const { t } = useTranslation();
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '' } });
   const request = useRequestPasswordReset();
 
@@ -32,7 +35,7 @@ export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>{t('auth.fields.email')}</FormLabel>
               <FormControl>
                 <Input type="email" autoComplete="username" autoFocus {...field} />
               </FormControl>
@@ -42,7 +45,7 @@ export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void
         />
         <ErrorBox error={request.error} />
         <Button type="submit" className="mt-2" disabled={request.isPending}>
-          {request.isPending ? 'Mengirim…' : 'Kirim tautan'}
+          {request.isPending ? t('auth.forgot.submitting') : t('auth.forgot.submit')}
         </Button>
       </form>
     </Form>

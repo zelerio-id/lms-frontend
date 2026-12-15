@@ -27,9 +27,10 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { canViewTenant } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
+import { intlLocale } from '@/i18n';
 
 const OUTCOME_LABELS: Record<ClassOutcome, string> = { ENROLLED: 'Terdaftar', ATTENDED: 'Hadir', PASSED: 'Lulus', FAILED: 'Tidak lulus' };
-const when = (iso: string) => new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const when = (iso: string) => new Date(iso).toLocaleString(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Classroom sessions: admins schedule and enrol; the instructor takes attendance and records who passed. */
 export function Classes({ tenantId }: { tenantId: string }) {

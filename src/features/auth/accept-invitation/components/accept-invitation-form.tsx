@@ -18,21 +18,23 @@ import {
 import { Input } from '@/components/ui/input';
 import { acceptInvitation, ApiError } from '@/lib/api';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 // Same bounds as the API (name 1-100, password 10-128), so most mistakes are
 // caught before a request.
 const schema = z
   .object({
-    name: z.string().trim().min(1, 'Nama wajib diisi.').max(100, 'Nama maksimal 100 karakter.'),
+    name: z.string().trim().min(1, t('auth.validation.nameRequired')).max(100, t('auth.validation.nameMax')),
     password: z
       .string()
-      .min(10, 'Kata sandi minimal 10 karakter.')
-      .max(128, 'Kata sandi maksimal 128 karakter.'),
+      .min(10, t('auth.validation.passwordMin'))
+      .max(128, t('auth.validation.passwordMax')),
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'Kata sandi tidak sama.',
+    message: t('auth.validation.passwordMismatch'),
   });
 type Values = z.infer<typeof schema>;
 
@@ -41,6 +43,7 @@ type Values = z.infer<typeof schema>;
  * invitation. Success signs in and opens the dashboard.
  */
 export function AcceptInvitationForm({ token, email }: { token: string; email: string }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -65,7 +68,7 @@ export function AcceptInvitationForm({ token, email }: { token: string; email: s
     <Form {...form}>
       <form onSubmit={form.handleSubmit((values) => accept.mutate(values))} className="grid gap-4">
         <div className="grid gap-2">
-          <FormLabel htmlFor="invited-email">Email</FormLabel>
+          <FormLabel htmlFor="invited-email">{t('auth.fields.email')}</FormLabel>
           {/* Fixed by the invitation; also lets password managers pair it with the new password. */}
           <Input id="invited-email" type="email" autoComplete="username" value={email} readOnly disabled />
         </div>
@@ -74,7 +77,7 @@ export function AcceptInvitationForm({ token, email }: { token: string; email: s
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Nama</FormLabel>
+              <FormLabel>{t('auth.fields.name')}</FormLabel>
               <FormControl>
                 <Input autoComplete="name" autoFocus {...field} />
               </FormControl>
@@ -87,11 +90,11 @@ export function AcceptInvitationForm({ token, email }: { token: string; email: s
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Kata sandi</FormLabel>
+              <FormLabel>{t('auth.fields.password')}</FormLabel>
               <FormControl>
                 <PasswordInput autoComplete="new-password" {...field} />
               </FormControl>
-              <FormDescription>Minimal 10 karakter.</FormDescription>
+              <FormDescription>{t('auth.passwordHint')}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -101,7 +104,7 @@ export function AcceptInvitationForm({ token, email }: { token: string; email: s
           name="confirmPassword"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Ulangi kata sandi</FormLabel>
+              <FormLabel>{t('auth.fields.repeatPassword')}</FormLabel>
               <FormControl>
                 <PasswordInput autoComplete="new-password" {...field} />
               </FormControl>
@@ -111,7 +114,7 @@ export function AcceptInvitationForm({ token, email }: { token: string; email: s
         />
         <ErrorBox error={boxError} />
         <Button type="submit" className="mt-2" disabled={accept.isPending}>
-          {accept.isPending ? 'Menyimpan…' : 'Buat akun dan masuk'}
+          {accept.isPending ? t('auth.accept.submitting') : t('auth.accept.submit')}
         </Button>
       </form>
     </Form>

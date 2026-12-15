@@ -1,3 +1,4 @@
+import { intlLocale, t } from '@/i18n';
 /** What the backend accepts (mirrors `ATTACHMENT_TYPES` and `ATTACHMENT_MAX_MB`; it checks again). */
 export const ATTACHMENT_ACCEPT = 'application/pdf,image/jpeg,image/png,image/webp';
 export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
@@ -6,10 +7,10 @@ const ALLOWED_TYPES = new Set(ATTACHMENT_ACCEPT.split(','));
 
 /** A reason in Indonesian when the file will certainly be refused, else null. */
 export function attachmentProblem(file: { type: string; size: number }): string | null {
-  if (file.size === 0) return 'Berkas kosong.';
-  if (!ALLOWED_TYPES.has(file.type)) return 'Hanya berkas PDF, JPEG, PNG, atau WebP.';
+  if (file.size === 0) return t('ui.attachment.empty');
+  if (!ALLOWED_TYPES.has(file.type)) return t('ui.attachment.type');
   if (file.size > ATTACHMENT_MAX_BYTES) {
-    return `Berkas lebih dari ${ATTACHMENT_MAX_BYTES / 1024 / 1024} MB.`;
+    return t('ui.attachment.tooLarge', { mb: ATTACHMENT_MAX_BYTES / 1024 / 1024 });
   }
   return null;
 }
@@ -24,5 +25,5 @@ export function formatBytes(bytes: number): string {
     value /= 1024;
     unit += 1;
   }
-  return `${value.toLocaleString('id-ID', { maximumFractionDigits: 1 })} ${units[unit]}`;
+  return `${value.toLocaleString(intlLocale, { maximumFractionDigits: 1 })} ${units[unit]}`;
 }

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import type { ElementType } from 'react';
 import { canExportEvidence, canViewOrganisations, canViewPersons, canViewTenant, hasRole, hasRoleIn, isPlatformAdmin, tenantsWhere } from '@/lib/access';
+import { t } from '@/i18n';
 import type { User } from '@/lib/session';
 import { sidebarData } from './data/sidebar-data';
 import type { NavGroup, NavItem } from './types';
@@ -79,39 +80,39 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const tenants = tenantsWhere(user, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER', 'AUDITOR', 'INSTRUCTOR', 'ASSESSOR']);
   if (tenants.length === 0) return [];
   // Concrete paths: the menu has no params to fill in.
-  const overview = (id: string) => ({ title: 'Ringkasan', url: `/tenants/${id}` as LinkProps['to'], icon: Gauge });
+  const overview = (id: string) => ({ title: t('nav.pages.overview'), url: `/tenants/${id}` as LinkProps['to'], icon: Gauge });
   const page = (title: string, path: string, icon: ElementType) => (id: string) => ({
     title,
     url: `/tenants/${id}/${path}` as LinkProps['to'],
     icon,
   });
-  const actions = page('Perlu tindakan', 'actions', BellRing);
-  const organisations = page('Organisasi', 'organisations', Network);
-  const persons = page('Pekerja', 'persons', Users);
-  const matrix = page('Matriks kompetensi', 'competency-matrix', Table2);
-  const gaps = page('Laporan gap', 'gap-report', ChartNoAxesColumn);
-  const compliance = page('Status kepatuhan', 'compliance', ShieldCheck);
-  const dispensations = page('Dispensasi', 'dispensations', ShieldAlert);
-  const evidence = page('Ekspor bukti audit', 'evidence-export', FileSpreadsheet);
-  const courses = page('Kursus', 'courses', GraduationCap);
-  const visitors = page('Tamu', 'visitors', UserCheck);
-  const kiosks = page('Kiosk', 'kiosks', MonitorSmartphone);
-  const sops = page('SOP', 'sops', ScrollText);
-  const classes = page('Kelas', 'classes', School);
-  const assessments = page('Asesmen praktik', 'assessments', ClipboardCheck);
-  const retention = page('Retensi data', 'retention', Archive);
-  const endorsement = page('Pengesahan kredensial', 'credential-endorsement', Stamp);
+  const actions = page(t('nav.pages.actions'), 'actions', BellRing);
+  const organisations = page(t('nav.pages.organisations'), 'organisations', Network);
+  const persons = page(t('nav.pages.persons'), 'persons', Users);
+  const matrix = page(t('nav.pages.matrix'), 'competency-matrix', Table2);
+  const gaps = page(t('nav.pages.gaps'), 'gap-report', ChartNoAxesColumn);
+  const compliance = page(t('nav.pages.compliance'), 'compliance', ShieldCheck);
+  const dispensations = page(t('nav.pages.dispensations'), 'dispensations', ShieldAlert);
+  const evidence = page(t('nav.pages.evidence'), 'evidence-export', FileSpreadsheet);
+  const courses = page(t('nav.pages.courses'), 'courses', GraduationCap);
+  const visitors = page(t('nav.pages.visitors'), 'visitors', UserCheck);
+  const kiosks = page(t('nav.pages.kiosks'), 'kiosks', MonitorSmartphone);
+  const sops = page(t('nav.pages.sops'), 'sops', ScrollText);
+  const classes = page(t('nav.pages.classes'), 'classes', School);
+  const assessments = page(t('nav.pages.assessments'), 'assessments', ClipboardCheck);
+  const retention = page(t('nav.pages.retention'), 'retention', Archive);
+  const endorsement = page(t('nav.pages.endorsement'), 'credential-endorsement', Stamp);
   // Master data is the tenant admin's; a contractor admin only has their subtree.
   const masterData = [
-    page('Verifikasi kredensial', 'credential-verification', BadgeCheck),
-    page('Jenis kredensial', 'credential-types', Award),
-    page('Site dan area', 'sites', MapPin),
-    page('Posisi', 'positions', Briefcase),
-    page('Kelas unit', 'unit-classes', Truck),
+    page(t('nav.pages.verification'), 'credential-verification', BadgeCheck),
+    page(t('nav.pages.credentialTypes'), 'credential-types', Award),
+    page(t('nav.pages.sites'), 'sites', MapPin),
+    page(t('nav.pages.positions'), 'positions', Briefcase),
+    page(t('nav.pages.unitClasses'), 'unit-classes', Truck),
   ];
   return [
     {
-      title: 'Tenant',
+      title: t('nav.groups.tenant'),
       items: tenants.map((tenant) => ({
         title: tenant.name,
         icon: Building2,
@@ -160,21 +161,21 @@ export function sidebarGroupsFor(user: User | undefined): NavGroup[] {
     return only?.items ? byFunction(only.items) : [group];
   });
   // The dashboard heads the first section instead of sitting alone in "Umum".
-  const general = grouped.find((group) => group.title === 'Umum');
-  const main = grouped.find((group) => group.title === 'Utama');
+  const general = grouped.find((group) => group.title === t('nav.groups.general'));
+  const main = grouped.find((group) => group.title === t('nav.groups.main'));
   if (!general || !main) return grouped;
   return grouped.filter((group) => group !== general).map((group) => (group === main ? { ...main, items: [...general.items, ...main.items] } : group));
 }
 
 /** The Tenant's pages grouped by what they are for; a group a user has no page in is dropped. */
 const SECTIONS: { title: string; pages: string[] }[] = [
-  { title: 'Utama', pages: ['Ringkasan', 'Perlu tindakan'] },
-  { title: 'Tenaga kerja', pages: ['Pekerja', 'Organisasi'] },
-  { title: 'Kepatuhan', pages: ['Status kepatuhan', 'Dispensasi', 'Laporan gap', 'Matriks kompetensi'] },
-  { title: 'Pembelajaran', pages: ['Kursus', 'Kelas', 'Asesmen praktik', 'Tamu', 'SOP'] },
-  { title: 'Kredensial', pages: ['Verifikasi kredensial', 'Pengesahan kredensial', 'Jenis kredensial'] },
-  { title: 'Data master', pages: ['Site dan area', 'Posisi', 'Kelas unit'] },
-  { title: 'Audit dan data', pages: ['Ekspor bukti audit', 'Retensi data'] },
+  { title: t('nav.groups.main'), pages: [t('nav.pages.overview'), t('nav.pages.actions')] },
+  { title: t('nav.groups.workforce'), pages: [t('nav.pages.persons'), t('nav.pages.organisations')] },
+  { title: t('nav.groups.compliance'), pages: [t('nav.pages.compliance'), t('nav.pages.dispensations'), t('nav.pages.gaps'), t('nav.pages.matrix')] },
+  { title: t('nav.groups.learning'), pages: [t('nav.pages.courses'), t('nav.pages.classes'), t('nav.pages.assessments'), t('nav.pages.visitors'), t('nav.pages.sops')] },
+  { title: t('nav.groups.credentials'), pages: [t('nav.pages.verification'), t('nav.pages.endorsement'), t('nav.pages.credentialTypes')] },
+  { title: t('nav.groups.masterData'), pages: [t('nav.pages.sites'), t('nav.pages.positions'), t('nav.pages.unitClasses')] },
+  { title: t('nav.groups.auditData'), pages: [t('nav.pages.evidence'), t('nav.pages.retention')] },
 ];
 
 function byFunction(pages: { title: string; url: NavLinkUrl; icon?: ElementType }[]): NavGroup[] {

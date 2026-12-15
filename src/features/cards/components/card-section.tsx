@@ -9,8 +9,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { svgDataUrl, pdfBlobUrl } from '@/lib/verification';
+import { intlLocale } from '@/i18n';
 
-const timeFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const timeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** A Person's QR card: state, and for the admins who keep them, issue, replace and revoke. */
 export function CardSection({ tenantId, personId, canManage }: { tenantId: string; personId: string; canManage: boolean }) {

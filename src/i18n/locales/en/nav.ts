@@ -1,0 +1,43 @@
+import type { Messages } from '../types';
+import type { nav as idNav } from '../id/nav';
+
+export const nav: Messages<typeof idNav> = {
+  groups: {
+    general: 'General',
+    platform: 'Platform',
+    tenant: 'Tenant',
+    main: 'Main',
+    workforce: 'Workforce',
+    compliance: 'Compliance',
+    learning: 'Learning',
+    credentials: 'Credentials',
+    masterData: 'Master data',
+    auditData: 'Audit and data',
+  },
+  pages: {
+    dashboard: 'Dashboard',
+    overview: 'Overview',
+    actions: 'Needs action',
+    organisations: 'Organisations',
+    persons: 'Workers',
+    matrix: 'Competency matrix',
+    gaps: 'Gap report',
+    compliance: 'Compliance status',
+    dispensations: 'Dispensations',
+    evidence: 'Audit evidence export',
+    courses: 'Courses',
+    visitors: 'Visitors',
+    kiosks: 'Kiosks',
+    sops: 'SOPs',
+    classes: 'Classes',
+    assessments: 'Practical assessments',
+    retention: 'Data retention',
+    endorsement: 'Credential endorsement',
+    verification: 'Credential verification',
+    credentialTypes: 'Credential types',
+    sites: 'Sites and areas',
+    positions: 'Positions',
+    unitClasses: 'Unit classes',
+    tenants: 'Tenants',
+  },
+};

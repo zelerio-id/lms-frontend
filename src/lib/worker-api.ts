@@ -1,3 +1,4 @@
+import { errorText } from './error-messages';
 import { ApiError, type ApiResult } from './api';
 import {
   clearWorkerSession,
@@ -36,7 +37,7 @@ export async function send<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('NETWORK_ERROR', 'Tidak bisa menghubungi server. Periksa koneksi.', 0);
+    throw new ApiError('NETWORK_ERROR', errorText('NETWORK_ERROR'), 0);
   }
   let envelope: Envelope<T> | null = null;
   try {

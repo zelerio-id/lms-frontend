@@ -7,6 +7,7 @@ import { initialsOf } from '@/lib/initials';
 import { useSession } from '@/lib/use-session';
 import { VERIFICATION_CLASSES, VERIFICATION_LABELS, verifyPath } from '@/lib/verification';
 import { StatusBadge } from '@/features/compliance/components/status-badge';
+import { intlLocale } from '@/i18n';
 
 /**
  * The page a card's QR opens. Without signing in it shows a name, company,
@@ -150,7 +151,7 @@ export function Verification({ token }: { token: string }) {
         </div>
       )}
       <p className="text-muted-foreground mt-8 px-6 text-center text-xs">
-        Diperiksa {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(view.checkedAt))}
+        Diperiksa {new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(view.checkedAt))}
       </p>
     </main>
   );

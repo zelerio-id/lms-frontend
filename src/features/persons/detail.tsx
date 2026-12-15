@@ -20,8 +20,9 @@ import { PersonAvatar } from '@/components/person-avatar';
 import { EndEngagementDialog } from './components/end-engagement-dialog';
 import { EngagementDialog } from './components/engagement-dialog';
 import { PersonDialog } from './components/person-dialog';
+import { intlLocale } from '@/i18n';
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'UTC' });
 /** `YYYY-MM-DD` as a calendar date, without the viewer's time zone moving it. */
 const day = (value: string) => dateFormat.format(new Date(`${value}T00:00:00Z`));
 

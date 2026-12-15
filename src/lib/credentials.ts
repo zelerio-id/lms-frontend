@@ -1,4 +1,5 @@
-const dayFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' });
+import { intlLocale } from '@/i18n';
+const dayFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'UTC' });
 
 /** `YYYY-MM-DD` as a calendar date, without the viewer's time zone moving it. */
 export function formatDay(value: string): string {

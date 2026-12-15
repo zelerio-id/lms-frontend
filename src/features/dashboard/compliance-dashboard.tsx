@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useDashboard, type DashboardFilters, type DashboardGroup } from '@/api/dashboard';
 import { useMasterData } from '@/api/master-data';
 import { useOrganisations } from '@/api/organisations';
@@ -10,11 +11,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Deadline, Figure, SectionTitle } from '@/components/data-parts';
 import { StateBar, StateHeadline, StateLegend } from '@/components/state-bar';
 
-const KIND_LABELS = { MISSING: 'belum punya', PENDING: 'menunggu proses', SUSPENDED: 'ditangguhkan', EXPIRED: 'kedaluwarsa', EXPIRING: 'segera kedaluwarsa', DISPENSED: 'dispensasi' } as const;
 const ALL = 'all';
 
 /** Groups sorted by who may not work, so the worst place is the first row. */
 function GroupTable({ title, rows, label }: { title: string; rows: DashboardGroup[]; label: string }) {
+  const { t } = useTranslation();
   const sorted = [...rows].sort((a, b) => b.counts.NON_COMPLIANT - a.counts.NON_COMPLIANT || b.total - a.total || a.name.localeCompare(b.name));
   const largest = Math.max(1, ...rows.map((row) => row.total));
   return (
@@ -24,11 +25,11 @@ function GroupTable({ title, rows, label }: { title: string; rows: DashboardGrou
         <TableHeader className="[&_tr]:border-foreground/40">
           <TableRow>
             <TableHead>{label}</TableHead>
-            <TableHead className="w-[38%]">Sebaran</TableHead>
-            <TableHead className="text-right">Pekerja</TableHead>
-            <TableHead className="text-right">Tidak patuh</TableHead>
-            <TableHead className="text-right" title="Dispensasi dan segera kedaluwarsa">
-              Perlu perhatian
+            <TableHead className="w-[38%]">{t('dashboard.columns.spread')}</TableHead>
+            <TableHead className="text-right">{t('dashboard.columns.workers')}</TableHead>
+            <TableHead className="text-right">{t('dashboard.columns.nonCompliant')}</TableHead>
+            <TableHead className="text-right" title={t('dashboard.columns.attentionHint')}>
+              {t('dashboard.columns.attention')}
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -36,7 +37,7 @@ function GroupTable({ title, rows, label }: { title: string; rows: DashboardGrou
           {sorted.length === 0 && (
             <TableRow>
               <TableCell colSpan={5} className="text-muted-foreground h-16 text-center">
-                Belum ada status.
+                {t('dashboard.noStatus')}
               </TableCell>
             </TableRow>
           )}
@@ -64,6 +65,7 @@ function GroupTable({ title, rows, label }: { title: string; rows: DashboardGrou
 }
 
 function FilterSelect({ label, value, onChange, options }: { label: string; value: string | undefined; onChange: (value: string | undefined) => void; options: { id: string; name: string }[] }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2">
       <span className="text-muted-foreground text-base">{label}</span>
@@ -72,7 +74,7 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>Semua</SelectItem>
+          <SelectItem value={ALL}>{t('dashboard.filters.all')}</SelectItem>
           {options.map((option) => (
             <SelectItem key={option.id} value={option.id}>
               {option.name}
@@ -95,6 +97,7 @@ function PersonLink({ tenantId, person }: { tenantId: string; person: { id: stri
 
 /** The compliance dashboard of a Tenant (PRD R11): the headline, the split by status, by Site, Contractor and Position, plus what needs attention. */
 export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string; tenantName: string }) {
+  const { t } = useTranslation();
   const [filters, setFilters] = useState<DashboardFilters>({});
   const dashboard = useDashboard(tenantId, filters);
   const sites = useMasterData(tenantId, 'sites');
@@ -109,14 +112,14 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h3 className="text-muted-foreground text-base font-medium">{tenantName}</h3>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <FilterSelect label="Site" value={filters.siteId} onChange={set('siteId')} options={(sites.data ?? []).map((s) => ({ id: s.id, name: s.name }))} />
+        <FilterSelect label={t('dashboard.filters.site')} value={filters.siteId} onChange={set('siteId')} options={(sites.data ?? []).map((s) => ({ id: s.id, name: s.name }))} />
         <FilterSelect
-          label="Kontraktor"
+          label={t('dashboard.filters.contractor')}
           value={filters.organisationId}
           onChange={set('organisationId')}
           options={(organisations.data ?? []).map((o) => ({ id: o.id, name: o.name }))}
         />
-        <FilterSelect label="Posisi" value={filters.positionId} onChange={set('positionId')} options={(positions.data ?? []).map((p) => ({ id: p.id, name: p.name }))} />
+        <FilterSelect label={t('dashboard.filters.position')} value={filters.positionId} onChange={set('positionId')} options={(positions.data ?? []).map((p) => ({ id: p.id, name: p.name }))} />
         </div>
       </div>
       <ErrorBox error={dashboard.error} />
@@ -130,32 +133,32 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
               <StateLegend counts={data.counts} total={data.total} />
             </div>
           )}
-          <GroupTable title="Per site" label="Site" rows={data.bySite} />
-          <GroupTable title="Per kontraktor" label="Kontraktor" rows={data.byOrganisation} />
-          <GroupTable title="Per posisi" label="Posisi" rows={data.byPosition} />
+          <GroupTable title={t('dashboard.bySite')} label={t('dashboard.filters.site')} rows={data.bySite} />
+          <GroupTable title={t('dashboard.byContractor')} label={t('dashboard.filters.contractor')} rows={data.byOrganisation} />
+          <GroupTable title={t('dashboard.byPosition')} label={t('dashboard.filters.position')} rows={data.byPosition} />
 
           <section className="mb-10">
-            <SectionTitle title="Gap terbesar" />
+            <SectionTitle title={t('dashboard.biggestGaps')} />
             <Table>
               <TableHeader className="[&_tr]:border-foreground/40">
                 <TableRow>
-                  <TableHead>Kredensial</TableHead>
-                  <TableHead>Masalah</TableHead>
-                  <TableHead className="w-[38%]">Pekerja terdampak</TableHead>
+                  <TableHead>{t('dashboard.columns.credential')}</TableHead>
+                  <TableHead>{t('dashboard.columns.problem')}</TableHead>
+                  <TableHead className="w-[38%]">{t('dashboard.columns.affected')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.gaps.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={3} className="text-muted-foreground h-16 text-center">
-                      Tidak ada gap.
+                      {t('dashboard.noGaps')}
                     </TableCell>
                   </TableRow>
                 )}
                 {data.gaps.map((gap) => (
                   <TableRow key={`${gap.credentialType.id}-${gap.kind}`}>
                     <TableCell className="whitespace-normal">{gap.credentialType.name}</TableCell>
-                    <TableCell>{KIND_LABELS[gap.kind]}</TableCell>
+                    <TableCell>{t(`dashboard.gapKinds.${gap.kind}`)}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="flex-1">
@@ -171,12 +174,12 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
           </section>
 
           <section className="mb-10">
-            <SectionTitle title="Segera kedaluwarsa" count={data.expiring.total} />
+            <SectionTitle title={t('dashboard.expiringSoon')} count={data.expiring.total} />
             <Table>
               <TableBody>
                 {data.expiring.items.length === 0 && (
                   <TableRow>
-                    <TableCell className="text-muted-foreground h-16 text-center">Tidak ada.</TableCell>
+                    <TableCell className="text-muted-foreground h-16 text-center">{t('dashboard.none')}</TableCell>
                   </TableRow>
                 )}
                 {data.expiring.items.map((item) => (
@@ -192,23 +195,22 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
             </Table>
             {data.expiring.total > data.expiring.items.length && (
               <p className="text-muted-foreground mt-2 text-base">
-                Daftar lengkap di{' '}
-                <Link to="/tenants/$tenantId/actions" params={{ tenantId }} className="text-foreground underline underline-offset-4">
-                  Perlu tindakan
-                </Link>
-                .
+                <Trans
+                  i18nKey="dashboard.fullList"
+                  components={{ link: <Link to="/tenants/$tenantId/actions" params={{ tenantId }} className="text-foreground underline underline-offset-4" /> }}
+                />
               </p>
             )}
           </section>
 
           <div className="grid gap-10 lg:grid-cols-2">
             <section>
-              <SectionTitle title="Dispensasi aktif" count={data.dispensations.total} />
+              <SectionTitle title={t('dashboard.activeDispensations')} count={data.dispensations.total} />
               <Table>
                 <TableBody>
                   {data.dispensations.items.length === 0 && (
                     <TableRow>
-                      <TableCell className="text-muted-foreground h-16 text-center">Tidak ada.</TableCell>
+                      <TableCell className="text-muted-foreground h-16 text-center">{t('dashboard.none')}</TableCell>
                     </TableRow>
                   )}
                   {data.dispensations.items.map((item) => (
@@ -226,15 +228,15 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
               </Table>
             </section>
             <section>
-              <SectionTitle title="Antrean verifikasi" count={data.verificationQueue.total} />
+              <SectionTitle title={t('dashboard.verificationQueue')} count={data.verificationQueue.total} />
               <p className="text-muted-foreground mb-1 text-base">
-                {data.verificationQueue.awaitingVerification} menunggu verifikasi, {data.verificationQueue.awaitingEndorsement} menunggu pengesahan.
+                {t('dashboard.queueSummary', { verification: data.verificationQueue.awaitingVerification, endorsement: data.verificationQueue.awaitingEndorsement })}
               </p>
               <Table>
                 <TableBody>
                   {data.verificationQueue.items.length === 0 && (
                     <TableRow>
-                      <TableCell className="text-muted-foreground h-16 text-center">Antrean kosong.</TableCell>
+                      <TableCell className="text-muted-foreground h-16 text-center">{t('dashboard.queueEmpty')}</TableCell>
                     </TableRow>
                   )}
                   {data.verificationQueue.items.map((item) => (
@@ -243,7 +245,7 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
                         <PersonLink tenantId={tenantId} person={item.person} />
                       </TableCell>
                       <TableCell className="whitespace-normal">{item.credentialType.name}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap">{item.awaiting === 'ENDORSEMENT' ? 'pengesahan' : 'verifikasi'}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap">{t(`dashboard.awaiting.${item.awaiting === 'ENDORSEMENT' ? 'ENDORSEMENT' : 'VERIFICATION'}`)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

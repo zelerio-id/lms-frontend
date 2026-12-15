@@ -12,9 +12,11 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { AuthLayout } from '../auth-layout';
 import { ResetPasswordForm } from './components/reset-password-form';
+import { useTranslation } from 'react-i18next';
 
 /** Reached from the emailed link: `/reset-password?token=…`. */
 export function ResetPassword({ token }: { token: string }) {
+  const { t } = useTranslation();
   const preview = usePasswordResetPreview(token);
   const reset = preview.data;
 
@@ -22,9 +24,9 @@ export function ResetPassword({ token }: { token: string }) {
     <AuthLayout>
       <Card className="gap-4">
         <CardHeader>
-          <CardTitle className="text-lg tracking-tight">Buat kata sandi baru</CardTitle>
+          <CardTitle className="text-lg tracking-tight">{t('auth.reset.title')}</CardTitle>
           <CardDescription>
-            Setelah disimpan, kamu keluar dari semua perangkat dan masuk lagi dengan kata sandi baru.
+            {t('auth.reset.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -33,7 +35,7 @@ export function ResetPassword({ token }: { token: string }) {
               role="alert"
               className="border-destructive/30 bg-destructive/10 text-destructive border-2 px-3 py-2 text-sm"
             >
-              Tautan tidak lengkap. Buka lagi tautan dari email, atau minta tautan baru.
+              {t('auth.reset.incomplete')}
             </p>
           )}
           {token && preview.isPending && (
@@ -50,11 +52,11 @@ export function ResetPassword({ token }: { token: string }) {
           <p className="text-muted-foreground w-full text-center text-sm">
             {reset ? (
               <Link to="/sign-in" className="text-foreground underline underline-offset-4 font-medium hover:underline">
-                Kembali ke halaman masuk
+                {t('auth.reset.back')}
               </Link>
             ) : (
               <Link to="/forgot-password" className="text-foreground underline underline-offset-4 font-medium hover:underline">
-                Minta tautan baru
+                {t('auth.reset.requestNew')}
               </Link>
             )}
           </p>

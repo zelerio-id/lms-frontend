@@ -10,9 +10,11 @@ import { formatDay, todayInJakarta } from '@/lib/credentials';
 import { liveDispensation } from '@/lib/dispensations';
 import { useSession } from '@/lib/use-session';
 import { StatusBadge } from './status-badge';
+import { useTranslation } from 'react-i18next';
 
 /** The Person's Compliance status at each Site they are currently placed, with the reasons. */
 export function PersonCompliance({ tenantId, personId }: { tenantId: string; personId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const mayRequest = canRequestDispensations(user, tenantId);
   const [target, setTarget] = useState<DispensationTarget | null>(null);
@@ -27,23 +29,23 @@ export function PersonCompliance({ tenantId, personId }: { tenantId: string; per
     if (live) {
       return (
         <span className="px-2 text-sm font-medium">
-          {live.status === 'PENDING' ? 'Dispensasi menunggu persetujuan' : `Dispensasi disetujui, mulai ${formatDay(live.startDate)}`}
+          {live.status === 'PENDING' ? t('status.person.dispensationPending') : t('status.person.dispensationApproved', { date: formatDay(live.startDate) })}
         </span>
       );
     }
     return (
       <Button variant="link" size="sm" className="h-auto px-2 py-0" onClick={open}>
-        Ajukan dispensasi
+        {t('status.person.requestDispensation')}
       </Button>
     );
   };
 
   return (
     <section className="mb-8">
-      <h3 className="mb-2 text-lg font-semibold">Status kepatuhan</h3>
+      <h3 className="mb-2 text-lg font-semibold">{t('status.person.heading')}</h3>
       <ErrorBox error={list.error} />
       {!list.isPending && rows.length === 0 && (
-        <p className="text-muted-foreground text-sm">Belum ada status: pekerja ini tidak sedang ditempatkan, atau belum dihitung.</p>
+        <p className="text-muted-foreground text-sm">{t('status.person.empty')}</p>
       )}
       <ul className="grid gap-3">
         {rows.map((row) => (
@@ -73,7 +75,7 @@ export function PersonCompliance({ tenantId, personId }: { tenantId: string; per
                 ))}
               </ul>
             ) : (
-              <p className="text-muted-foreground mt-2 text-sm">Semua kredensial wajib terpenuhi.</p>
+              <p className="text-muted-foreground mt-2 text-sm">{t('status.person.allMet')}</p>
             )}
           </li>
         ))}

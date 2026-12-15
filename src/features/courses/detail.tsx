@@ -39,8 +39,9 @@ import { formatBytes } from '@/lib/attachments';
 import { LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, VERSION_STATUS_LABELS, youtubeWatchUrl } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
 import { useSession } from '@/lib/use-session';
+import { intlLocale } from '@/i18n';
 
-const jakartaDay = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' });
+const jakartaDay = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'Asia/Jakarta' });
 
 const typeIcon: Record<LessonType, typeof Type> = { TEXT: Type, PDF: FileText, VIDEO: Film, YOUTUBE: SquarePlay };
 

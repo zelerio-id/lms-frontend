@@ -1,19 +1,9 @@
+import { t } from '@/i18n';
 import type { Role, User } from './session';
-
-export const ROLE_LABELS: Record<Role, string> = {
-  PLATFORM_ADMIN: 'Admin platform',
-  TENANT_ADMIN: 'Admin tenant',
-  APPROVER: 'Penyetuju',
-  CONTRACTOR_ADMIN: 'Admin kontraktor',
-  VERIFIER: 'Verifikator',
-  AUDITOR: 'Auditor',
-  INSTRUCTOR: 'Instruktur',
-  ASSESSOR: 'Asesor',
-};
 
 /** An unknown role (from a newer backend) shows as its raw code. */
 export function roleLabel(role: string): string {
-  return ROLE_LABELS[role as Role] ?? role;
+  return t(`common.roles.${role}`, { defaultValue: role });
 }
 
 /** Whether the user holds any of `roles`, in any scope. */

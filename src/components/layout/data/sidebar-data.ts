@@ -1,4 +1,5 @@
 import { Building2, LayoutDashboard } from 'lucide-react';
+import { t } from '@/i18n';
 import type { SidebarData } from '../types';
 
 /**
@@ -9,12 +10,12 @@ import type { SidebarData } from '../types';
 export const sidebarData: SidebarData = {
   navGroups: [
     {
-      title: 'Umum',
-      items: [{ title: 'Dashboard', url: '/', icon: LayoutDashboard }],
+      title: t('nav.groups.general'),
+      items: [{ title: t('nav.pages.dashboard'), url: '/', icon: LayoutDashboard }],
     },
     {
-      title: 'Platform',
-      items: [{ title: 'Tenant', url: '/tenants', icon: Building2, roles: ['PLATFORM_ADMIN'] }],
+      title: t('nav.groups.platform'),
+      items: [{ title: t('nav.pages.tenants'), url: '/tenants', icon: Building2, roles: ['PLATFORM_ADMIN'] }],
     },
   ],
 };

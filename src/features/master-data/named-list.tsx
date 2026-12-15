@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { ERROR_MESSAGES } from '@/lib/error-messages';
+import type { ErrorCode } from '@/lib/error-messages';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import { NameDialog } from './components/name-dialog';
@@ -40,7 +40,7 @@ export function NamedList({
   /** Lower case, for sentences: "posisi", "kelas unit". */
   noun: string;
   placeholder: string;
-  nameTakenCode: keyof typeof ERROR_MESSAGES;
+  nameTakenCode: ErrorCode;
 }) {
   const list = useMasterData(tenantId, kind);
   const create = useCreateMasterData(tenantId, kind);

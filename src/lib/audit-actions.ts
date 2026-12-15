@@ -2,6 +2,7 @@ import { formatBytes } from './attachments';
 import { roleLabel } from './access';
 import { COMPLIANCE_STATE_LABELS, type ComplianceState } from './compliance';
 import { categoryLabel, durationText } from './credential-types';
+import { intlLocale } from '@/i18n';
 
 /** Labels for the backend's audit actions (`src/audit/audit-actions.ts` there). */
 const AUDIT_ACTION_LABELS: Record<string, string> = {
@@ -114,7 +115,7 @@ interface RoleSnapshot {
   accessUntil?: string | null;
 }
 
-const periodFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
+const periodFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
 
 /** "12 Des 2026 – 12 Jan 2027" for an auditor's access period, else nothing. */
 export function accessPeriodText(period: { accessFrom?: string | null; accessUntil?: string | null }): string {

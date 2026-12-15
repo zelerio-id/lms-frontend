@@ -18,7 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ApiError } from '@/lib/api';
-import { ERROR_MESSAGES } from '@/lib/error-messages';
+import { errorText, type ErrorCode } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
 
 const schema = z.object({
@@ -49,7 +49,7 @@ export function NameDialog({
   placeholder: string;
   current?: { name: string; timeZone?: SiteTimeZone };
   withTimeZone?: boolean;
-  nameTakenCode: keyof typeof ERROR_MESSAGES;
+  nameTakenCode: ErrorCode;
   /** Runs the request and resolves with a message to toast, or throws the API error. */
   save: (values: { name: string; timeZone?: SiteTimeZone }) => Promise<string>;
   onClose: () => void;
@@ -74,7 +74,7 @@ export function NameDialog({
       onClose();
     } catch (caught) {
       if (caught instanceof ApiError && caught.code === nameTakenCode) {
-        form.setError('name', { message: ERROR_MESSAGES[nameTakenCode] });
+        form.setError('name', { message: errorText(nameTakenCode) });
       } else if (applyApiErrors(form, caught)) {
         // Shown next to the field it names.
       } else {

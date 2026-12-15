@@ -3,6 +3,7 @@ import { cn } from 'cn';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Search } from '@/components/search';
+import { LanguageSwitch } from '@/components/language-switch';
 import { ThemeSwitch } from '@/components/theme-switch';
 
 type HeaderProps = HTMLAttributes<HTMLElement> & {
@@ -40,6 +41,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
         {children}
         <div className="ms-auto flex items-center gap-2">
           <Search />
+          <LanguageSwitch />
           <ThemeSwitch />
         </div>
       </div>

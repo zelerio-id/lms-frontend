@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import './i18n';
 import { ThemeProvider } from '@/context/theme-provider';
 import { ApiError } from '@/lib/api';
 import { routeTree } from './routeTree.gen';

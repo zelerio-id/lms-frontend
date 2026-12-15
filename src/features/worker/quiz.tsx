@@ -6,8 +6,9 @@ import { countdown, quizRulesText } from '@/lib/courses';
 import { CircleCheck, Clock, ListChecks, OctagonX, Timer } from 'lucide-react';
 import { Callout, Chip, ItemCard } from './cards';
 import { cn } from '@/lib/utils';
+import { intlLocale } from '@/i18n';
 
-const clock = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const clock = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 /** The quiz of a course on the worker's phone: rules, attempts, taking it and the result. */
 export function WorkerQuiz({

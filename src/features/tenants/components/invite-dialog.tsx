@@ -19,7 +19,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { invitableRoles, ownOrganisationIds } from '@/lib/access';
 import { ApiError } from '@/lib/api';
-import { ERROR_MESSAGES } from '@/lib/error-messages';
+import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
 import { useSession } from '@/lib/use-session';
 import {
@@ -62,7 +62,7 @@ export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenan
       onError: (error) => {
         if (error instanceof ApiError && error.code in OFFER_FIELD_ERRORS) {
           const code = error.code as keyof typeof OFFER_FIELD_ERRORS;
-          form.setError(OFFER_FIELD_ERRORS[code], { message: ERROR_MESSAGES[code] });
+          form.setError(OFFER_FIELD_ERRORS[code], { message: errorText(code) });
           return;
         }
         applyApiErrors(form, error);

@@ -7,8 +7,9 @@ import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { intlLocale } from '@/i18n';
 
-const dateText = (iso: string) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+const dateText = (iso: string) => new Date(iso).toLocaleDateString(intlLocale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** The evidence package for an audit (PRD R12): one workbook, and the competency history of a worker as a PDF. */
 export function EvidenceExport({ tenantId }: { tenantId: string }) {

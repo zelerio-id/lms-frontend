@@ -23,7 +23,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api';
-import { ERROR_MESSAGES } from '@/lib/error-messages';
+import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
 
 const schema = z.object({
@@ -60,7 +60,7 @@ export function OrganisationDialog({
 
   function onError(error: unknown) {
     if (error instanceof ApiError && error.code === 'ORGANISATION_NAME_TAKEN') {
-      form.setError('name', { message: ERROR_MESSAGES.ORGANISATION_NAME_TAKEN });
+      form.setError('name', { message: errorText('ORGANISATION_NAME_TAKEN') });
       return;
     }
     applyApiErrors(form, error);

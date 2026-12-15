@@ -17,8 +17,9 @@ import { accessPeriodText } from '@/lib/audit-actions';
 import { CancelInvitationButton } from './cancel-invitation-button';
 import { InviteDialog } from './invite-dialog';
 import { ResendInvitationButton } from './resend-invitation-button';
+import { intlLocale } from '@/i18n';
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
+const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
 
 const STATUS: Record<InvitationStatus, { label: string; variant: 'default' | 'secondary' | 'outline' }> = {
   PENDING: { label: 'Menunggu', variant: 'default' },

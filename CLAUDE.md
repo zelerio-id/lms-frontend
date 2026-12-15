@@ -50,8 +50,7 @@ short-lived link.
 - Route files in `src/routes/` stay thin; pages go in `src/features/<name>/`,
   endpoint hooks in `src/api/<name>.ts`. All requests go through `api()` in
   `src/lib/api.ts`, never `fetch` directly.
-- The UI is in Indonesian. Map each backend error code the app can hit in
-  `src/lib/error-messages.ts`; show errors with `<ErrorBox>`.
+- Two languages, Indonesian (the default) and English (ticket: i18n phase 1). Text lives in `src/i18n/locales/{id,en}/<namespace>.ts`; `id` is the source and `en` is typed against it (`Messages<typeof id…>`), and `locales/locales.test.ts` fails when a key, a plural form's base or a `{{placeholder}}` differs. Components use `useTranslation()`; plain modules (label maps, zod schemas, `lib/`) import `t` from `@/i18n`. The language is read once at load (`LANGUAGE_KEY` in localStorage, set by the header's `LanguageSwitch`, which reloads), so text built at module load is safe. Plurals use `_one`/`_other` (Indonesian only `_other`); rich text uses `<Trans>` with named tags. Dates and numbers use `intlLocale` from `@/i18n`, never a literal `'id-ID'`. Every backend error code goes in `errors` (`src/i18n/locales/id/errors.ts` and `en/errors.ts`; `errorText(code)` and `ErrorCode` are in `src/lib/error-messages.ts`); show errors with `<ErrorBox>`. Converted so far: sign-in and the other auth pages, sidebar and command menu, header, the dashboard, compliance status and the shared pieces (state bar, deadline, pager, attachment upload, errors, 404). Pages not converted yet still show Indonesian in English mode; convert one feature at a time and add its namespace to both languages. The backend's own text (emails, PDFs, exports, the privacy notice) is phase 2.
 - Colors come from the tokens in `src/styles.css` (`bg-background`,
   `text-muted-foreground`, ...), never fixed values like `bg-white`, so dark
   mode keeps working. The theme lives in `src/lib/theme.ts`; the inline script

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDay } from '@/lib/credentials';
 import { Callout, Chip, ItemCard, SectionHeading } from './cards';
+import { intlLocale } from '@/i18n';
 
 /** "Dokumen yang harus dibaca" on a worker's page. */
 export function WorkerSopList() {
@@ -38,7 +39,7 @@ export function WorkerSopList() {
               <Chip>v{row.version}</Chip>
               {row.acknowledgedAt ? (
                 <Chip icon={CircleCheck} tone="ok">
-                  Diakui {new Date(row.acknowledgedAt).toLocaleDateString('id-ID')}
+                  Diakui {new Date(row.acknowledgedAt).toLocaleDateString(intlLocale)}
                 </Chip>
               ) : row.overdue ? (
                 <Chip icon={OctagonX} tone="bad">
@@ -78,7 +79,7 @@ function SopReader({ sop, onBack }: { sop: WorkerSop; onBack: () => void }) {
       <ErrorBox error={file.error ?? ack.error} />
       {sop.acknowledgedAt ? (
         <Callout icon={CircleCheck} tone="ok" title="Sudah kamu akui">
-          <p>Pada {new Date(sop.acknowledgedAt).toLocaleDateString('id-ID')}.</p>
+          <p>Pada {new Date(sop.acknowledgedAt).toLocaleDateString(intlLocale)}.</p>
         </Callout>
       ) : (
         <div className="bg-card grid gap-3 border px-3 py-3">

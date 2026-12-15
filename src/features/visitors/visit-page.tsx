@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAcknowledgeVisit, usePublicVisit } from '@/api/visitors';
 import { formatDay } from '@/lib/credentials';
 import { svgDataUrl } from '@/lib/verification';
+import { intlLocale } from '@/i18n';
 
 /** What a visitor opens from the link: the briefing, then the day's QR. Public, built for a phone. */
 export function VisitPage({ token }: { token: string }) {
@@ -45,7 +46,7 @@ export function VisitPage({ token }: { token: string }) {
             <section className="grid justify-items-center gap-2 text-center">
               <p className="text-sm font-medium">Tunjukkan QR ini di gerbang.</p>
               <img src={svgDataUrl(pass.qrSvg)} alt="QR tamu" className="size-56 bg-white p-2" />
-              <p className="text-muted-foreground text-sm">Berlaku sampai {new Date(pass.expiresAt).toLocaleString('id-ID')}</p>
+              <p className="text-muted-foreground text-sm">Berlaku sampai {new Date(pass.expiresAt).toLocaleString(intlLocale)}</p>
             </section>
           )}
         </>
