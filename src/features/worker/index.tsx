@@ -13,6 +13,7 @@ import { useWorkerSession } from '@/lib/use-worker-session';
 import { workerChangePin, workerLogout, workerSignIn } from '@/lib/worker-api';
 import { AuthLayout } from '../auth/auth-layout';
 import { WorkerHome } from './home';
+import './font';
 
 /**
  * A worker's own page at `/w/<tenant>` (ADR 0007): sign in with Worker ID and
@@ -32,7 +33,7 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   // The signed-in page sits at the top like an app; the sign-in forms stay centred.
   if (mine && !mine.mustChangePin) {
     return (
-      <div className="font-worker mx-auto min-h-svh w-full max-w-sm p-4 [--radius:0px] [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_button]:font-bold [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg">
+      <div className="font-worker font-medium mx-auto min-h-svh w-full max-w-sm p-4 [--radius:0px] [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_button]:font-bold [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg">
         <div className="mb-6 flex items-center justify-center gap-2">
           <img src="/icon.svg" alt="" className="size-10" />
           <h1 className="text-2xl font-medium">LMS</h1>
@@ -44,7 +45,7 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
 
   return (
     <AuthLayout>
-      <div className="font-worker w-full [--radius:0px] [&_button]:min-h-14 [&_button]:text-lg [&_input]:min-h-14 [&_input]:text-lg">
+      <div className="font-worker font-medium w-full [--radius:0px] [&_button]:min-h-14 [&_button]:text-lg [&_input]:min-h-14 [&_input]:text-lg">
         {!mine && <WorkerSignIn tenantSlug={tenantSlug} />}
         {mine?.mustChangePin && <ChoosePin name={mine.person.name} />}
       </div>
