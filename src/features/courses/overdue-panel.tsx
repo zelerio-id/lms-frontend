@@ -7,10 +7,12 @@ import { ErrorBox } from '@/components/error-box';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { progressText } from '@/lib/courses';
+import { useTranslation } from 'react-i18next';
 
 
 /** Workers still lacking a Credential a course earns (induction), per Site; contractor admins see their own. */
 export function OverduePanel({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const [siteId, setSiteId] = useState('');
   const sites = useMasterData(tenantId, 'sites');
   const list = useOverdue(tenantId, { siteId: siteId || undefined });
@@ -18,19 +20,19 @@ export function OverduePanel({ tenantId }: { tenantId: string }) {
   return (
     <section className="mt-8">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">Belum menyelesaikan kursus wajib</h2>
-        <ChoiceSelect aria-label="Site" className="w-48" value={siteId} onChange={setSiteId} emptyLabel="Semua Site" options={(sites.data ?? []).map((s) => ({ value: s.id, label: s.name }))} />
+        <h2 className="text-base font-semibold">{t('courses.admin.overdue.title')}</h2>
+        <ChoiceSelect aria-label={t('common.fields.site')} className="w-48" value={siteId} onChange={setSiteId} emptyLabel={t('courses.admin.rules.allSites')} options={(sites.data ?? []).map((s) => ({ value: s.id, label: s.name }))} />
       </div>
       <ErrorBox error={list.error} />
       <div className="overflow-x-auto border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Pekerja</TableHead>
-              <TableHead>Kontraktor</TableHead>
-              <TableHead>Site</TableHead>
-              <TableHead>Kursus</TableHead>
-              <TableHead>Kemajuan</TableHead>
+              <TableHead>{t('common.fields.worker')}</TableHead>
+              <TableHead>{t('courses.admin.columns.contractor')}</TableHead>
+              <TableHead>{t('common.fields.site')}</TableHead>
+              <TableHead>{t('courses.admin.columns.course')}</TableHead>
+              <TableHead>{t('courses.admin.enrolmentColumns.progress')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -43,7 +45,7 @@ export function OverduePanel({ tenantId }: { tenantId: string }) {
             ) : rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-muted-foreground text-center">
-                  Tidak ada yang tertunda.
+                  {t('courses.admin.overdue.none')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -59,9 +61,9 @@ export function OverduePanel({ tenantId }: { tenantId: string }) {
                     <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: r.course.id }} className="underline">
                       {r.course.title}
                     </Link>
-                    <span className="text-muted-foreground block text-sm">{r.reason === 'EXPIRED' ? 'Kedaluwarsa' : 'Belum punya'}</span>
+                    <span className="text-muted-foreground block text-sm">{r.reason === 'EXPIRED' ? t('courses.admin.overdue.expired') : t('courses.admin.overdue.missing')}</span>
                   </TableCell>
-                  <TableCell>{r.enrolment ? progressText(r.enrolment.lessonsDone, r.enrolment.lessonsTotal) : 'Belum ditugaskan'}</TableCell>
+                  <TableCell>{r.enrolment ? progressText(r.enrolment.lessonsDone, r.enrolment.lessonsTotal) : t('courses.admin.overdue.notAssigned')}</TableCell>
                 </TableRow>
               ))
             )}

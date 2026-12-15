@@ -15,6 +15,7 @@ import {
   readPolicyFields,
   type PolicyFieldValues,
 } from './policy-fields';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Adds the next version of a type's Validity policy. The form starts from the
@@ -32,6 +33,7 @@ export function PolicyDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const add = useAddPolicy(tenantId, type.id);
   const [serverError, setServerError] = useState<unknown>(null);
   const form = useForm<PolicyFieldValues>({ resolver: zodResolver(policyFieldsSchema), defaultValues: EMPTY_POLICY_FIELDS });
@@ -64,7 +66,7 @@ export function PolicyDialog({
     setServerError(null);
     add.mutate(input, {
       onSuccess: (updated) => {
-        toast.success(`Versi ${updated.policies.at(-1)?.version ?? ''} ditambahkan.`);
+        toast.success(t('credentialTypes.policy.added', { version: updated.policies.at(-1)?.version ?? '' }));
         onClose();
       },
       onError: (error) => {
@@ -77,11 +79,11 @@ export function PolicyDialog({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{latest ? 'Versi aturan baru' : 'Atur masa berlaku'}</DialogTitle>
+          <DialogTitle>{latest ? t('credentialTypes.policy.newTitle') : t('credentialTypes.policy.setTitle')}</DialogTitle>
           <DialogDescription>
             {latest
-              ? `Mengubah aturan membuat versi ${latest.version + 1}. Versi lama tetap tersimpan dan tidak mengubah kredensial yang sudah terbit.`
-              : `${type.name} belum punya aturan masa berlaku, jadi belum bisa dipakai.`}
+              ? t('credentialTypes.policy.newHint', { version: latest.version + 1 })
+              : t('credentialTypes.policy.setHint', { name: type.name })}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -90,10 +92,10 @@ export function PolicyDialog({
             <ErrorBox error={serverError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={add.isPending}>
-                {add.isPending ? 'Menyimpan…' : 'Simpan versi'}
+                {add.isPending ? t('common.actions.saving') : t('credentialTypes.policy.saveVersion')}
               </Button>
             </DialogFooter>
           </form>

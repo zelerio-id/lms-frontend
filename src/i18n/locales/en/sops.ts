@@ -1,0 +1,33 @@
+import type { Messages } from '../types';
+import type { sops as idSops } from '../id/sops';
+
+export const sops: Messages<typeof idSops> = {
+  description: 'Workers in the target group read the PDF document and acknowledge it. A new version asks everyone to acknowledge again. The list of workers who are late is in "Needs action" and the daily email.',
+  columns: { sop: 'SOP', target: 'Target', due: 'Due', acknowledged: 'Acknowledged' },
+  none: 'No SOPs yet.',
+  earns: 'Grants credential: {{name}}',
+  allWorkers: 'All workers',
+  report: 'Report',
+  newVersion: 'New version',
+  created: 'SOP created.',
+  title: 'Title',
+  dueDate: 'Acknowledgement due date',
+  allSites: 'All sites',
+  allPositions: 'All positions',
+  organisation: 'Organisation (including those below it)',
+  allOrganisations: 'All organisations',
+  earnsOptional: 'Grants a credential (optional)',
+  none2: 'None',
+  pdfDocument: 'PDF document',
+  publish: 'Publish SOP',
+  versionPublished: 'New version published; everyone is asked to acknowledge again.',
+  versionTitle: 'New version: {{title}}',
+  versionHint: 'Every worker in the target group must acknowledge this version again.',
+  publishVersion: 'Publish new version',
+  reportTitle: '{{title}} v{{version}}: due {{date}}',
+  byOrganisation: '{{name}}: {{done}} of {{total}} have acknowledged',
+  columnsReport: { worker: 'Worker', contractor: 'Contractor', status: 'Status' },
+  acknowledgedOn: 'Acknowledged {{date}}',
+  overdue: 'Overdue',
+  pending: 'Not yet',
+};

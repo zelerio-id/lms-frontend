@@ -21,9 +21,11 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QUESTION_KIND_LABELS, quizRulesText } from '@/lib/courses';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const EMPTY: QuizSettings = {
-  title: 'Kuis',
+  title: t('courses.admin.quiz.defaultTitle'),
   passMark: 70,
   timeLimitMinutes: null,
   maxAttempts: 3,
@@ -34,6 +36,7 @@ const EMPTY: QuizSettings = {
 
 /** The quiz of a course version: authored on a draft, read-only (with its report) once published. */
 export function QuizPanel({ tenantId, courseId, version, canManage }: { tenantId: string; courseId: string; version: CourseVersion; canManage: boolean }) {
+  const { t } = useTranslation();
   const draft = version.status === 'DRAFT';
   const quiz = version.quiz;
   const remove = useRemoveQuiz(tenantId, courseId, version.id);
@@ -45,10 +48,10 @@ export function QuizPanel({ tenantId, courseId, version, canManage }: { tenantId
     if (!canManage || !draft) return null;
     return (
       <section className="mt-6">
-        <h3 className="text-base font-semibold">Kuis</h3>
-        <p className="text-muted-foreground mb-2 text-sm">Tambahkan kuis agar pekerja harus lulus sebelum kursus dianggap selesai.</p>
+        <h3 className="text-base font-semibold">{t('courses.admin.quiz.heading')}</h3>
+        <p className="text-muted-foreground mb-2 text-sm">{t('courses.admin.quiz.addHint')}</p>
         <Button size="sm" variant="outline" onClick={() => setSettingsOpen(true)}>
-          Tambah kuis
+          {t('courses.admin.quiz.add')}
         </Button>
         {settingsOpen && <SettingsDialog tenantId={tenantId} courseId={courseId} versionId={version.id} initial={EMPTY} onClose={() => setSettingsOpen(false)} />}
       </section>
@@ -59,31 +62,31 @@ export function QuizPanel({ tenantId, courseId, version, canManage }: { tenantId
     <section className="mt-6">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold">Kuis: {quiz.title}</h3>
+          <h3 className="text-base font-semibold">{t('courses.admin.quiz.named', { title: quiz.title })}</h3>
           <p className="text-muted-foreground text-sm">
             {quizRulesText(quiz)}
-            {quiz.cooldownMinutes > 0 && `, jeda ${quiz.cooldownMinutes} menit`}
-            {quiz.drawCount !== null && `, ${quiz.drawCount} soal diundi dari ${quiz.questions.length}`}
-            {quiz.showWrongAnswers ? ', jawaban yang salah ditampilkan' : ', jawaban yang salah disembunyikan'}
+            {quiz.cooldownMinutes > 0 && t('courses.admin.quiz.cooldown', { count: quiz.cooldownMinutes })}
+            {quiz.drawCount !== null && t('courses.admin.quiz.draw', { draw: quiz.drawCount, total: quiz.questions.length })}
+            {quiz.showWrongAnswers ? t('courses.admin.quiz.wrongShown') : t('courses.admin.quiz.wrongHidden')}
           </p>
         </div>
         {canManage && draft && (
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => setSettingsOpen(true)}>
-              Atur kuis
+              {t('courses.admin.quiz.settings')}
             </Button>
             <Button size="sm" onClick={() => setEditing('new')}>
-              Tambah pertanyaan
+              {t('courses.admin.quiz.addQuestion')}
             </Button>
             <Button size="sm" variant="outline" disabled={remove.isPending} onClick={() => remove.mutate()}>
-              Hapus kuis
+              {t('courses.admin.quiz.remove')}
             </Button>
           </div>
         )}
       </div>
       <ErrorBox error={remove.error ?? removeQuestion.error} />
       {quiz.questions.length === 0 ? (
-        <p className="text-muted-foreground border-2 p-4 text-sm">Belum ada pertanyaan.</p>
+        <p className="text-muted-foreground border-2 p-4 text-sm">{t('courses.admin.quiz.noQuestions')}</p>
       ) : (
         <ol className="grid gap-2">
           {quiz.questions.map((q, index) => (
@@ -103,10 +106,10 @@ export function QuizPanel({ tenantId, courseId, version, canManage }: { tenantId
                 </div>
                 {canManage && draft && (
                   <div className="flex gap-1">
-                    <Button size="icon" variant="ghost" aria-label="Ubah pertanyaan" onClick={() => setEditing(q)}>
+                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.quiz.editQuestion')} onClick={() => setEditing(q)}>
                       <Pencil className="size-4" />
                     </Button>
-                    <Button size="icon" variant="ghost" aria-label="Hapus pertanyaan" disabled={removeQuestion.isPending} onClick={() => removeQuestion.mutate(q.id)}>
+                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.quiz.deleteQuestion')} disabled={removeQuestion.isPending} onClick={() => removeQuestion.mutate(q.id)}>
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
@@ -126,21 +129,22 @@ export function QuizPanel({ tenantId, courseId, version, canManage }: { tenantId
 }
 
 function Report({ tenantId, courseId, versionId }: { tenantId: string; courseId: string; versionId: string }) {
+  const { t } = useTranslation();
   const report = useQuizReport(tenantId, courseId, versionId, true);
   const data = report.data;
   if (!data) return <ErrorBox error={report.error} />;
-  if (data.attempts === 0) return <p className="text-muted-foreground mt-3 text-sm">Belum ada yang mengerjakan kuis ini.</p>;
+  if (data.attempts === 0) return <p className="text-muted-foreground mt-3 text-sm">{t('courses.admin.quiz.noAttempts')}</p>;
   return (
     <div className="mt-4 border-2 p-3">
-      <h4 className="text-sm font-semibold">Laporan kuis</h4>
+      <h4 className="text-sm font-semibold">{t('courses.admin.quiz.report')}</h4>
       <p className="text-sm">
-        {data.attempts} percobaan oleh {data.workers} pekerja, {data.passedWorkers} lulus. Tingkat kelulusan {data.passRate}%, nilai rata-rata {data.averageScore}.
+        {t('courses.admin.quiz.reportSummary', { attempts: data.attempts, workers: data.workers, passed: data.passedWorkers, rate: data.passRate, avg: data.averageScore })}
       </p>
-      <h5 className="mt-2 text-sm font-semibold">Pertanyaan tersulit</h5>
+      <h5 className="mt-2 text-sm font-semibold">{t('courses.admin.quiz.hardest')}</h5>
       <ul className="text-sm">
         {data.hardest.map((q) => (
           <li key={q.questionId}>
-            {q.text} <span className="text-muted-foreground">({q.right} dari {q.asked} benar, {q.rightRate}%)</span>
+            {q.text} <span className="text-muted-foreground">{t('courses.admin.quiz.hardestRow', { right: q.right, asked: q.asked, rate: q.rightRate })}</span>
           </li>
         ))}
       </ul>
@@ -151,6 +155,7 @@ function Report({ tenantId, courseId, versionId }: { tenantId: string; courseId:
 const numberOrNull = (value: string) => (value.trim() === '' ? null : Number(value));
 
 function SettingsDialog({ tenantId, courseId, versionId, initial, onClose }: { tenantId: string; courseId: string; versionId: string; initial: QuizSettings; onClose: () => void }) {
+  const { t } = useTranslation();
   const set = useSetQuiz(tenantId, courseId, versionId);
   const [title, setTitle] = useState(initial.title);
   const [passMark, setPassMark] = useState(String(initial.passMark));
@@ -164,8 +169,8 @@ function SettingsDialog({ tenantId, courseId, versionId, initial, onClose }: { t
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Pengaturan kuis</DialogTitle>
-          <DialogDescription>Batas waktu dan jumlah kesempatan dijaga server.</DialogDescription>
+          <DialogTitle>{t('courses.admin.quiz.settingsTitle')}</DialogTitle>
+          <DialogDescription>{t('courses.admin.quiz.settingsHint')}</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-3"
@@ -181,47 +186,47 @@ function SettingsDialog({ tenantId, courseId, versionId, initial, onClose }: { t
                 drawCount: numberOrNull(drawCount),
                 showWrongAnswers: showWrong,
               },
-              { onSuccess: () => { toast.success('Kuis disimpan.'); onClose(); } },
+              { onSuccess: () => { toast.success(t('courses.admin.quiz.saved')); onClose(); } },
             );
           }}
         >
           <div className="grid gap-1">
-            <Label htmlFor="quiz-title">Judul</Label>
+            <Label htmlFor="quiz-title">{t('courses.admin.title')}</Label>
             <Input id="quiz-title" value={title} onChange={(e) => setTitle(e.target.value)} required minLength={2} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1">
-              <Label htmlFor="quiz-pass">Nilai lulus (%)</Label>
+              <Label htmlFor="quiz-pass">{t('courses.admin.quiz.passMark')}</Label>
               <Input id="quiz-pass" type="number" min={1} max={100} value={passMark} onChange={(e) => setPassMark(e.target.value)} required />
             </div>
             <div className="grid gap-1">
-              <Label htmlFor="quiz-time">Batas waktu (menit)</Label>
-              <Input id="quiz-time" type="number" min={1} placeholder="Tanpa batas" value={timeLimit} onChange={(e) => setTimeLimit(e.target.value)} />
+              <Label htmlFor="quiz-time">{t('courses.admin.quiz.timeLimit')}</Label>
+              <Input id="quiz-time" type="number" min={1} placeholder={t('courses.admin.quiz.noLimit')} value={timeLimit} onChange={(e) => setTimeLimit(e.target.value)} />
             </div>
             <div className="grid gap-1">
-              <Label htmlFor="quiz-attempts">Jumlah kesempatan</Label>
-              <Input id="quiz-attempts" type="number" min={1} placeholder="Tanpa batas" value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} />
+              <Label htmlFor="quiz-attempts">{t('courses.admin.quiz.attempts')}</Label>
+              <Input id="quiz-attempts" type="number" min={1} placeholder={t('courses.admin.quiz.noLimit')} value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} />
             </div>
             <div className="grid gap-1">
-              <Label htmlFor="quiz-cooldown">Jeda antar percobaan (menit)</Label>
+              <Label htmlFor="quiz-cooldown">{t('courses.admin.quiz.cooldownLabel')}</Label>
               <Input id="quiz-cooldown" type="number" min={0} value={cooldown} onChange={(e) => setCooldown(e.target.value)} />
             </div>
             <div className="col-span-2 grid gap-1">
-              <Label htmlFor="quiz-draw">Soal yang diundi per percobaan</Label>
-              <Input id="quiz-draw" type="number" min={1} placeholder="Semua soal" value={drawCount} onChange={(e) => setDrawCount(e.target.value)} />
+              <Label htmlFor="quiz-draw">{t('courses.admin.quiz.drawLabel')}</Label>
+              <Input id="quiz-draw" type="number" min={1} placeholder={t('courses.admin.quiz.allQuestions')} value={drawCount} onChange={(e) => setDrawCount(e.target.value)} />
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={showWrong} onChange={(e) => setShowWrong(e.target.checked)} />
-            Tampilkan jawaban yang salah setelah mengirim
+            {t('courses.admin.quiz.showWrong')}
           </label>
           <ErrorBox error={set.error} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Batal
+              {t('common.actions.cancel')}
             </Button>
             <Button type="submit" disabled={set.isPending}>
-              Simpan
+              {t('common.actions.save')}
             </Button>
           </DialogFooter>
         </form>
@@ -231,6 +236,7 @@ function SettingsDialog({ tenantId, courseId, versionId, initial, onClose }: { t
 }
 
 function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { tenantId: string; courseId: string; versionId: string; question: QuizQuestion | null; onClose: () => void }) {
+  const { t } = useTranslation();
   const add = useAddQuestion(tenantId, courseId, versionId);
   const update = useUpdateQuestion(tenantId, courseId, versionId);
   const [kind, setKind] = useState<QuestionKind>(question?.kind ?? 'SINGLE');
@@ -247,7 +253,7 @@ function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { 
 
   function submit() {
     const input: QuestionInput = kind === 'TRUE_FALSE' ? { kind, text, answer } : { kind, text, options };
-    const done = { onSuccess: () => { toast.success('Pertanyaan disimpan.'); onClose(); } };
+    const done = { onSuccess: () => { toast.success(t('courses.admin.quiz.questionSaved')); onClose(); } };
     if (question) update.mutate({ questionId: question.id, ...input }, done);
     else add.mutate(input, done);
   }
@@ -256,8 +262,8 @@ function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { 
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{question ? 'Ubah pertanyaan' : 'Tambah pertanyaan'}</DialogTitle>
-          <DialogDescription>Kunci jawaban hanya terlihat oleh admin.</DialogDescription>
+          <DialogTitle>{question ? t('courses.admin.quiz.questionEdit') : t('courses.admin.quiz.questionAdd')}</DialogTitle>
+          <DialogDescription>{t('courses.admin.quiz.keyHint')}</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-3"
@@ -267,42 +273,42 @@ function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { 
           }}
         >
           <div className="grid gap-1">
-            <Label htmlFor="q-kind">Jenis</Label>
+            <Label htmlFor="q-kind">{t('courses.admin.type')}</Label>
             <ChoiceSelect id="q-kind" value={kind} onChange={(next) => setKind(next as QuestionKind)} options={Object.entries(QUESTION_KIND_LABELS).map(([value, label]) => ({ value, label }))} />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="q-text">Pertanyaan</Label>
+            <Label htmlFor="q-text">{t('courses.admin.quiz.question')}</Label>
             <Input id="q-text" value={text} onChange={(e) => setText(e.target.value)} required minLength={2} />
           </div>
           {kind === 'TRUE_FALSE' ? (
             <div className="flex gap-4 text-sm">
               <label className="flex items-center gap-2">
-                <input type="radio" name="q-answer" checked={answer} onChange={() => setAnswer(true)} /> Pernyataan benar
+                <input type="radio" name="q-answer" checked={answer} onChange={() => setAnswer(true)} /> {t('courses.admin.quiz.statementTrue')}
               </label>
               <label className="flex items-center gap-2">
-                <input type="radio" name="q-answer" checked={!answer} onChange={() => setAnswer(false)} /> Pernyataan salah
+                <input type="radio" name="q-answer" checked={!answer} onChange={() => setAnswer(false)} /> {t('courses.admin.quiz.statementFalse')}
               </label>
             </div>
           ) : (
             <div className="grid gap-2">
-              <Label>Pilihan (tandai yang benar)</Label>
+              <Label>{t('courses.admin.quiz.options')}</Label>
               {options.map((o, index) => (
                 <div key={index} className="flex items-center gap-2">
                   <input
                     type={kind === 'SINGLE' ? 'radio' : 'checkbox'}
                     name="q-correct"
-                    aria-label={`Pilihan ${index + 1} benar`}
+                    aria-label={t('courses.admin.quiz.optionCorrect', { number: index + 1 })}
                     checked={o.correct}
                     onChange={(e) => setCorrect(index, e.target.checked)}
                   />
                   <Input
-                    aria-label={`Pilihan ${index + 1}`}
+                    aria-label={t('courses.admin.quiz.option', { number: index + 1 })}
                     value={o.text}
                     required
                     onChange={(e) => setOptions((current) => current.map((x, i) => (i === index ? { ...x, text: e.target.value } : x)))}
                   />
                   {options.length > 2 && (
-                    <Button type="button" size="icon" variant="ghost" aria-label="Hapus pilihan" onClick={() => setOptions((current) => current.filter((_, i) => i !== index))}>
+                    <Button type="button" size="icon" variant="ghost" aria-label={t('courses.admin.quiz.removeOption')} onClick={() => setOptions((current) => current.filter((_, i) => i !== index))}>
                       <Trash2 className="size-4" />
                     </Button>
                   )}
@@ -310,7 +316,7 @@ function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { 
               ))}
               {options.length < 8 && (
                 <Button type="button" size="sm" variant="outline" className="justify-self-start" onClick={() => setOptions((current) => [...current, { text: '', correct: false }])}>
-                  Tambah pilihan
+                  {t('courses.admin.quiz.addOption')}
                 </Button>
               )}
             </div>
@@ -318,10 +324,10 @@ function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { 
           <ErrorBox error={add.error ?? update.error} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Batal
+              {t('common.actions.cancel')}
             </Button>
             <Button type="submit" disabled={pending}>
-              Simpan
+              {t('common.actions.save')}
             </Button>
           </DialogFooter>
         </form>

@@ -13,9 +13,11 @@ import { categoryLabel, durationText } from '@/lib/credential-types';
 import { FlagBadges } from './components/flag-badges';
 import { TemplatesDialog } from './components/templates-dialog';
 import { TypeDialog } from './components/type-dialog';
+import { useTranslation } from 'react-i18next';
 
 /** A Tenant's Credential types with the Validity policy in force today. */
 export function CredentialTypes({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const types = useCredentialTypes(tenantId);
   const [creating, setCreating] = useState(false);
   const [templates, setTemplates] = useState(false);
@@ -24,7 +26,7 @@ export function CredentialTypes({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Jenis kredensial</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.credentialTypes')}</h1>
       </Header>
       <Main>
         <Link
@@ -33,20 +35,20 @@ export function CredentialTypes({ tenantId }: { tenantId: string }) {
           className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          Ringkasan tenant
+          {t('credentials.queue.backOverview')}
         </Link>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-muted-foreground">Sertifikat, kartu, dan izin yang dipantau, beserta aturan masa berlakunya.</p>
+            <p className="text-muted-foreground">{t('credentialTypes.list.description')}</p>
           </div>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => setTemplates(true)}>
               <ListPlus />
-              Tambah dari template
+              {t('credentialTypes.list.fromTemplate')}
             </Button>
             <Button size="sm" onClick={() => setCreating(true)}>
               <Plus />
-              Tambah jenis
+              {t('credentialTypes.list.add')}
             </Button>
           </div>
         </div>
@@ -55,10 +57,10 @@ export function CredentialTypes({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nama</TableHead>
-                <TableHead>Kategori</TableHead>
-                <TableHead>Aturan</TableHead>
-                <TableHead>Ketentuan</TableHead>
+                <TableHead>{t('credentialTypes.list.columns.name')}</TableHead>
+                <TableHead>{t('credentialTypes.list.columns.category')}</TableHead>
+                <TableHead>{t('credentialTypes.list.columns.policy')}</TableHead>
+                <TableHead>{t('credentialTypes.list.columns.terms')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -73,7 +75,7 @@ export function CredentialTypes({ tenantId }: { tenantId: string }) {
               {!types.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground h-20 text-center">
-                    Belum ada jenis kredensial. Tambahkan dari template atau buat sendiri.
+                    {t('credentialTypes.list.none')}
                   </TableCell>
                 </TableRow>
               )}
@@ -87,7 +89,7 @@ export function CredentialTypes({ tenantId }: { tenantId: string }) {
                     >
                       {type.name}
                     </Link>
-                    {!type.active && <Badge variant="outline" className="ml-2">Nonaktif</Badge>}
+                    {!type.active && <Badge variant="outline" className="ml-2">{t('credentialTypes.list.inactive')}</Badge>}
                     {type.issuer && <div className="text-muted-foreground text-sm break-words">{type.issuer}</div>}
                   </TableCell>
                   <TableCell className="max-w-40 break-words whitespace-normal">{categoryLabel(type.category)}</TableCell>
@@ -95,10 +97,10 @@ export function CredentialTypes({ tenantId }: { tenantId: string }) {
                     {type.currentPolicy ? (
                       <>
                         {durationText(type.currentPolicy.durationMonths)}
-                        <span className="text-muted-foreground"> · versi {type.currentPolicy.version}</span>
+                        <span className="text-muted-foreground">{t('credentialTypes.list.version', { version: type.currentPolicy.version })}</span>
                       </>
                     ) : (
-                      <Badge variant="destructive">Belum ada aturan</Badge>
+                      <Badge variant="destructive">{t('credentialTypes.list.noPolicy')}</Badge>
                     )}
                   </TableCell>
                   <TableCell>

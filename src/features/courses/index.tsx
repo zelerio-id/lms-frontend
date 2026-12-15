@@ -17,9 +17,11 @@ import { useSession } from '@/lib/use-session';
 import { canManageCourses } from '@/lib/access';
 import { VERSION_STATUS_LABELS } from '@/lib/courses';
 import { OverduePanel } from './overdue-panel';
+import { useTranslation } from 'react-i18next';
 
 /** The tenant's courses: authored by its admins, handed out to workers by them and by contractor admins. */
 export function Courses({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const list = useCourses(tenantId);
   const user = useSession()?.user;
   const canManage = canManageCourses(user, tenantId);
@@ -27,12 +29,12 @@ export function Courses({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header>
-        <h1 className="text-xl font-semibold">Kursus</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.courses')}</h1>
       </Header>
       <Main>
         <div className="mb-4 flex items-start justify-between gap-4">
           <p className="text-muted-foreground max-w-2xl text-sm">
-            Kursus berisi pelajaran teks, PDF, dan video. Versi yang sudah terbit tidak bisa diubah; perubahan menjadi versi berikutnya, dan pekerja yang sudah mulai menyelesaikannya di versi yang sama.
+            {t('courses.admin.description')}
           </p>
           {canManage && <NewCourse tenantId={tenantId} />}
         </div>
@@ -41,10 +43,10 @@ export function Courses({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Kursus</TableHead>
-                <TableHead>Versi</TableHead>
-                <TableHead className="text-right">Pelajaran</TableHead>
-                <TableHead className="w-[28%]">Selesai dari peserta</TableHead>
+                <TableHead>{t('courses.admin.columns.course')}</TableHead>
+                <TableHead>{t('courses.admin.columns.version')}</TableHead>
+                <TableHead className="text-right">{t('courses.admin.columns.lessons')}</TableHead>
+                <TableHead className="w-[28%]">{t('courses.admin.columns.progress')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -57,7 +59,7 @@ export function Courses({ tenantId }: { tenantId: string }) {
               ) : rows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground text-center">
-                    Belum ada kursus.
+                    {t('courses.admin.none')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -67,28 +69,28 @@ export function Courses({ tenantId }: { tenantId: string }) {
                       <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: course.id }} className="font-medium hover:underline">
                         {course.title}
                       </Link>
-                      {!course.active && <Badge variant="outline" className="ml-2">Nonaktif</Badge>}
-                      {course.earns && <span className="text-muted-foreground block text-sm">Menghasilkan kredensial: {course.earns.name}</span>}
+                      {!course.active && <Badge variant="outline" className="ml-2">{t('credentialTypes.list.inactive')}</Badge>}
+                      {course.earns && <span className="text-muted-foreground block text-sm">{t('courses.admin.earns', { name: course.earns.name })}</span>}
                     </TableCell>
                     <TableCell>
-                      {course.published ? `v${course.published.version} terbit` : 'Belum terbit'}
+                      {course.published ? t('courses.admin.publishedV', { version: course.published.version }) : t('courses.admin.notPublished')}
                       {course.latest.status === 'DRAFT' && course.published && (
                         <span className="text-muted-foreground block text-sm">
-                          v{course.latest.version} {VERSION_STATUS_LABELS.DRAFT.toLowerCase()}
+                          {t('courses.admin.draftV', { version: course.latest.version, status: VERSION_STATUS_LABELS.DRAFT.toLowerCase() })}
                         </span>
                       )}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{course.lessonCount}</TableCell>
                     <TableCell>
                       {course.enrolments === 0 ? (
-                        <span className="text-muted-foreground">Belum ada peserta</span>
+                        <span className="text-muted-foreground">{t('courses.admin.noParticipants')}</span>
                       ) : (
                         <div className="flex items-center gap-3">
                           <div className="bg-muted h-4 flex-1">
                             <div className="bg-foreground/70 h-4" style={{ width: `${(course.completed / course.enrolments) * 100}%` }} />
                           </div>
                           <span className="whitespace-nowrap tabular-nums">
-                            {course.completed} dari {course.enrolments}
+                            {t('courses.admin.ofTotal', { done: course.completed, total: course.enrolments })}
                           </span>
                         </div>
                       )}
@@ -106,6 +108,7 @@ export function Courses({ tenantId }: { tenantId: string }) {
 }
 
 function NewCourse({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -124,7 +127,7 @@ function NewCourse({ tenantId }: { tenantId: string }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button>Kursus baru</Button>
+        <Button>{t('courses.admin.newCourse')}</Button>
       </DialogTrigger>
       <DialogContent>
         <form
@@ -135,7 +138,7 @@ function NewCourse({ tenantId }: { tenantId: string }) {
               { title: title.trim(), ...(description.trim() ? { description: description.trim() } : {}) },
               {
                 onSuccess: (version) => {
-                  toast.success('Kursus dibuat. Tambahkan pelajarannya.');
+                  toast.success(t('courses.admin.created'));
                   void navigate({ to: '/tenants/$tenantId/courses/$courseId', params: { tenantId, courseId: version.courseId } });
                 },
               },
@@ -143,20 +146,20 @@ function NewCourse({ tenantId }: { tenantId: string }) {
           }}
         >
           <DialogHeader>
-            <DialogTitle>Kursus baru</DialogTitle>
+            <DialogTitle>{t('courses.admin.newCourse')}</DialogTitle>
           </DialogHeader>
           <ErrorBox error={create.error} />
           <div className="grid gap-2">
-            <Label htmlFor="course-title">Judul</Label>
+            <Label htmlFor="course-title">{t('courses.admin.title')}</Label>
             <Input id="course-title" value={title} onChange={(e) => setTitle(e.target.value)} required minLength={2} maxLength={200} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="course-description">Deskripsi (opsional)</Label>
+            <Label htmlFor="course-description">{t('courses.admin.descriptionOptional')}</Label>
             <Textarea id="course-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
           </div>
           <DialogFooter>
             <Button type="submit" disabled={create.isPending || title.trim().length < 2}>
-              Buat kursus
+              {t('courses.admin.create')}
             </Button>
           </DialogFooter>
         </form>

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { t } from '@/i18n';
 import { api } from '@/lib/api';
 export { CATEGORY_LABELS } from '@/lib/credential-types';
 
@@ -14,9 +15,9 @@ export type CredentialCategory =
 export type PolicyStatus = 'SCHEDULED' | 'CURRENT' | 'SUPERSEDED';
 
 export const POLICY_STATUS_LABELS: Record<PolicyStatus, string> = {
-  SCHEDULED: 'Terjadwal',
-  CURRENT: 'Berlaku',
-  SUPERSEDED: 'Digantikan',
+  SCHEDULED: t('credentialTypes.policyStatuses.SCHEDULED'),
+  CURRENT: t('credentialTypes.policyStatuses.CURRENT'),
+  SUPERSEDED: t('credentialTypes.policyStatuses.SUPERSEDED'),
 };
 
 /** Backend `ValidityPolicy`: one version of the rule. `durationMonths` null means no expiry. */

@@ -1,0 +1,40 @@
+import type { Messages } from '../types';
+import type { assessments as idAssessments } from '../id/assessments';
+
+export const assessments: Messages<typeof idAssessments> = {
+  title: 'Practical assessment (VOC)',
+  history: 'Assessment history',
+  none: 'No assessments yet.',
+  passed: 'Passed',
+  notPassed: 'Not passed',
+  byAssessor: '{{when}} · assessor {{name}}',
+  toRedo: 'Needs to be redone:',
+  criticalSuffix: ' (critical)',
+  criticalBadge: 'Critical',
+  sign: {
+    passedToast: 'Passed. Credential recorded.',
+    failedToast: 'Not passed. See the items that need to be redone.',
+    notAuthorised: 'You are not authorised to assess yet. Ask the tenant admin to add you.',
+    heading: 'Assess a worker',
+    noChecklist: 'This credential has no checklist yet.',
+    note: 'Note',
+    notePlaceholder: 'Note: what was missing',
+    evidence: 'Evidence (photos, optional)',
+    workerSignature: 'Worker signature',
+    assessorSignature: 'Assessor signature',
+    save: 'Save result',
+    redo: 'Clear',
+  },
+  admin: {
+    checklist: 'Checklist',
+    items: 'Items (one per line; start with ! if critical)',
+    passMark: 'Pass mark (%)',
+    saveChecklist: 'Save checklist',
+    checklistSaved: 'Checklist saved.',
+    authorities: 'Assessor authorisations',
+    assessor: 'Assessor',
+    noAssessor: 'None yet (invite someone with the Assessor role)',
+    authorise: 'Authorise for the credential above',
+    revoke: 'Revoke',
+  },
+};

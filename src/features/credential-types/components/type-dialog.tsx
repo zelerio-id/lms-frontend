@@ -22,11 +22,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ApiError } from '@/lib/api';
 import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const schema = z.object({
-  name: z.string().trim().min(2, 'Nama minimal 2 karakter.').max(120, 'Nama maksimal 120 karakter.'),
-  category: z.string().min(1, 'Pilih kategori.'),
-  issuer: z.string().trim().max(120, 'Maksimal 120 karakter.'),
+  name: z.string().trim().min(2, t('credentialTypes.typeDialog.validation.nameMin')).max(120, t('credentialTypes.typeDialog.validation.nameMax')),
+  category: z.string().min(1, t('credentialTypes.typeDialog.validation.category')),
+  issuer: z.string().trim().max(120, t('credentialTypes.typeDialog.validation.max120')),
   needsVerification: z.boolean(),
   needsEndorsement: z.boolean(),
   employerBound: z.boolean(),
@@ -34,11 +36,7 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-const FLAGS = [
-  ['needsVerification', 'Butuh verifikasi', 'Kredensial yang diinput admin kontraktor berstatus menunggu sampai admin tenant memeriksanya.'],
-  ['needsEndorsement', 'Butuh pengesahan', 'Setelah diverifikasi, harus disahkan penyetuju sebelum berlaku.'],
-  ['employerBound', 'Terikat pemberi kerja', 'Hanya berlaku selama pemegangnya bekerja untuk organisasi yang mengurusnya, dan dicabut saat penempatan berakhir.'],
-] as const;
+const FLAGS = ['needsVerification', 'needsEndorsement', 'employerBound'] as const;
 
 /** Adds a Credential type (`type` absent) or changes one. The validity rule is a separate step, with versions. */
 export function TypeDialog({
@@ -52,6 +50,7 @@ export function TypeDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const create = useCreateCredentialType(tenantId);
   const update = useUpdateCredentialType(tenantId, type?.id ?? '');
@@ -101,7 +100,7 @@ export function TypeDialog({
         },
         {
           onSuccess: (created) => {
-            toast.success(`${created.name} ditambahkan. Atur masa berlakunya agar bisa dipakai.`);
+            toast.success(t('credentialTypes.typeDialog.added', { name: created.name }));
             onClose();
             void navigate({ to: '/tenants/$tenantId/credential-types/$typeId', params: { tenantId, typeId: created.id } });
           },
@@ -122,7 +121,7 @@ export function TypeDialog({
       },
       {
         onSuccess: () => {
-          toast.success('Jenis kredensial disimpan.');
+          toast.success(t('credentialTypes.typeDialog.saved'));
           onClose();
         },
         onError,
@@ -134,8 +133,8 @@ export function TypeDialog({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{type ? 'Ubah jenis kredensial' : 'Tambah jenis kredensial'}</DialogTitle>
-          <DialogDescription>Masa berlaku diatur terpisah, dengan versi.</DialogDescription>
+          <DialogTitle>{type ? t('credentialTypes.typeDialog.editTitle') : t('credentialTypes.typeDialog.addTitle')}</DialogTitle>
+          <DialogDescription>{t('credentialTypes.typeDialog.hint')}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(submit)} className="grid gap-4">
@@ -144,9 +143,9 @@ export function TypeDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nama</FormLabel>
+                  <FormLabel>{t('common.fields.name')}</FormLabel>
                   <FormControl>
-                    <Input autoFocus placeholder="SIO Forklift" {...field} />
+                    <Input autoFocus placeholder={t('credentialTypes.typeDialog.namePlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -157,11 +156,11 @@ export function TypeDialog({
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Kategori</FormLabel>
+                  <FormLabel>{t('credentialTypes.typeDialog.category')}</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Pilih kategori" />
+                        <SelectValue placeholder={t('credentialTypes.typeDialog.chooseCategory')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -181,15 +180,15 @@ export function TypeDialog({
               name="issuer"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Penerbit (opsional)</FormLabel>
+                  <FormLabel>{t('credentialTypes.typeDialog.issuer')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Mis. Kemnaker, BNSP" {...field} />
+                    <Input placeholder={t('credentialTypes.typeDialog.issuerPlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            {FLAGS.map(([name, label, help]) => (
+            {FLAGS.map((name) => (
               <FormField
                 key={name}
                 control={form.control}
@@ -198,9 +197,9 @@ export function TypeDialog({
                   <FormItem>
                     <label className="flex items-center gap-2 text-sm font-medium">
                       <input type="checkbox" checked={field.value} onChange={(event) => field.onChange(event.target.checked)} />
-                      {label}
+                      {t(`credentialTypes.typeDialog.flags.${name}.label`)}
                     </label>
-                    <FormDescription>{help}</FormDescription>
+                    <FormDescription>{t(`credentialTypes.typeDialog.flags.${name}.help`)}</FormDescription>
                   </FormItem>
                 )}
               />
@@ -210,20 +209,20 @@ export function TypeDialog({
               name="earnedByCourseId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Diperoleh lewat kursus (opsional)</FormLabel>
+                  <FormLabel>{t('credentialTypes.typeDialog.earnedByCourse')}</FormLabel>
                   <ChoiceSelect
-                    aria-label="Diperoleh lewat kursus"
+                    aria-label={t('credentialTypes.typeDialog.earnedByCourse')}
                     value={field.value}
                     onChange={field.onChange}
-                    emptyLabel="Tidak ada, hanya diinput dari dokumen"
+                    emptyLabel={t('credentialTypes.typeDialog.noCourse')}
                     options={(courses.data ?? []).map((course) => ({
                       value: course.id,
-                      label: course.earns && course.earns.id !== type?.id ? `${course.title} (sudah dipakai ${course.earns.name})` : course.title,
+                      label: course.earns && course.earns.id !== type?.id ? t('credentialTypes.typeDialog.courseTaken', { title: course.title, name: course.earns.name }) : course.title,
                       disabled: course.earns !== null && course.earns.id !== type?.id,
                     }))}
                   />
                   <FormDescription>
-                    Menyelesaikan kursus ini otomatis mencatat kredensialnya, tanpa pemeriksaan dokumen. Input manual dari dokumen tetap bisa.
+                    {t('credentialTypes.typeDialog.earnedHint')}
                   </FormDescription>
                 </FormItem>
               )}
@@ -231,10 +230,10 @@ export function TypeDialog({
             <ErrorBox error={serverError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={create.isPending || update.isPending}>
-                {create.isPending || update.isPending ? 'Menyimpan…' : 'Simpan'}
+                {create.isPending || update.isPending ? t('common.actions.saving') : t('common.actions.save')}
               </Button>
             </DialogFooter>
           </form>

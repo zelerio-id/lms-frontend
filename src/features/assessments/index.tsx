@@ -27,27 +27,29 @@ import { hasRoleIn } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { SignaturePad } from './signature-pad';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const when = (iso: string) => new Date(iso).toLocaleString(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Practical assessment (VOC): admins keep checklists and authorisations; assessors sign. */
 export function Assessments({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const isAssessor = hasRoleIn(user, tenantId, ['ASSESSOR']);
   const list = useAssessments(tenantId);
   return (
     <>
       <Header>
-        <h1 className="text-xl font-semibold">Asesmen praktik (VOC)</h1>
+        <h1 className="text-xl font-semibold">{t('assessments.title')}</h1>
       </Header>
       <Main>
         <div className="grid gap-8">
           {isAssessor && <SignForm tenantId={tenantId} />}
           {!isAssessor && <AdminPanels tenantId={tenantId} />}
           <section className="grid gap-2">
-            <h2 className="text-base font-semibold">Riwayat asesmen</h2>
+            <h2 className="text-base font-semibold">{t('assessments.history')}</h2>
             <ErrorBox error={list.error} />
-            {(list.data ?? []).length === 0 && <p className="text-muted-foreground text-sm">Belum ada asesmen.</p>}
+            {(list.data ?? []).length === 0 && <p className="text-muted-foreground text-sm">{t('assessments.none')}</p>}
             <ul className="grid gap-2">
               {(list.data ?? []).map((a) => (
                 <Row key={a.id} a={a} />
@@ -61,25 +63,26 @@ export function Assessments({ tenantId }: { tenantId: string }) {
 }
 
 function Row({ a }: { a: Assessment }) {
+  const { t } = useTranslation();
   return (
     <li className="border-2 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>
           {a.person.name} <span className="text-muted-foreground text-sm">{a.person.workerId}</span> · {a.credentialType.name} · {a.site.name}
         </span>
-        <Badge variant={a.outcome === 'PASSED' ? 'outline' : 'destructive'}>{a.outcome === 'PASSED' ? 'Lulus' : 'Belum lulus'}</Badge>
+        <Badge variant={a.outcome === 'PASSED' ? 'outline' : 'destructive'}>{a.outcome === 'PASSED' ? t('assessments.passed') : t('assessments.notPassed')}</Badge>
       </div>
       <p className="text-muted-foreground text-sm">
-        {when(a.assessedAt)} · asesor {a.assessor.name}
+        {t('assessments.byAssessor', { when: when(a.assessedAt), name: a.assessor.name })}
       </p>
       {a.toRedo.length > 0 && (
         <div className="mt-2">
-          <p className="font-medium">Perlu diulang:</p>
+          <p className="font-medium">{t('assessments.toRedo')}</p>
           <ul className="list-disc pl-5">
             {a.toRedo.map((r) => (
               <li key={r.text}>
                 {r.text}
-                {r.critical && ' (kritis)'}
+                {r.critical && t('assessments.criticalSuffix')}
                 {r.comment && <span className="text-muted-foreground"> — {r.comment}</span>}
               </li>
             ))}
@@ -91,6 +94,7 @@ function Row({ a }: { a: Assessment }) {
 }
 
 function SignForm({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const auths = useAuthorisations(tenantId);
   const sites = useMasterData(tenantId, 'sites');
   const upload = useUploadAttachment(tenantId);
@@ -130,7 +134,7 @@ function SignForm({ tenantId }: { tenantId: string }) {
         assessorSignatureId: a.id,
         evidenceIds: files.map((f) => f.id),
       });
-      toast.success(result.outcome === 'PASSED' ? 'Lulus. Kredensial dicatat.' : 'Belum lulus. Lihat butir yang perlu diulang.');
+      toast.success(result.outcome === 'PASSED' ? t('assessments.sign.passedToast') : t('assessments.sign.failedToast'));
       setWorkerId('');
       setMarks({});
       setEvidence([]);
@@ -143,26 +147,26 @@ function SignForm({ tenantId }: { tenantId: string }) {
   };
 
   if (auths.isSuccess && authorised.length === 0) {
-    return <p className="text-muted-foreground text-sm">Anda belum diberi wewenang menilai. Minta admin tenant menambahkannya.</p>;
+    return <p className="text-muted-foreground text-sm">{t('assessments.sign.notAuthorised')}</p>;
   }
   return (
     <form onSubmit={submit} className="grid max-w-2xl gap-4 border-2 p-4">
-      <h2 className="text-base font-semibold">Nilai pekerja</h2>
+      <h2 className="text-base font-semibold">{t('assessments.sign.heading')}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1">
-          <Label htmlFor="as-worker">ID pekerja</Label>
+          <Label htmlFor="as-worker">{t('common.fields.workerId')}</Label>
           <Input id="as-worker" required value={workerId} onChange={(e) => setWorkerId(e.target.value)} />
         </div>
         <div className="grid gap-1">
-          <Label htmlFor="as-type">Kredensial</Label>
-          <ChoiceSelect id="as-type" value={activeType} onChange={setTypeId} options={types.map((t) => ({ value: t.id, label: t.name }))} />
+          <Label htmlFor="as-type">{t('common.fields.credential')}</Label>
+          <ChoiceSelect id="as-type" value={activeType} onChange={setTypeId} options={types.map((type) => ({ value: type.id, label: type.name }))} />
         </div>
         <div className="grid gap-1">
-          <Label htmlFor="as-site">Site</Label>
+          <Label htmlFor="as-site">{t('common.fields.site')}</Label>
           <ChoiceSelect id="as-site" value={activeSite} onChange={setSiteId} options={allowedSites.map((s) => ({ value: s.id, label: s.name }))} />
         </div>
       </div>
-      {template.isSuccess && template.data === null && <p className="text-muted-foreground text-sm">Kredensial ini belum punya daftar periksa.</p>}
+      {template.isSuccess && template.data === null && <p className="text-muted-foreground text-sm">{t('assessments.sign.noChecklist')}</p>}
       <ul className="grid gap-3">
         {items.map((item, i) => (
           <li key={item.text} className="grid gap-1 border-2 p-3">
@@ -170,25 +174,25 @@ function SignForm({ tenantId }: { tenantId: string }) {
               <input type="checkbox" className="size-5" checked={markOf(i).passed} onChange={(e) => setMarks({ ...marks, [i]: { ...markOf(i), passed: e.target.checked } })} />
               <span>
                 {item.text}
-                {item.critical && <Badge variant="outline" className="ml-2">Kritis</Badge>}
+                {item.critical && <Badge variant="outline" className="ml-2">{t('assessments.criticalBadge')}</Badge>}
               </span>
             </label>
             {!markOf(i).passed && (
-              <Input aria-label="Catatan" placeholder="Catatan: apa yang kurang" value={markOf(i).comment} onChange={(e) => setMarks({ ...marks, [i]: { ...markOf(i), comment: e.target.value } })} />
+              <Input aria-label={t('assessments.sign.note')} placeholder={t('assessments.sign.notePlaceholder')} value={markOf(i).comment} onChange={(e) => setMarks({ ...marks, [i]: { ...markOf(i), comment: e.target.value } })} />
             )}
           </li>
         ))}
       </ul>
       <div className="grid gap-1">
-        <Label htmlFor="as-evidence">Bukti (foto, opsional)</Label>
+        <Label htmlFor="as-evidence">{t('assessments.sign.evidence')}</Label>
         <Input id="as-evidence" type="file" accept="image/*,application/pdf" multiple onChange={(e) => setEvidence([...(e.target.files ?? [])].slice(0, 10))} />
       </div>
-      <SignaturePad key={`w${padKey}`} label="Tanda tangan pekerja" onChange={setWorkerSig} />
-      <SignaturePad key={`a${padKey}`} label="Tanda tangan asesor" onChange={setAssessorSig} />
+      <SignaturePad key={`w${padKey}`} label={t('assessments.sign.workerSignature')} onChange={setWorkerSig} />
+      <SignaturePad key={`a${padKey}`} label={t('assessments.sign.assessorSignature')} onChange={setAssessorSig} />
       <ErrorBox error={upload.error ?? sign.error} />
       <div>
         <Button type="submit" disabled={sign.isPending || upload.isPending || !workerSig || !assessorSig || items.length === 0}>
-          Simpan hasil
+          {t('assessments.sign.save')}
         </Button>
       </div>
     </form>
@@ -196,6 +200,7 @@ function SignForm({ tenantId }: { tenantId: string }) {
 }
 
 function AdminPanels({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const types = useCredentialTypes(tenantId);
   const access = useRoleAssignments(tenantId, 1);
   const sites = useMasterData(tenantId, 'sites');
@@ -204,7 +209,7 @@ function AdminPanels({ tenantId }: { tenantId: string }) {
   const deauthorise = useDeauthorise(tenantId);
   const setTemplate = useSetTemplate(tenantId);
   const [typeId, setTypeId] = useState('');
-  const activeType = typeId || (types.data ?? []).find((t) => t.category === 'VOC')?.id || types.data?.[0]?.id || '';
+  const activeType = typeId || (types.data ?? []).find((type) => type.category === 'VOC')?.id || types.data?.[0]?.id || '';
   const template = useTemplate(tenantId, activeType);
   const [draft, setDraft] = useState<{ key: string; text: string; passMark: string } | null>(null);
   const key = `${activeType}:${template.data ? template.dataUpdatedAt : 'none'}`;
@@ -221,65 +226,65 @@ function AdminPanels({ tenantId }: { tenantId: string }) {
       .map((l) => l.trim())
       .filter(Boolean)
       .map((l) => (l.startsWith('!') ? { text: l.slice(1).trim(), critical: true } : { text: l, critical: false }));
-    setTemplate.mutate({ typeId: activeType, items, passMark: Number(passMark) }, { onSuccess: () => toast.success('Daftar periksa disimpan.') });
+    setTemplate.mutate({ typeId: activeType, items, passMark: Number(passMark) }, { onSuccess: () => toast.success(t('assessments.admin.checklistSaved')) });
   };
 
   return (
     <>
       <section className="grid max-w-2xl gap-3">
-        <h2 className="text-base font-semibold">Daftar periksa</h2>
+        <h2 className="text-base font-semibold">{t('assessments.admin.checklist')}</h2>
         <form onSubmit={save} className="grid gap-3 border-2 p-4">
           <div className="grid gap-1">
-            <Label htmlFor="tpl-type">Kredensial</Label>
-            <ChoiceSelect id="tpl-type" value={activeType} onChange={setTypeId} options={(types.data ?? []).map((t) => ({ value: t.id, label: t.name }))} />
+            <Label htmlFor="tpl-type">{t('common.fields.credential')}</Label>
+            <ChoiceSelect id="tpl-type" value={activeType} onChange={setTypeId} options={(types.data ?? []).map((type) => ({ value: type.id, label: type.name }))} />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="tpl-items">Butir (satu per baris; awali dengan ! bila kritis)</Label>
+            <Label htmlFor="tpl-items">{t('assessments.admin.items')}</Label>
             <textarea id="tpl-items" rows={6} className="border-input bg-background border-2 p-2 text-sm" value={text} onChange={(e) => setDraft({ key, text: e.target.value, passMark })} />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="tpl-mark">Nilai lulus (%)</Label>
+            <Label htmlFor="tpl-mark">{t('assessments.admin.passMark')}</Label>
             <Input id="tpl-mark" type="number" min={1} max={100} className="w-28" value={passMark} onChange={(e) => setDraft({ key, text, passMark: e.target.value })} />
           </div>
           <ErrorBox error={setTemplate.error} />
           <div>
             <Button type="submit" disabled={setTemplate.isPending || !activeType}>
-              Simpan daftar periksa
+              {t('assessments.admin.saveChecklist')}
             </Button>
           </div>
         </form>
       </section>
       <section className="grid max-w-2xl gap-3">
-        <h2 className="text-base font-semibold">Wewenang asesor</h2>
+        <h2 className="text-base font-semibold">{t('assessments.admin.authorities')}</h2>
         <div className="flex flex-wrap items-end gap-2">
           <div className="grid gap-1">
-            <Label htmlFor="au-who">Asesor</Label>
+            <Label htmlFor="au-who">{t('assessments.admin.assessor')}</Label>
             <ChoiceSelect
               id="au-who"
               value={who || assessors[0]?.user.id || ''}
               onChange={setWho}
               disabled={assessors.length === 0}
-              placeholder="Belum ada (undang dengan peran Asesor)"
+              placeholder={t('assessments.admin.noAssessor')}
               options={assessors.map((r) => ({ value: r.user.id, label: r.user.name ?? r.user.email }))}
             />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="au-site">Site</Label>
-            <ChoiceSelect id="au-site" value={site} onChange={setSite} emptyLabel="Semua Site" options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
+            <Label htmlFor="au-site">{t('common.fields.site')}</Label>
+            <ChoiceSelect id="au-site" value={site} onChange={setSite} emptyLabel={t('courses.admin.rules.allSites')} options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
           </div>
           <Button
             disabled={authorise.isPending || !(who || assessors[0]?.user.id)}
             onClick={() => authorise.mutate({ userId: who || assessors[0]!.user.id, credentialTypeId: activeType, ...(site ? { siteId: site } : {}) })}
           >
-            Beri wewenang untuk kredensial di atas
+            {t('assessments.admin.authorise')}
           </Button>
         </div>
         <ErrorBox error={authorise.error ?? deauthorise.error ?? auths.error} />
         <ul className="grid gap-1 text-sm">
           {(auths.data ?? []).map((a) => (
             <li key={a.id} className="flex items-center justify-between gap-2 border-2 px-3 py-2">
-              <span>{a.assessor.name} · {a.credentialType.name} · {a.site?.name ?? 'Semua Site'}</span>
-              <Button size="sm" variant="ghost" onClick={() => deauthorise.mutate(a.id)}>Cabut</Button>
+              <span>{a.assessor.name} · {a.credentialType.name} · {a.site?.name ?? t('courses.admin.rules.allSites')}</span>
+              <Button size="sm" variant="ghost" onClick={() => deauthorise.mutate(a.id)}>{t('assessments.admin.revoke')}</Button>
             </li>
           ))}
         </ul>

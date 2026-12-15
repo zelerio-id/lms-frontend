@@ -14,9 +14,11 @@ import { categoryLabel, durationText, remindersText } from '@/lib/credential-typ
 import { FlagBadges } from './components/flag-badges';
 import { PolicyDialog } from './components/policy-dialog';
 import { TypeDialog } from './components/type-dialog';
+import { useTranslation } from 'react-i18next';
 
 /** One Credential type and the full history of its Validity policy versions. */
 export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; typeId: string }) {
+  const { t } = useTranslation();
   const query = useCredentialType(tenantId, typeId);
   const update = useUpdateCredentialType(tenantId, typeId);
   const [editing, setEditing] = useState(false);
@@ -26,7 +28,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Jenis kredensial</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.credentialTypes')}</h1>
       </Header>
       <Main>
         <Link
@@ -35,7 +37,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
           className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          Jenis kredensial
+          {t('nav.pages.credentialTypes')}
         </Link>
         <ErrorBox error={query.error ?? update.error} />
         {query.isPending && <Skeleton className="h-24 w-full" />}
@@ -50,13 +52,13 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <FlagBadges {...type} />
-                  {!type.active && <Badge variant="outline">Nonaktif</Badge>}
+                  {!type.active && <Badge variant="outline">{t('credentialTypes.list.inactive')}</Badge>}
                 </div>
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
                   <Pencil />
-                  Ubah
+                  {t('credentialTypes.detail.edit')}
                 </Button>
                 <Button
                   size="sm"
@@ -65,27 +67,27 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
                   onClick={() =>
                     update.mutate(
                       { active: !type.active },
-                      { onSuccess: () => toast.success(type.active ? 'Dinonaktifkan.' : 'Diaktifkan.') },
+                      { onSuccess: () => toast.success(type.active ? t('credentialTypes.detail.deactivated') : t('credentialTypes.detail.activated')) },
                     )
                   }
                 >
-                  {type.active ? 'Nonaktifkan' : 'Aktifkan'}
+                  {type.active ? t('credentialTypes.detail.deactivate') : t('credentialTypes.detail.activate')}
                 </Button>
               </div>
             </div>
 
             {!type.currentPolicy && (
               <div className="border-destructive/50 bg-destructive/10 mb-4 border-2 p-3 text-sm">
-                Jenis ini belum punya aturan masa berlaku yang berlaku, jadi belum bisa dipakai.
+                {t('credentialTypes.detail.noPolicyWarning')}
               </div>
             )}
 
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold">Riwayat aturan masa berlaku</h3>
+              <h3 className="text-lg font-semibold">{t('credentialTypes.detail.history')}</h3>
               {type.active && (
                 <Button size="sm" onClick={() => setAdding(true)}>
                   <Plus />
-                  {type.policies.length ? 'Versi baru' : 'Atur masa berlaku'}
+                  {type.policies.length ? t('credentialTypes.detail.newVersion') : t('credentialTypes.detail.setPolicy')}
                 </Button>
               )}
             </div>
@@ -93,20 +95,20 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Versi</TableHead>
-                    <TableHead>Berlaku mulai</TableHead>
-                    <TableHead>Masa berlaku</TableHead>
-                    <TableHead>Pengingat</TableHead>
-                    <TableHead>Tenggang</TableHead>
-                    <TableHead>Regulasi</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t('credentialTypes.detail.columns.version')}</TableHead>
+                    <TableHead>{t('credentialTypes.detail.columns.effective')}</TableHead>
+                    <TableHead>{t('credentialTypes.detail.columns.validity')}</TableHead>
+                    <TableHead>{t('credentialTypes.detail.columns.reminders')}</TableHead>
+                    <TableHead>{t('credentialTypes.detail.columns.grace')}</TableHead>
+                    <TableHead>{t('credentialTypes.detail.columns.regulation')}</TableHead>
+                    <TableHead>{t('common.fields.status')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {type.policies.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={7} className="text-muted-foreground h-20 text-center">
-                        Belum ada versi.
+                        {t('credentialTypes.detail.noVersions')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -116,7 +118,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
                       <TableCell>{policy.effectiveDate}</TableCell>
                       <TableCell>{durationText(policy.durationMonths)}</TableCell>
                       <TableCell className="whitespace-normal">{remindersText(policy.reminderDays)}</TableCell>
-                      <TableCell>{policy.graceDays} hari</TableCell>
+                      <TableCell>{t('credentialTypes.detail.graceDays', { count: policy.graceDays })}</TableCell>
                       <TableCell className="max-w-48 break-words whitespace-normal">{policy.regulationReference ?? '–'}</TableCell>
                       <TableCell>
                         <Badge variant={policy.status === 'CURRENT' ? 'secondary' : 'outline'}>
@@ -129,7 +131,7 @@ export function CredentialTypeDetail({ tenantId, typeId }: { tenantId: string; t
               </Table>
             </div>
             <p className="text-muted-foreground mt-2 text-sm">
-              Versi lama tidak pernah berubah: kredensial yang terbit di bawahnya tetap memakai aturannya.
+              {t('credentialTypes.detail.immutable')}
             </p>
             <TypeDialog tenantId={tenantId} type={type} open={editing} onClose={() => setEditing(false)} />
             <PolicyDialog tenantId={tenantId} type={type} open={adding} onClose={() => setAdding(false)} />

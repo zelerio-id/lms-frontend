@@ -28,12 +28,20 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { canViewTenant } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
-const OUTCOME_LABELS: Record<ClassOutcome, string> = { ENROLLED: 'Terdaftar', ATTENDED: 'Hadir', PASSED: 'Lulus', FAILED: 'Tidak lulus' };
+const OUTCOME_LABELS: Record<ClassOutcome, string> = {
+  ENROLLED: t('classes.outcomes.ENROLLED'),
+  ATTENDED: t('classes.outcomes.ATTENDED'),
+  PASSED: t('classes.outcomes.PASSED'),
+  FAILED: t('classes.outcomes.FAILED'),
+};
 const when = (iso: string) => new Date(iso).toLocaleString(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Classroom sessions: admins schedule and enrol; the instructor takes attendance and records who passed. */
 export function Classes({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const isAdmin = canViewTenant(user, tenantId);
   const list = useClasses(tenantId);
@@ -44,42 +52,42 @@ export function Classes({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header>
-        <h1 className="text-xl font-semibold">Kelas tatap muka</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.classes')}</h1>
       </Header>
       <Main>
         <p className="text-muted-foreground mb-4 max-w-2xl text-sm">
-          Kehadiran diambil dengan memindai kartu QR pekerja, atau dengan ID pekerja. Hanya yang dinyatakan lulus yang mendapat kredensial.
+          {t('classes.description')}
         </p>
         {isAdmin && <NewClass tenantId={tenantId} />}
         <ErrorBox error={list.error ?? cancel.error} />
         <ul className="mt-4 grid gap-2">
           {list.isLoading && <Skeleton className="h-16 w-full" />}
-          {!list.isLoading && rows.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">Belum ada kelas.</li>}
+          {!list.isLoading && rows.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">{t('classes.none')}</li>}
           {rows.map((c) => (
             <li key={c.id} className="grid gap-2 border-2 p-3 text-sm">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">
                     {c.title}
-                    {c.cancelledAt && <Badge variant="outline" className="ml-2">Dibatalkan</Badge>}
+                    {c.cancelledAt && <Badge variant="outline" className="ml-2">{t('classes.cancelled')}</Badge>}
                   </p>
                   <p className="text-muted-foreground text-sm">
                     {c.site.name}
-                    {c.credentialType && ` · memberi ${c.credentialType.name}`}
+                    {c.credentialType && t('classes.grants', { name: c.credentialType.name })}
                   </p>
                 </div>
                 <p className="text-muted-foreground text-sm">{when(c.startsAt)}</p>
               </div>
               <p className="text-muted-foreground text-sm">
-                Oleh {c.instructor.name} · {c.enrolled}/{c.capacity} peserta · hadir {c.attended} · lulus {c.passed}
+                {t('classes.summary', { instructor: c.instructor.name, enrolled: c.enrolled, capacity: c.capacity, attended: c.attended, passed: c.passed })}
               </p>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" onClick={() => setOpenId(openId === c.id ? null : c.id)}>
-                  {openId === c.id ? 'Tutup' : 'Buka'}
+                  {openId === c.id ? t('classes.close') : t('classes.open')}
                 </Button>
                 {isAdmin && !c.cancelledAt && (
                   <Button size="sm" variant="ghost" onClick={() => cancel.mutate(c.id)}>
-                    Batalkan
+                    {t('classes.cancel')}
                   </Button>
                 )}
               </div>
@@ -93,6 +101,7 @@ export function Classes({ tenantId }: { tenantId: string }) {
 }
 
 function NewClass({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const sites = useMasterData(tenantId, 'sites');
   const types = useCredentialTypes(tenantId);
   const access = useRoleAssignments(tenantId, 1);
@@ -110,21 +119,21 @@ function NewClass({ tenantId }: { tenantId: string }) {
         capacity: Number(form.capacity),
         ...(form.typeId ? { credentialTypeId: form.typeId } : {}),
       },
-      { onSuccess: () => { toast.success('Kelas dijadwalkan.'); setForm({ ...form, title: '' }); } },
+      { onSuccess: () => { toast.success(t('classes.scheduled')); setForm({ ...form, title: '' }); } },
     );
   };
   return (
     <form onSubmit={submit} className="grid max-w-3xl gap-3 border-2 p-4 sm:grid-cols-2">
       <div className="grid gap-1">
-        <Label htmlFor="class-title">Judul kelas</Label>
+        <Label htmlFor="class-title">{t('classes.title')}</Label>
         <Input id="class-title" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
       </div>
       <div className="grid gap-1">
-        <Label htmlFor="class-start">Waktu mulai</Label>
+        <Label htmlFor="class-start">{t('classes.startsAt')}</Label>
         <Input id="class-start" type="datetime-local" required value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
       </div>
       <div className="grid gap-1">
-        <Label htmlFor="class-site">Site</Label>
+        <Label htmlFor="class-site">{t('common.fields.site')}</Label>
         <ChoiceSelect
           id="class-site"
           value={form.siteId || (sites.data ?? []).find((s) => s.active)?.id || ''}
@@ -133,39 +142,39 @@ function NewClass({ tenantId }: { tenantId: string }) {
         />
       </div>
       <div className="grid gap-1">
-        <Label htmlFor="class-instructor">Instruktur</Label>
+        <Label htmlFor="class-instructor">{t('classes.instructor')}</Label>
         <ChoiceSelect
           id="class-instructor"
           value={form.instructorId || instructors[0]?.user.id || ''}
           onChange={(instructorId) => setForm({ ...form, instructorId })}
           disabled={instructors.length === 0}
-          placeholder="Belum ada instruktur (undang dengan peran Instruktur)"
+          placeholder={t('classes.noInstructorPlaceholder')}
           options={instructors.map((r) => ({ value: r.user.id, label: r.user.name ?? r.user.email }))}
         />
       </div>
       <div className="grid gap-1">
-        <Label htmlFor="class-cap">Kapasitas</Label>
+        <Label htmlFor="class-cap">{t('classes.capacity')}</Label>
         <Input id="class-cap" type="number" min={1} max={1000} required value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} />
       </div>
       <div className="grid gap-1">
-        <Label htmlFor="class-type">Kredensial bagi yang lulus</Label>
+        <Label htmlFor="class-type">{t('classes.credentialOnPass')}</Label>
         <ChoiceSelect
           id="class-type"
           value={form.typeId}
           onChange={(typeId) => setForm({ ...form, typeId })}
-          emptyLabel="Tidak ada"
-          options={(types.data ?? []).filter((t) => t.active).map((t) => ({ value: t.id, label: t.name }))}
+          emptyLabel={t('classes.noCredential')}
+          options={(types.data ?? []).filter((type) => type.active).map((type) => ({ value: type.id, label: type.name }))}
         />
       </div>
       <div className="sm:col-span-2">
         <ErrorBox error={create.error} />
         {instructors.length === 0 && !access.isLoading && (
           <p className="text-muted-foreground mb-2 text-sm">
-            Belum ada instruktur. Undang pengguna dengan peran Instruktur dari halaman tenant (Undangan), lalu kembali ke sini.
+            {t('classes.noInstructorHint')}
           </p>
         )}
         <Button type="submit" disabled={create.isPending || instructors.length === 0}>
-          Jadwalkan kelas
+          {t('classes.schedule')}
         </Button>
       </div>
     </form>
@@ -173,6 +182,7 @@ function NewClass({ tenantId }: { tenantId: string }) {
 }
 
 function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: string; isAdmin: boolean }) {
+  const { t } = useTranslation();
   const detail = useClass(tenantId, classId);
   const attend = useAttend(tenantId, classId);
   const decide = useDecide(tenantId, classId);
@@ -207,34 +217,34 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
           {data.title}: {when(data.startsAt)}
         </h2>
         <Button size="sm" variant="outline" disabled={sheet.isPending} onClick={() => sheet.mutate(classId)}>
-          Unduh daftar hadir (PDF)
+          {t('classes.downloadSheet')}
         </Button>
       </div>
       <ErrorBox error={attend.error ?? decide.error ?? enrol.error ?? gaps.error ?? sheet.error} />
       {open && (
         <form onSubmit={submitScan} className="flex flex-wrap items-end gap-2">
           <div className="grid gap-1">
-            <Label htmlFor="scan">Hadir: pindai QR atau ketik ID pekerja</Label>
+            <Label htmlFor="scan">{t('classes.scanLabel')}</Label>
             <Input id="scan" autoFocus className="w-72" value={scan} onChange={(e) => setScan(e.target.value)} />
           </div>
           <Button type="submit" disabled={attend.isPending}>
-            Catat hadir
+            {t('classes.recordAttendance')}
           </Button>
         </form>
       )}
       {open && isAdmin && (
         <div className="grid gap-2 border-2 p-3">
-          <p className="text-sm font-medium">Tambah peserta</p>
+          <p className="text-sm font-medium">{t('classes.addParticipants')}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Input aria-label="Cari pekerja" placeholder="Cari nama atau ID" className="w-64" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input aria-label={t('classes.searchWorker')} placeholder={t('classes.searchPlaceholder')} className="w-64" value={q} onChange={(e) => setQ(e.target.value)} />
             {data.credentialType && (
               <Button
                 size="sm"
                 variant="secondary"
                 disabled={gaps.isPending}
-                onClick={() => gaps.mutate(undefined, { onSuccess: (r) => toast.success(`${r.enrolled} didaftarkan, ${r.skipped} tidak muat.`) })}
+                onClick={() => gaps.mutate(undefined, { onSuccess: (r) => toast.success(t('classes.enrolled', { enrolled: r.enrolled, skipped: r.skipped })) })}
               >
-                Daftarkan yang belum punya {data.credentialType.name}
+                {t('classes.enrolMissing', { name: data.credentialType.name })}
               </Button>
             )}
           </div>
@@ -244,7 +254,7 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
                 <li key={p.id} className="flex items-center justify-between gap-2">
                   <span>{p.name} <span className="text-muted-foreground text-sm">{p.workerId}</span></span>
                   <Button size="sm" variant="ghost" disabled={enrol.isPending} onClick={() => enrol.mutate([p.id])}>
-                    Tambah
+                    {t('classes.add')}
                   </Button>
                 </li>
               ))}
@@ -253,7 +263,7 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
         </div>
       )}
       <ul className="grid gap-2">
-        {data.roster.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">Belum ada peserta.</li>}
+        {data.roster.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">{t('classes.noParticipants')}</li>}
         {data.roster.map((r) => (
           <li key={r.person.id} className="flex flex-wrap items-center justify-between gap-2 border-2 p-3 text-sm">
             <div>
@@ -262,16 +272,16 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
               </p>
               <p className="text-muted-foreground text-sm">
                 {r.organisation.name} · {OUTCOME_LABELS[r.outcome]}
-                {r.attendedVia && ` (via ${r.attendedVia === 'QR' ? 'QR' : 'ID pekerja'})`}
+                {r.attendedVia && t('classes.via', { how: r.attendedVia === 'QR' ? t('classes.viaQr') : t('classes.viaWorkerId') })}
               </p>
             </div>
             {open && r.outcome === 'ATTENDED' && (
               <div className="flex gap-1">
                 <Button size="sm" onClick={() => decide.mutate({ personId: r.person.id, outcome: 'PASSED' })}>
-                  Lulus
+                  {t('classes.pass')}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => decide.mutate({ personId: r.person.id, outcome: 'FAILED' })}>
-                  Tidak lulus
+                  {t('classes.fail')}
                 </Button>
               </div>
             )}

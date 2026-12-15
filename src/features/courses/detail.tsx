@@ -40,6 +40,7 @@ import { LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, VERSION_ST
 import { formatDay } from '@/lib/credentials';
 import { useSession } from '@/lib/use-session';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const jakartaDay = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'Asia/Jakarta' });
 
@@ -49,6 +50,7 @@ const typeIcon: Record<LessonType, typeof Type> = { TEXT: Type, PDF: FileText, V
 export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseId: string }) {
   const user = useSession()?.user;
   const canManage = canManageCourses(user, tenantId);
+  const { t } = useTranslation();
   const course = useCourse(tenantId, courseId);
   const [chosen, setChosen] = useState<string | null>(null);
   const versions = course.data?.versions ?? [];
@@ -62,7 +64,7 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
   return (
     <>
       <Header>
-        <h1 className="text-xl font-semibold">{version.data?.title ?? 'Kursus'}</h1>
+        <h1 className="text-xl font-semibold">{version.data?.title ?? t('nav.pages.courses')}</h1>
       </Header>
       <Main>
         <ErrorBox error={course.error ?? version.error ?? setActive.error ?? start.error} />
@@ -72,7 +74,7 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {versions.map((v) => (
                 <Button key={v.id} size="sm" variant={v.id === selectedId ? 'default' : 'outline'} onClick={() => setChosen(v.id)}>
-                  v{v.version} · {VERSION_STATUS_LABELS[v.status]}
+                  {t('courses.admin.versionLabel', { version: v.version, status: VERSION_STATUS_LABELS[v.status] })}
                 </Button>
               ))}
               {canManage && latest?.status === 'PUBLISHED' && (
@@ -84,20 +86,20 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
                     start.mutate(undefined, {
                       onSuccess: (draft) => {
                         setChosen(draft.id);
-                        toast.success(`Draf v${draft.version} dibuat dari versi sebelumnya.`);
+                        toast.success(t('courses.admin.draftCreated', { version: draft.version }));
                       },
                     })
                   }
                 >
-                  Buat versi berikutnya
+                  {t('courses.admin.nextVersion')}
                 </Button>
               )}
               {canManage && (
                 <Button size="sm" variant="ghost" disabled={setActive.isPending} onClick={() => setActive.mutate(!course.data.active)}>
-                  {course.data.active ? 'Nonaktifkan kursus' : 'Aktifkan kursus'}
+                  {course.data.active ? t('courses.admin.deactivateCourse') : t('courses.admin.activateCourse')}
                 </Button>
               )}
-              {!course.data.active && <Badge variant="outline">Nonaktif</Badge>}
+              {!course.data.active && <Badge variant="outline">{t('credentialTypes.list.inactive')}</Badge>}
             </div>
             {version.data && <VersionPanel tenantId={tenantId} courseId={courseId} version={version.data} canManage={canManage} active={course.data.active} />}
             {canManage && <RulesPanel key={JSON.stringify([course.data.prerequisites, course.data.targets, course.data.visitorBriefing, course.data.selfEnrolment])} tenantId={tenantId} course={course.data} />}
@@ -110,6 +112,7 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
 }
 
 function VersionPanel({ tenantId, courseId, version, canManage, active }: { tenantId: string; courseId: string; version: CourseVersion; canManage: boolean; active: boolean }) {
+  const { t } = useTranslation();
   const draft = version.status === 'DRAFT';
   const publish = usePublishVersion(tenantId, courseId, version.id);
   const reorder = useReorderLessons(tenantId, courseId, version.id);
@@ -123,34 +126,34 @@ function VersionPanel({ tenantId, courseId, version, canManage, active }: { tena
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold">
-            Versi {version.version} <Badge variant={draft ? 'secondary' : 'outline'}>{VERSION_STATUS_LABELS[version.status]}</Badge>
+            {t('courses.admin.versionTitle', { version: version.version })} <Badge variant={draft ? 'secondary' : 'outline'}>{VERSION_STATUS_LABELS[version.status]}</Badge>
           </h2>
-          {version.publishedAt && <p className="text-muted-foreground text-sm">Terbit {jakartaDay.format(new Date(version.publishedAt))}. Versi ini tidak bisa diubah.</p>}
+          {version.publishedAt && <p className="text-muted-foreground text-sm">{t('courses.admin.publishedOn', { date: jakartaDay.format(new Date(version.publishedAt)) })}</p>}
           {version.description && <p className="text-muted-foreground mt-1 max-w-2xl text-sm">{version.description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {canManage && draft && <VersionDetails tenantId={tenantId} courseId={courseId} version={version} />}
-          {canManage && draft && <Button size="sm" onClick={() => setEditing('new')}>Tambah pelajaran</Button>}
+          {canManage && draft && <Button size="sm" onClick={() => setEditing('new')}>{t('courses.admin.addLesson')}</Button>}
           {canManage && draft && (
             <Button
               size="sm"
               variant="default"
               disabled={publish.isPending || version.lessons.length === 0}
-              onClick={() => publish.mutate(undefined, { onSuccess: () => toast.success('Versi diterbitkan.') })}
+              onClick={() => publish.mutate(undefined, { onSuccess: () => toast.success(t('courses.admin.published')) })}
             >
-              Terbitkan
+              {t('courses.admin.publish')}
             </Button>
           )}
           {!draft && active && (
             <Button size="sm" onClick={() => setAssigning(true)}>
-              Tugaskan ke pekerja
+              {t('courses.admin.assignToWorkers')}
             </Button>
           )}
         </div>
       </div>
       <ErrorBox error={publish.error ?? reorder.error ?? remove.error} />
       {version.lessons.length === 0 ? (
-        <p className="text-muted-foreground border-2 p-4 text-sm">Belum ada pelajaran.</p>
+        <p className="text-muted-foreground border-2 p-4 text-sm">{t('courses.admin.noLessons')}</p>
       ) : (
         <ol className="grid gap-2">
           {version.lessons.map((lesson, index) => {
@@ -164,21 +167,21 @@ function VersionPanel({ tenantId, courseId, version, canManage, active }: { tena
                   <p className="text-muted-foreground text-sm">
                     {LESSON_TYPE_LABELS[lesson.type]}
                     {lesson.attachment && ` · ${lesson.attachment.name} · ${formatBytes(lesson.attachment.sizeBytes)}`}
-                    {lesson.type === 'TEXT' && lesson.body && ` · ${lesson.body.length} karakter`}
+                    {lesson.type === 'TEXT' && lesson.body && ` · ${t('courses.admin.characters', { count: lesson.body.length })}`}
                   </p>
                 </div>
                 {canManage && draft && (
                   <div className="flex gap-1">
-                    <Button size="icon" variant="ghost" aria-label="Naikkan" disabled={index === 0 || reorder.isPending} onClick={() => reorder.mutate(moved(ids, index, -1))}>
+                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.up')} disabled={index === 0 || reorder.isPending} onClick={() => reorder.mutate(moved(ids, index, -1))}>
                       <ArrowUp className="size-4" />
                     </Button>
-                    <Button size="icon" variant="ghost" aria-label="Turunkan" disabled={index === ids.length - 1 || reorder.isPending} onClick={() => reorder.mutate(moved(ids, index, 1))}>
+                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.down')} disabled={index === ids.length - 1 || reorder.isPending} onClick={() => reorder.mutate(moved(ids, index, 1))}>
                       <ArrowDown className="size-4" />
                     </Button>
-                    <Button size="icon" variant="ghost" aria-label="Ubah pelajaran" onClick={() => setEditing(lesson)}>
+                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.editLesson')} onClick={() => setEditing(lesson)}>
                       <Pencil className="size-4" />
                     </Button>
-                    <Button size="icon" variant="ghost" aria-label="Hapus pelajaran" disabled={remove.isPending} onClick={() => remove.mutate(lesson.id)}>
+                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.deleteLesson')} disabled={remove.isPending} onClick={() => remove.mutate(lesson.id)}>
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
@@ -196,6 +199,7 @@ function VersionPanel({ tenantId, courseId, version, canManage, active }: { tena
 }
 
 function VersionDetails({ tenantId, courseId, version }: { tenantId: string; courseId: string; version: CourseVersion }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState(version.title);
   const [description, setDescription] = useState(version.description ?? '');
@@ -203,7 +207,7 @@ function VersionDetails({ tenantId, courseId, version }: { tenantId: string; cou
   return (
     <>
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        Ubah judul
+        {t('courses.admin.editTitle')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -215,20 +219,20 @@ function VersionDetails({ tenantId, courseId, version }: { tenantId: string; cou
             }}
           >
             <DialogHeader>
-              <DialogTitle>Judul dan deskripsi</DialogTitle>
+              <DialogTitle>{t('courses.admin.titleAndDescription')}</DialogTitle>
             </DialogHeader>
             <ErrorBox error={update.error} />
             <div className="grid gap-2">
-              <Label htmlFor="version-title">Judul</Label>
+              <Label htmlFor="version-title">{t('courses.admin.title')}</Label>
               <Input id="version-title" value={title} onChange={(e) => setTitle(e.target.value)} required minLength={2} maxLength={200} />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="version-description">Deskripsi</Label>
+              <Label htmlFor="version-description">{t('courses.admin.description2')}</Label>
               <Textarea id="version-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
             </div>
             <DialogFooter>
               <Button type="submit" disabled={update.isPending || title.trim().length < 2}>
-                Simpan
+                {t('common.actions.save')}
               </Button>
             </DialogFooter>
           </form>
@@ -239,6 +243,7 @@ function VersionDetails({ tenantId, courseId, version }: { tenantId: string; cou
 }
 
 function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tenantId: string; courseId: string; versionId: string; lesson: Lesson | null; onClose: () => void }) {
+  const { t } = useTranslation();
   const [title, setTitle] = useState(lesson?.title ?? '');
   const [type, setType] = useState<LessonType>(lesson?.type ?? 'TEXT');
   const [body, setBody] = useState(lesson ? (lesson.type === 'YOUTUBE' && lesson.body ? youtubeWatchUrl(lesson.body) : (lesson.body ?? '')) : '');
@@ -262,16 +267,16 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
           }}
         >
           <DialogHeader>
-            <DialogTitle>{lesson ? 'Ubah pelajaran' : 'Pelajaran baru'}</DialogTitle>
-            <DialogDescription>Teks tampil langsung; PDF dan video unggahan dibuka lewat tautan sementara; tautan YouTube diputar di halaman pekerja.</DialogDescription>
+            <DialogTitle>{lesson ? t('courses.admin.lessonEditTitle') : t('courses.admin.lessonNewTitle')}</DialogTitle>
+            <DialogDescription>{t('courses.admin.lessonHint')}</DialogDescription>
           </DialogHeader>
           <ErrorBox error={save.error ?? upload.error} />
           <div className="grid gap-2">
-            <Label htmlFor="lesson-title">Judul</Label>
+            <Label htmlFor="lesson-title">{t('courses.admin.title')}</Label>
             <Input id="lesson-title" value={title} onChange={(e) => setTitle(e.target.value)} required minLength={2} maxLength={200} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="lesson-type">Jenis</Label>
+            <Label htmlFor="lesson-type">{t('courses.admin.type')}</Label>
             <ChoiceSelect
               id="lesson-type"
               value={type}
@@ -280,17 +285,17 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
                 setFile(null);
                 setBody('');
               }}
-              options={(Object.keys(LESSON_TYPE_LABELS) as LessonType[]).map((t) => ({ value: t, label: LESSON_TYPE_LABELS[t] }))}
+              options={(Object.keys(LESSON_TYPE_LABELS) as LessonType[]).map((kind) => ({ value: kind, label: LESSON_TYPE_LABELS[kind] }))}
             />
           </div>
           {type === 'TEXT' ? (
             <div className="grid gap-2">
-              <Label htmlFor="lesson-body">Isi</Label>
+              <Label htmlFor="lesson-body">{t('courses.admin.body')}</Label>
               <Textarea id="lesson-body" rows={8} value={body} onChange={(e) => setBody(e.target.value)} maxLength={50000} />
             </div>
           ) : type === 'YOUTUBE' ? (
             <div className="grid gap-2">
-              <Label htmlFor="lesson-youtube">Tautan YouTube</Label>
+              <Label htmlFor="lesson-youtube">{t('courses.admin.youtubeLink')}</Label>
               <Input
                 id="lesson-youtube"
                 type="url"
@@ -301,12 +306,12 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
                 maxLength={300}
               />
               <p className="text-muted-foreground text-sm">
-                Pekerja menandai selesai sendiri; aplikasi tidak bisa memastikan video ditonton. YouTube bisa lambat atau terblokir di jaringan site, jadi untuk kursus wajib pakai video unggahan.
+                {t('courses.admin.youtubeHint')}
               </p>
             </div>
           ) : (
             <div className="grid gap-2">
-              <Label htmlFor="lesson-file">{type === 'PDF' ? 'Berkas PDF' : 'Berkas video (MP4 atau WebM)'}</Label>
+              <Label htmlFor="lesson-file">{type === 'PDF' ? t('courses.admin.pdfFile') : t('courses.admin.videoFile')}</Label>
               <Input
                 id="lesson-file"
                 type="file"
@@ -317,13 +322,13 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
                   upload.mutate(picked, { onSuccess: (a) => setFile({ id: a.id, name: a.name }) });
                 }}
               />
-              {upload.isPending && <p className="text-muted-foreground text-sm">Mengunggah…</p>}
-              {file && !upload.isPending && <p className="text-sm">Berkas: {file.name}</p>}
+              {upload.isPending && <p className="text-muted-foreground text-sm">{t('courses.admin.uploading')}</p>}
+              {file && !upload.isPending && <p className="text-sm">{t('courses.admin.file', { name: file.name })}</p>}
             </div>
           )}
           <DialogFooter>
             <Button type="submit" disabled={!ready || save.isPending || upload.isPending}>
-              Simpan
+              {t('common.actions.save')}
             </Button>
           </DialogFooter>
         </form>
@@ -333,6 +338,7 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
 }
 
 function AssignDialog({ tenantId, courseId, version, onClose }: { tenantId: string; courseId: string; version: CourseVersion; onClose: () => void }) {
+  const { t } = useTranslation();
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
   const [chosen, setChosen] = useState<Map<string, string>>(new Map());
@@ -355,11 +361,11 @@ function AssignDialog({ tenantId, courseId, version, onClose }: { tenantId: stri
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Tugaskan v{version.version} ke pekerja</DialogTitle>
-          <DialogDescription>Cari pekerja lalu centang. Yang sudah punya versi ini dilewati.</DialogDescription>
+          <DialogTitle>{t('courses.admin.assignTitle', { version: version.version })}</DialogTitle>
+          <DialogDescription>{t('courses.admin.assignHint')}</DialogDescription>
         </DialogHeader>
         <ErrorBox error={assign.error ?? people.error} />
-        <Input placeholder="Cari ID pekerja atau nama" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari pekerja" />
+        <Input placeholder={t('courses.admin.searchPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('courses.admin.searchWorker')} />
         <ul className="max-h-64 overflow-y-auto border">
           {rows.map((p) => (
             <li key={p.id}>
@@ -371,22 +377,22 @@ function AssignDialog({ tenantId, courseId, version, onClose }: { tenantId: stri
               </label>
             </li>
           ))}
-          {rows.length === 0 && <li className="text-muted-foreground p-3 text-sm">{people.isLoading ? 'Memuat…' : 'Tidak ada pekerja.'}</li>}
+          {rows.length === 0 && <li className="text-muted-foreground p-3 text-sm">{people.isLoading ? t('courses.admin.loading') : t('courses.admin.noWorkers')}</li>}
         </ul>
-        <p className="text-muted-foreground text-sm">{chosen.size} dipilih{chosen.size > 0 && `: ${[...chosen.values()].slice(0, 3).join(', ')}${chosen.size > 3 ? ', …' : ''}`}</p>
+        <p className="text-muted-foreground text-sm">{t('courses.admin.chosen', { count: chosen.size })}{chosen.size > 0 && `: ${[...chosen.values()].slice(0, 3).join(', ')}${chosen.size > 3 ? ', …' : ''}`}</p>
         <DialogFooter>
           <Button
             disabled={chosen.size === 0 || assign.isPending}
             onClick={() =>
               assign.mutate([...chosen.keys()], {
                 onSuccess: (result) => {
-                  toast.success(`${result.created} pekerja ditugaskan${result.alreadyAssigned ? `, ${result.alreadyAssigned} sudah punya` : ''}.`);
+                  toast.success(t('courses.admin.assigned', { created: result.created }) + (result.alreadyAssigned ? t('courses.admin.alreadyAssigned', { count: result.alreadyAssigned }) : '') + '.');
                   onClose();
                 },
               })
             }
           >
-            Tugaskan
+            {t('courses.admin.assign')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -395,29 +401,30 @@ function AssignDialog({ tenantId, courseId, version, onClose }: { tenantId: stri
 }
 
 function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string }) {
+  const { t } = useTranslation();
   const list = useCourseEnrolments(tenantId, courseId);
   const rows = list.data ?? [];
   return (
     <section>
-      <h2 className="mb-2 text-base font-semibold">Peserta</h2>
+      <h2 className="mb-2 text-base font-semibold">{t('courses.admin.columns.participants')}</h2>
       <ErrorBox error={list.error} />
       <div className="overflow-x-auto border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>ID pekerja</TableHead>
-              <TableHead>Nama</TableHead>
-              <TableHead>Organisasi</TableHead>
-              <TableHead>Versi</TableHead>
-              <TableHead>Kemajuan</TableHead>
-              <TableHead>Selesai</TableHead>
+              <TableHead>{t('common.fields.workerId')}</TableHead>
+              <TableHead>{t('common.fields.name')}</TableHead>
+              <TableHead>{t('common.fields.organisation')}</TableHead>
+              <TableHead>{t('courses.admin.columns.version')}</TableHead>
+              <TableHead>{t('courses.admin.enrolmentColumns.progress')}</TableHead>
+              <TableHead>{t('courses.admin.enrolmentColumns.done')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-muted-foreground text-center">
-                  {list.isLoading ? 'Memuat…' : 'Belum ada peserta.'}
+                  {list.isLoading ? t('courses.admin.loading') : t('courses.admin.noParticipants')}
                 </TableCell>
               </TableRow>
             ) : (

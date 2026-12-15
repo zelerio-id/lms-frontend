@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from 'react-i18next';
 
 /** A box to sign in with a finger or a pen; `onChange` gets the PNG, or null when cleared. */
 export function SignaturePad({ label, onChange }: { label: string; onChange: (file: File | null) => void }) {
+  const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [signed, setSigned] = useState(false);
@@ -72,7 +74,7 @@ export function SignaturePad({ label, onChange }: { label: string; onChange: (fi
       />
       <div>
         <Button type="button" size="sm" variant="ghost" onClick={clear} disabled={!signed}>
-          Ulangi
+          {t('assessments.sign.redo')}
         </Button>
       </div>
     </div>

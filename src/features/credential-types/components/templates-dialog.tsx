@@ -6,9 +6,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { categoryLabel, durationText } from '@/lib/credential-types';
+import { useTranslation } from 'react-i18next';
 
 /** Adds Credential types from the PRD templates, in one step. Ones the tenant already has are shown and skipped. */
 export function TemplatesDialog({ tenantId, open, onClose }: { tenantId: string; open: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
   const templates = useCredentialTypeTemplates(tenantId, open);
   const apply = useApplyTemplates(tenantId);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
@@ -34,7 +36,7 @@ export function TemplatesDialog({ tenantId, open, onClose }: { tenantId: string;
       onSuccess: ({ created }) => {
         const unset = created.filter((row) => !row.currentPolicy).length;
         toast.success(
-          `${created.length} jenis kredensial ditambahkan.${unset ? ` ${unset} perlu diatur masa berlakunya.` : ''}`,
+          t('credentialTypes.templates.done', { count: created.length }) + (unset ? t('credentialTypes.templates.needPolicy', { count: unset }) : ''),
         );
         onClose();
       },
@@ -45,10 +47,9 @@ export function TemplatesDialog({ tenantId, open, onClose }: { tenantId: string;
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Tambah dari template</DialogTitle>
+          <DialogTitle>{t('credentialTypes.templates.title')}</DialogTitle>
           <DialogDescription>
-            Masa berlaku POP/POM/POU, KPO, SIO dan KPP/KIM belum ditetapkan sumber resmi, jadi dikosongkan: isi dulu
-            sebelum dipakai. Angka 1 tahun pada yang lain hanya titik awal; sesuaikan dengan klien.
+            {t('credentialTypes.templates.hint')}
           </DialogDescription>
         </DialogHeader>
         <ErrorBox error={templates.error ?? apply.error} />
@@ -66,20 +67,20 @@ export function TemplatesDialog({ tenantId, open, onClose }: { tenantId: string;
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium break-words">{row.name}</span>
                   <span className="text-muted-foreground block">
-                    {categoryLabel(row.category)} · {row.hasPolicy ? durationText(row.durationMonths) : 'masa berlaku wajib diisi'}
+                    {categoryLabel(row.category)} · {row.hasPolicy ? durationText(row.durationMonths) : t('credentialTypes.templates.mustSet')}
                   </span>
                 </span>
-                {row.added && <Badge variant="outline">Sudah ada</Badge>}
+                {row.added && <Badge variant="outline">{t('credentialTypes.templates.exists')}</Badge>}
               </label>
             </li>
           ))}
         </ul>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Batal
+            {t('common.actions.cancel')}
           </Button>
           <Button type="button" onClick={submit} disabled={apply.isPending || chosen.size === 0}>
-            {apply.isPending ? 'Menambahkan…' : `Tambahkan ${chosen.size}`}
+            {apply.isPending ? t('credentialTypes.templates.adding') : t('credentialTypes.templates.addN', { count: chosen.size })}
           </Button>
         </DialogFooter>
       </DialogContent>
