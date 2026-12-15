@@ -37,8 +37,9 @@ export interface WorkerPass {
   expiresAt: string;
 }
 
-export function useWorkerHome() {
+export function useWorkerHome(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['worker', 'home'],
     queryFn: async () => (await workerApi<WorkerHome>('/worker/home')).data,
   });

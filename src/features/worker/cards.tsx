@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 export type Tone = 'neutral' | 'ok' | 'warn' | 'bad' | 'info';
 
 const TONES: Record<Tone, { bar: string; tile: string; chip: string }> = {
-  neutral: { bar: 'border-l-stone-500', tile: 'bg-muted text-foreground', chip: 'bg-muted text-foreground border-border' },
+  neutral: { bar: 'border-l-stone-300 dark:border-l-stone-600', tile: 'bg-muted text-foreground', chip: 'bg-muted text-foreground border-border' },
   ok: {
     bar: 'border-l-emerald-600 dark:border-l-emerald-400',
     tile: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100',
@@ -29,9 +29,9 @@ const TONES: Record<Tone, { bar: string; tile: string; chip: string }> = {
     chip: 'bg-red-50 text-red-950 border-red-300 dark:bg-red-950 dark:text-red-50 dark:border-red-800',
   },
   info: {
-    bar: 'border-l-sky-600 dark:border-l-sky-400',
-    tile: 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100',
-    chip: 'bg-sky-50 text-sky-950 border-sky-300 dark:bg-sky-950 dark:text-sky-50 dark:border-sky-800',
+    bar: 'border-l-stone-800 dark:border-l-stone-300',
+    tile: 'bg-stone-800 text-stone-50 dark:bg-stone-200 dark:text-stone-900',
+    chip: 'bg-stone-100 text-stone-950 border-stone-400 dark:bg-stone-900 dark:text-stone-50 dark:border-stone-600',
   },
 };
 

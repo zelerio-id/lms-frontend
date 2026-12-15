@@ -212,6 +212,7 @@ export function TypeDialog({
                 <FormItem>
                   <FormLabel>Diperoleh lewat kursus (opsional)</FormLabel>
                   <ChoiceSelect
+                    aria-label="Diperoleh lewat kursus"
                     value={field.value}
                     onChange={field.onChange}
                     emptyLabel="Tidak ada, hanya diinput dari dokumen"

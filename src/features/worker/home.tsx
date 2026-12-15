@@ -46,7 +46,7 @@ export function WorkerHome() {
         <div className="min-w-0">
           <h2 className="text-xl font-semibold break-words">{data.person.name}</h2>
           <p className="text-muted-foreground text-lg">
-            {data.person.organisation.name} · ID {data.person.workerId}
+            ID {data.person.workerId}
           </p>
         </div>
       </div>

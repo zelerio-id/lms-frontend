@@ -90,8 +90,8 @@ function Scan({ deviceKey, onForget }: { deviceKey: string; onForget: () => void
     <div className={shell}>
       <form onSubmit={submit} className="grid gap-4 pt-10">
         <div className="flex items-center gap-2">
-          <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
-          <h1 className="text-xl font-medium">LMS</h1>
+          <img src="/icon.svg?v=2" alt="" className="size-10" />
+          <h1 className="text-xl font-semibold">{device.data?.tenant.name ?? ""}</h1>
         </div>
         {device.data && (
           <p className="text-muted-foreground text-lg">

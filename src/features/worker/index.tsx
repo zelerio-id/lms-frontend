@@ -15,6 +15,7 @@ import { AuthLayout } from '../auth/auth-layout';
 import { WorkerHome } from './home';
 import './font';
 import { useWorkerTheme } from './theme';
+import { useWorkerHome } from '@/api/worker-home';
 
 /**
  * A worker's own page at `/w/<tenant>` (ADR 0007): sign in with Worker ID and
@@ -24,6 +25,8 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   const session = useWorkerSession();
   const mine = session && session.tenant.slug === tenantSlug ? session : null;
   useWorkerTheme();
+  const home = useWorkerHome(Boolean(mine && !mine.mustChangePin));
+  const employer = home.data?.person.organisation.name;
   const client = useQueryClient();
 
   // Worker data is cached under ['worker', …] without the worker's id, so it
@@ -37,8 +40,8 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
     return (
       <div className="font-worker font-medium mx-auto min-h-svh w-full max-w-sm px-2 py-4 [--radius:0px] [&_button:not([role=checkbox])]:min-h-14 [&_button]:text-lg [&_button]:font-semibold [&_input:not([type=checkbox]):not([type=radio])]:min-h-14 [&_input]:text-lg">
         <div className="mb-6 flex items-center justify-center gap-2">
-          <img src="/icon.svg" alt="" className="size-10" />
-          <h1 className="text-2xl font-medium">LMS</h1>
+          <img src="/icon.svg?v=2" alt="" className="size-10" />
+          <h1 className="text-xl font-semibold break-words">{employer ?? mine.tenant.name}</h1>
         </div>
         <WorkerHome />
       </div>
@@ -46,7 +49,7 @@ export function WorkerEntry({ tenantSlug }: { tenantSlug: string }) {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout title="">
       <div className="font-worker font-medium w-full [--radius:0px] [&_button]:min-h-14 [&_button]:text-lg [&_input]:min-h-14 [&_input]:text-lg">
         {!mine && <WorkerSignIn tenantSlug={tenantSlug} />}
         {mine?.mustChangePin && <ChoosePin name={mine.person.name} />}
