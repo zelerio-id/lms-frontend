@@ -18,11 +18,6 @@ export const Route = createFileRoute('/_authenticated/tenants/$tenantId_/unit-cl
         key={tenantId}
         tenantId={tenantId}
         kind="unit-classes"
-        title="Kelas unit"
-        description="Kategori alat tambang yang bisa punya persyaratan sendiri, misalnya HD 785 atau excavator 40–100 ton."
-        noun="kelas unit"
-        placeholder="HD 785"
-        nameTakenCode="UNIT_CLASS_NAME_TAKEN"
       />
     );
   },

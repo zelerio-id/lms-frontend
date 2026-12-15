@@ -10,9 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 
 /** Workers past their retention period: flagged for the admin to review, never deleted by the system. */
 export function Retention({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const list = useRetention(tenantId, page);
   const rows = list.data?.data ?? [];
@@ -20,11 +22,11 @@ export function Retention({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header>
-        <h1 className="text-xl font-semibold">Retensi data</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.retention')}</h1>
       </Header>
       <Main>
         <p className="text-muted-foreground mb-4 max-w-2xl text-sm">
-          Pekerja di bawah ini sudah melewati masa retensi. Sistem hanya menandai; tidak ada data yang dihapus otomatis. Tinjau dan putuskan tindak lanjutnya di luar aplikasi.
+          {t('retention.description')}
         </p>
         <RetentionSetting tenantId={tenantId} />
         <ErrorBox error={list.error} />
@@ -32,11 +34,11 @@ export function Retention({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>ID pekerja</TableHead>
-                <TableHead>Nama</TableHead>
-                <TableHead>Organisasi</TableHead>
-                <TableHead>Sejak</TableHead>
-                <TableHead>Lewat retensi</TableHead>
+                <TableHead>{t('common.fields.workerId')}</TableHead>
+                <TableHead>{t('common.fields.name')}</TableHead>
+                <TableHead>{t('common.fields.organisation')}</TableHead>
+                <TableHead>{t('retention.columns.since')}</TableHead>
+                <TableHead>{t('retention.columns.past')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -49,7 +51,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
               ) : rows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground text-center">
-                    Tidak ada pekerja yang melewati masa retensi.
+                    {t('retention.none')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -64,7 +66,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
                     <TableCell>{row.organisation}</TableCell>
                     <TableCell>
                       {row.since}
-                      <span className="text-muted-foreground block text-sm">{row.hasEngagements ? 'penempatan terakhir berakhir' : 'terdaftar, belum ditempatkan'}</span>
+                      <span className="text-muted-foreground block text-sm">{row.hasEngagements ? t('retention.ended') : t('retention.unplaced')}</span>
                     </TableCell>
                     <TableCell>{row.pastSince}</TableCell>
                   </TableRow>
@@ -74,7 +76,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
           </Table>
         </div>
         {meta && meta.totalPages > 1 && <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
-        {meta && <p className="text-muted-foreground mt-2 text-sm">{meta.total} pekerja ditandai (per halaman {RETENTION_PAGE_SIZE}).</p>}
+        {meta && <p className="text-muted-foreground mt-2 text-sm">{t('retention.flagged', { total: meta.total, size: RETENTION_PAGE_SIZE })}</p>}
       </Main>
     </>
   );
@@ -82,6 +84,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
 
 /** Years kept after a placement ends; changing it changes who is flagged. */
 function RetentionSetting({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const settings = useRetentionSettings(tenantId);
   const update = useUpdateRetentionSettings(tenantId);
   const [value, setValue] = useState('');
@@ -92,22 +95,22 @@ function RetentionSetting({ tenantId }: { tenantId: string }) {
   const valid = Number.isInteger(years) && years >= 1 && years <= 50;
   return (
     <section className="max-w-sm">
-      <h3 className="mb-2 text-sm font-semibold">Masa retensi</h3>
+      <h3 className="mb-2 text-sm font-semibold">{t('retention.setting')}</h3>
       <form
         className="flex items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          if (valid) update.mutate(years, { onSuccess: () => toast.success('Masa retensi disimpan.') });
+          if (valid) update.mutate(years, { onSuccess: () => toast.success(t('retention.saved')) });
         }}
       >
         <div className="grid gap-1">
           <label htmlFor="retention-years" className="text-muted-foreground text-sm">
-            Tahun setelah penempatan berakhir (1–50)
+            {t('retention.years')}
           </label>
           <Input id="retention-years" type="number" min={1} max={50} value={value} onChange={(event) => setValue(event.target.value)} className="w-28" />
         </div>
         <Button type="submit" size="sm" variant="outline" disabled={!valid || update.isPending || years === settings.data?.years}>
-          Simpan
+          {t('common.actions.save')}
         </Button>
       </form>
       <ErrorBox error={settings.error ?? update.error} />

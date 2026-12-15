@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { t } from '@/i18n';
 
 export type OrganisationType = 'IUP_HOLDER' | 'CONTRACTOR' | 'SUBCONTRACTOR';
 
@@ -61,9 +62,9 @@ export function useUpdateOrganisation(tenantId: string) {
 }
 
 export const ORGANISATION_TYPE_LABELS: Record<OrganisationType, string> = {
-  IUP_HOLDER: 'Pemegang IUP',
-  CONTRACTOR: 'Kontraktor',
-  SUBCONTRACTOR: 'Subkontraktor',
+  IUP_HOLDER: t('organisations.types.IUP_HOLDER'),
+  CONTRACTOR: t('organisations.types.CONTRACTOR'),
+  SUBCONTRACTOR: t('organisations.types.SUBCONTRACTOR'),
 };
 
 /** Depth of each Organisation within the list (a branch the list starts at is depth 0). */

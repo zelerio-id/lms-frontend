@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { NameDialog } from './components/name-dialog';
 import { PageShell } from './components/page-shell';
 import { RowMenu } from './components/row-menu';
+import { useTranslation } from 'react-i18next';
 
 interface Row {
   id: string;
@@ -27,21 +28,13 @@ interface Row {
 export function NamedList({
   tenantId,
   kind,
-  title,
-  description,
-  noun,
-  placeholder,
-  nameTakenCode,
 }: {
   tenantId: string;
   kind: 'positions' | 'unit-classes';
-  title: string;
-  description: string;
-  /** Lower case, for sentences: "posisi", "kelas unit". */
-  noun: string;
-  placeholder: string;
-  nameTakenCode: ErrorCode;
 }) {
+  const { t } = useTranslation();
+  const copy = kind === 'positions' ? 'masterData.positions' : 'masterData.unitClasses';
+  const nameTakenCode: ErrorCode = kind === 'positions' ? 'POSITION_NAME_TAKEN' : 'UNIT_CLASS_NAME_TAKEN';
   const list = useMasterData(tenantId, kind);
   const create = useCreateMasterData(tenantId, kind);
   const update = useUpdateMasterData(tenantId, kind);
@@ -52,7 +45,7 @@ export function NamedList({
     update.mutate(
       { id: row.id, active: !row.active },
       {
-        onSuccess: () => toast.success(`${row.name} ${row.active ? 'dinonaktifkan' : 'diaktifkan lagi'}.`),
+        onSuccess: () => toast.success(t(row.active ? 'masterData.toggled.off' : 'masterData.toggled.on', { name: row.name })),
         onError: (error) => toast.error(errorMessage(error)),
       },
     );
@@ -61,12 +54,12 @@ export function NamedList({
   return (
     <PageShell
       tenantId={tenantId}
-      title={title}
-      description={description}
+      title={t(kind === 'positions' ? 'nav.pages.positions' : 'nav.pages.unitClasses')}
+      description={t(`${copy}.description`)}
       action={
         <Button size="sm" onClick={() => setDialog({})}>
           <Plus />
-          Tambah {noun}
+          {t(`${copy}.add`)}
         </Button>
       }
     >
@@ -75,10 +68,10 @@ export function NamedList({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Nama</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t('common.fields.name')}</TableHead>
+              <TableHead>{t('common.fields.status')}</TableHead>
               <TableHead className="w-12">
-                <span className="sr-only">Aksi</span>
+                <span className="sr-only">{t('common.actions.menu')}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -94,7 +87,7 @@ export function NamedList({
             {!list.isPending && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={3} className="text-muted-foreground h-20 text-center">
-                  Belum ada {noun}.
+                  {t(`${copy}.none`)}
                 </TableCell>
               </TableRow>
             )}
@@ -102,7 +95,7 @@ export function NamedList({
               <TableRow key={row.id} className={cn(!row.active && 'text-muted-foreground')}>
                 <TableCell className="max-w-48 font-medium break-words whitespace-normal sm:max-w-md">{row.name}</TableCell>
                 <TableCell>
-                  <Badge variant={row.active ? 'secondary' : 'outline'}>{row.active ? 'Aktif' : 'Nonaktif'}</Badge>
+                  <Badge variant={row.active ? 'secondary' : 'outline'}>{row.active ? t('common.status.active') : t('common.status.inactive')}</Badge>
                 </TableCell>
                 <TableCell>
                   <RowMenu
@@ -118,14 +111,14 @@ export function NamedList({
         </Table>
       </div>
       <p className="text-muted-foreground mt-3 text-sm">
-        {title} tidak dihapus, hanya dinonaktifkan, supaya data lama tetap punya rujukan.
+        {t(`${copy}.footnote`)}
       </p>
 
       <NameDialog
         open={dialog !== null}
-        title={dialog?.row ? `Ubah ${noun}` : `Tambah ${noun}`}
-        description="Nama harus unik di tenant ini."
-        placeholder={placeholder}
+        title={dialog?.row ? t(`${copy}.edit`) : t(`${copy}.add`)}
+        description={t('masterData.dialog.unique')}
+        placeholder={t(`${copy}.placeholder`)}
         current={dialog?.row}
         nameTakenCode={nameTakenCode}
         onClose={() => setDialog(null)}
@@ -133,10 +126,10 @@ export function NamedList({
           const row = dialog?.row;
           if (row) {
             await update.mutateAsync({ id: row.id, name });
-            return `Nama diubah menjadi ${name}.`;
+            return t('masterData.dialog.renamed', { name });
           }
           await create.mutateAsync({ name });
-          return `${name} ditambahkan.`;
+          return t('masterData.dialog.added', { name });
         }}
       />
     </PageShell>

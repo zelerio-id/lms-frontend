@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { canViewTenant } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
+import { useTranslation } from 'react-i18next';
 
 /** Header, back link and title shared by the master data pages; `action` sits at the right of the title. */
 export function PageShell({
@@ -20,6 +21,7 @@ export function PageShell({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   return (
     <>
@@ -34,14 +36,11 @@ export function PageShell({
             className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
           >
             <ArrowLeft className="size-4" aria-hidden />
-            Ringkasan tenant
+            {t('tenants.overview')}
           </Link>
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-            <p className="text-muted-foreground">{description}</p>
-          </div>
+          <p className="text-muted-foreground">{description}</p>
           {action}
         </div>
         {children}

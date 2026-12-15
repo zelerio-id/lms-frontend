@@ -1,0 +1,38 @@
+/** Sites with Areas, Positions and Unit classes. */
+export const masterData = {
+  sites: {
+    description: 'Lokasi tambang beserta zona waktunya, dan area di dalam tiap site.',
+    add: 'Tambah site',
+    addArea: 'Tambah area',
+    editSite: 'Ubah site',
+    editArea: 'Ubah area',
+    timeZone: 'Zona waktu',
+    none: 'Belum ada site.',
+    area: 'Area',
+    areaIn: '{{area}} di {{site}}',
+    footnote: 'Site dan area tidak dihapus, hanya dinonaktifkan. Site baru bisa dinonaktifkan setelah semua areanya nonaktif.',
+    siteHint: 'Zona waktu dipakai untuk menghitung tanggal berlaku kredensial di site ini.',
+    areaHint: 'Di {{site}}. Nama harus unik di site ini.',
+    sitePlaceholder: 'Site Utara',
+    areaPlaceholder: 'Pit 1',
+    saved: '{{name}} disimpan.',
+  },
+  positions: {
+    description: 'Jabatan yang menentukan kredensial apa yang diwajibkan, misalnya operator haul truck.',
+    add: 'Tambah posisi',
+    edit: 'Ubah posisi',
+    none: 'Belum ada posisi.',
+    placeholder: 'Operator Haul Truck',
+    footnote: 'Posisi tidak dihapus, hanya dinonaktifkan, supaya data lama tetap punya rujukan.',
+  },
+  unitClasses: {
+    description: 'Kategori alat tambang yang bisa punya persyaratan sendiri, misalnya HD 785 atau excavator 40–100 ton.',
+    add: 'Tambah kelas unit',
+    edit: 'Ubah kelas unit',
+    none: 'Belum ada kelas unit.',
+    placeholder: 'HD 785',
+    footnote: 'Kelas unit tidak dihapus, hanya dinonaktifkan, supaya data lama tetap punya rujukan.',
+  },
+  toggled: { off: '{{name}} dinonaktifkan.', on: '{{name}} diaktifkan lagi.' },
+  dialog: { unique: 'Nama harus unik di tenant ini.', timeZonePlaceholder: 'Pilih zona waktu', added: '{{name}} ditambahkan.', renamed: 'Nama diubah menjadi {{name}}.' },
+};

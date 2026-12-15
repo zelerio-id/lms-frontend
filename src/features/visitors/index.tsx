@@ -13,10 +13,12 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDay } from '@/lib/credentials';
+import { useTranslation } from 'react-i18next';
 
 
 /** Visitors: register a visit, send the link, see who read the briefing. Details are deleted after the retention period. */
 export function Visitors({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const visits = useVisits(tenantId);
   const sites = useMasterData(tenantId, 'sites');
   const create = useCreateVisit(tenantId);
@@ -28,7 +30,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
 
   const copy = async (value: string) => {
     await navigator.clipboard.writeText(value);
-    toast.success('Tautan disalin.');
+    toast.success(t('visitors.linkCopied'));
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -46,46 +48,46 @@ export function Visitors({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header>
-        <h1 className="text-xl font-semibold">Tamu</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.visitors')}</h1>
       </Header>
       <Main>
         <p className="text-muted-foreground mb-4 max-w-2xl text-sm">
-          Tamu membaca briefing keselamatan dari tautan, lalu mendapat QR harian untuk gerbang. Tidak ada data pekerja atau kredensial yang dibuat; data tamu dihapus otomatis setelah masa simpan.
+          {t('visitors.description')}
         </p>
         <form onSubmit={submit} className="mb-4 grid max-w-2xl gap-3 border-2 p-4 sm:grid-cols-2">
           <div className="grid gap-1">
-            <Label htmlFor="visit-name">Nama tamu</Label>
+            <Label htmlFor="visit-name">{t('visitors.fields.name')}</Label>
             <Input id="visit-name" required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="visit-company">Perusahaan</Label>
+            <Label htmlFor="visit-company">{t('visitors.fields.company')}</Label>
             <Input id="visit-company" required minLength={2} value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="visit-host">Penerima tamu</Label>
+            <Label htmlFor="visit-host">{t('visitors.fields.host')}</Label>
             <Input id="visit-host" required minLength={2} value={form.hostName} onChange={(e) => setForm({ ...form, hostName: e.target.value })} />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="visit-site">Site</Label>
+            <Label htmlFor="visit-site">{t('common.fields.site')}</Label>
             <ChoiceSelect id="visit-site" value={form.siteId || activeSites[0]?.id || ''} onChange={(siteId) => setForm({ ...form, siteId })} options={activeSites.map((s) => ({ value: s.id, label: s.name }))} />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="visit-date">Tanggal (kosong = hari ini)</Label>
+            <Label htmlFor="visit-date">{t('visitors.fields.date')}</Label>
             <Input id="visit-date" type="date" value={form.visitDate} onChange={(e) => setForm({ ...form, visitDate: e.target.value })} />
           </div>
           <div className="flex items-end">
             <Button type="submit" disabled={create.isPending}>
-              Daftarkan kunjungan
+              {t('visitors.register')}
             </Button>
           </div>
         </form>
         <ErrorBox error={create.error ?? visits.error ?? relink.error ?? cancel.error} />
         {link && (
           <div className="bg-muted mb-4 flex flex-wrap items-center gap-2 p-3 text-sm" role="status">
-            <span>Kirim tautan ini ke tamu:</span>
+            <span>{t('visitors.sendLink')}</span>
             <code className="break-all">{link}</code>
             <Button size="sm" variant="secondary" onClick={() => void copy(link)}>
-              Salin
+              {t('common.actions.copy')}
             </Button>
           </div>
         )}
@@ -93,11 +95,11 @@ export function Visitors({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tamu</TableHead>
-                <TableHead>Penerima</TableHead>
-                <TableHead>Site</TableHead>
-                <TableHead>Tanggal</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('visitors.columns.guest')}</TableHead>
+                <TableHead>{t('visitors.columns.host')}</TableHead>
+                <TableHead>{t('common.fields.site')}</TableHead>
+                <TableHead>{t('visitors.columns.date')}</TableHead>
+                <TableHead>{t('common.fields.status')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -111,7 +113,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
               ) : (visits.data ?? []).length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground text-center">
-                    Belum ada kunjungan.
+                    {t('visitors.none')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -124,7 +126,7 @@ export function Visitors({ tenantId }: { tenantId: string }) {
                     <TableCell>{v.hostName}</TableCell>
                     <TableCell>{v.site.name}</TableCell>
                     <TableCell>{formatDay(v.visitDate)}</TableCell>
-                    <TableCell>{v.cancelledAt ? <Badge variant="outline">Dibatalkan</Badge> : v.briefedAt ? <Badge>Sudah briefing</Badge> : <Badge variant="secondary">Belum briefing</Badge>}</TableCell>
+                    <TableCell>{v.cancelledAt ? <Badge variant="outline">{t('visitors.status.cancelled')}</Badge> : v.briefedAt ? <Badge>{t('visitors.status.briefed')}</Badge> : <Badge variant="secondary">{t('visitors.status.notBriefed')}</Badge>}</TableCell>
                     <TableCell className="text-right">
                       {!v.cancelledAt && (
                         <div className="flex justify-end gap-1">
@@ -135,10 +137,10 @@ export function Visitors({ tenantId }: { tenantId: string }) {
                               relink.mutate(v.id, { onSuccess: (r) => setLink(r.link) })
                             }
                           >
-                            Tautan baru
+                            {t('visitors.newLink')}
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => cancel.mutate(v.id)}>
-                            Batalkan
+                            {t('visitors.cancel')}
                           </Button>
                         </div>
                       )}

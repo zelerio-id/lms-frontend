@@ -15,9 +15,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { roleLabel } from '@/lib/access';
 import { errorMessage } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
 
 /** Platform admin: removes one role, after a confirmation. */
 export function RevokeRoleButton({ tenantId, assignment }: { tenantId: string; assignment: RoleAssignment }) {
+  const { t } = useTranslation();
   const revoke = useRevokeRole(tenantId);
   const who = assignment.user.name ?? assignment.user.email;
   const role = roleLabel(assignment.role);
@@ -25,29 +27,28 @@ export function RevokeRoleButton({ tenantId, assignment }: { tenantId: string; a
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Cabut peran ${role} dari ${who}`}>
+        <Button variant="ghost" size="icon" aria-label={t('tenants.revoke.label', { role, who })}>
           <Trash2 />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Cabut akses?</AlertDialogTitle>
+          <AlertDialogTitle>{t('tenants.revoke.title')}</AlertDialogTitle>
           <AlertDialogDescription>
-            {who} tidak lagi menjadi {role} di tenant ini. Pencabutan tercatat di riwayat aktivitas dan berlaku paling
-            lambat 15 menit.
+            {t('tenants.revoke.body', { who, role })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
+          <AlertDialogCancel>{t('common.actions.cancel')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() =>
               revoke.mutate(assignment.id, {
-                onSuccess: () => toast.success(`Peran ${role} dicabut dari ${who}.`),
+                onSuccess: () => toast.success(t('tenants.revoke.done', { role, who })),
                 onError: (error) => toast.error(errorMessage(error)),
               })
             }
           >
-            Cabut akses
+            {t('tenants.revoke.action')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

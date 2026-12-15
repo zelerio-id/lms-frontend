@@ -25,9 +25,11 @@ import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api';
 import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const schema = z.object({
-  name: z.string().trim().min(2, 'Nama minimal 2 karakter.').max(120, 'Nama maksimal 120 karakter.'),
+  name: z.string().trim().min(2, t('common.validation.nameMin')).max(120, t('common.validation.nameMax')),
 });
 type Values = z.infer<typeof schema>;
 
@@ -45,6 +47,7 @@ export function OrganisationDialog({
   mode: OrganisationDialogMode | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { name: '' } });
   const create = useCreateOrganisation(tenantId);
   const update = useUpdateOrganisation(tenantId);
@@ -73,7 +76,7 @@ export function OrganisationDialog({
         { name, type: mode.type, parentId: mode.parent.id },
         {
           onSuccess: (created) => {
-            toast.success(`${created.name} ditambahkan.`);
+            toast.success(t('organisations.dialog.added', { name: created.name }));
             onClose();
           },
           onError,
@@ -84,7 +87,7 @@ export function OrganisationDialog({
         { id: mode.organisation.id, name },
         {
           onSuccess: (updated) => {
-            toast.success(`Nama diubah menjadi ${updated.name}.`);
+            toast.success(t('organisations.dialog.renamed', { name: updated.name }));
             onClose();
           },
           onError,
@@ -104,13 +107,13 @@ export function OrganisationDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {mode?.kind === 'create' ? `Tambah ${ORGANISATION_TYPE_LABELS[mode.type].toLowerCase()}` : 'Ubah nama'}
+            {mode?.kind === 'create' ? t('organisations.dialog.addTitle', { type: ORGANISATION_TYPE_LABELS[mode.type].toLowerCase() }) : t('organisations.rename')}
           </DialogTitle>
           <DialogDescription>
             {mode?.kind === 'create'
-              ? `Di bawah ${mode.parent.name}.`
+              ? t('organisations.dialog.under', { parent: mode.parent.name })
               : mode?.kind === 'rename' && `${ORGANISATION_TYPE_LABELS[mode.organisation.type]}.`}{' '}
-            Nama harus unik di tenant ini.
+            {t('organisations.dialog.unique')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -120,9 +123,9 @@ export function OrganisationDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nama</FormLabel>
+                  <FormLabel>{t('common.fields.name')}</FormLabel>
                   <FormControl>
-                    <Input autoFocus placeholder="PT Contoh Kontraktor" {...field} />
+                    <Input autoFocus placeholder={t('organisations.dialog.placeholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -131,10 +134,10 @@ export function OrganisationDialog({
             <ErrorBox error={boxError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={mutation.isPending}>
-                {mutation.isPending ? 'Menyimpan…' : 'Simpan'}
+                {mutation.isPending ? t('common.actions.saving') : t('common.actions.save')}
               </Button>
             </DialogFooter>
           </form>

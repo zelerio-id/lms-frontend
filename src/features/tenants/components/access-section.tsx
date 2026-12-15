@@ -17,6 +17,7 @@ import { accessPeriodText } from '@/lib/audit-actions';
 import { GrantRoleDialog } from './grant-role-dialog';
 import { RevokeRoleButton } from './revoke-role-button';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
 
@@ -33,6 +34,7 @@ export function AccessSection({
   tenantName: string;
   canManage: boolean;
 }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const assignments = useRoleAssignments(tenantId, page);
   const meta = assignments.data?.meta;
@@ -43,8 +45,8 @@ export function AccessSection({
     <section className="mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h3 className="text-lg font-semibold">Akses pengguna</h3>
-          <p className="text-muted-foreground text-sm">Siapa yang memegang peran apa di tenant ini.</p>
+          <h3 className="text-lg font-semibold">{t('tenants.access.title')}</h3>
+          <p className="text-muted-foreground text-sm">{t('tenants.access.description')}</p>
         </div>
         {canManage && <GrantRoleDialog tenantId={tenantId} tenantName={tenantName} />}
       </div>
@@ -53,10 +55,10 @@ export function AccessSection({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Pengguna</TableHead>
-              <TableHead>Peran</TableHead>
-              <TableHead>Diberikan oleh</TableHead>
-              <TableHead>Sejak</TableHead>
+              <TableHead>{t('tenants.access.columns.user')}</TableHead>
+              <TableHead>{t('tenants.access.columns.role')}</TableHead>
+              <TableHead>{t('tenants.access.columns.grantedBy')}</TableHead>
+              <TableHead>{t('tenants.access.columns.since')}</TableHead>
               {canManage && <TableHead className="w-12" />}
             </TableRow>
           </TableHeader>
@@ -72,7 +74,7 @@ export function AccessSection({
             {!assignments.isPending && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={columns} className="text-muted-foreground h-20 text-center">
-                  Belum ada yang punya akses ke tenant ini.
+                  {t('tenants.access.none')}
                 </TableCell>
               </TableRow>
             )}
@@ -94,7 +96,7 @@ export function AccessSection({
                   )}
                 </TableCell>
                 <TableCell className="text-muted-foreground">
-                  {assignment.grantedBy ? (assignment.grantedBy.name ?? assignment.grantedBy.email) : 'Sistem'}
+                  {assignment.grantedBy ? (assignment.grantedBy.name ?? assignment.grantedBy.email) : t('tenants.detail.system')}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
                   {dateFormat.format(new Date(assignment.createdAt))}

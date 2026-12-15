@@ -30,9 +30,11 @@ import {
   toOffer,
   type OfferValues,
 } from './role-offer-fields';
+import { useTranslation } from 'react-i18next';
 
 /** Platform admin: gives an existing account a role in this tenant. */
 export function GrantRoleDialog({ tenantId, tenantName }: { tenantId: string; tenantName: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const [open, setOpen] = useState(false);
   const form = useForm<OfferValues>({ resolver: zodResolver(offerSchema), defaultValues: { email: '' } });
@@ -50,8 +52,8 @@ export function GrantRoleDialog({ tenantId, tenantName }: { tenantId: string; te
   function submit(values: OfferValues) {
     grant.mutate(toOffer(values), {
       onSuccess: (assignment) => {
-        const where = assignment.organisation ? ` ${assignment.organisation.name}` : '';
-        toast.success(`${assignment.user.email} sekarang ${roleLabel(assignment.role)}${where}.`);
+        const values = { email: assignment.user.email, role: roleLabel(assignment.role), organisation: assignment.organisation?.name };
+        toast.success(assignment.organisation ? t('tenants.grant.grantedIn', values) : t('tenants.grant.granted', values));
         reset(false);
       },
       onError: (error) => {
@@ -76,14 +78,14 @@ export function GrantRoleDialog({ tenantId, tenantName }: { tenantId: string; te
       <DialogTrigger asChild>
         <Button size="sm">
           <UserPlus />
-          Beri akses
+          {t('tenants.grant.open')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Beri akses ke {tenantName}</DialogTitle>
+          <DialogTitle>{t('tenants.grant.title', { tenant: tenantName })}</DialogTitle>
           <DialogDescription>
-            Untuk akun yang sudah terdaftar. Perubahan berlaku saat pengguna masuk lagi, paling lambat 15 menit.
+            {t('tenants.grant.description')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -96,10 +98,10 @@ export function GrantRoleDialog({ tenantId, tenantName }: { tenantId: string; te
             <ErrorBox error={boxError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => reset(false)}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={grant.isPending}>
-                {grant.isPending ? 'Menyimpan…' : 'Beri akses'}
+                {grant.isPending ? t('common.actions.saving') : t('tenants.grant.open')}
               </Button>
             </DialogFooter>
           </form>

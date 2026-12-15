@@ -18,11 +18,6 @@ export const Route = createFileRoute('/_authenticated/tenants/$tenantId_/positio
         key={tenantId}
         tenantId={tenantId}
         kind="positions"
-        title="Posisi"
-        description="Jabatan yang menentukan kredensial apa yang diwajibkan, misalnya operator haul truck."
-        noun="posisi"
-        placeholder="Operator Haul Truck"
-        nameTakenCode="POSITION_NAME_TAKEN"
       />
     );
   },

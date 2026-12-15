@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { errorMessage } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
 
 /** Confirms deactivating `organisation`; null keeps it closed. */
 export function DeactivateDialog({
@@ -22,33 +23,33 @@ export function DeactivateDialog({
   organisation: Organisation | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const update = useUpdateOrganisation(tenantId);
 
   return (
     <AlertDialog open={organisation !== null} onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Nonaktifkan {organisation?.name}?</AlertDialogTitle>
+          <AlertDialogTitle>{t('organisations.deactivate.title', { name: organisation?.name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            Organisasi nonaktif tetap tercatat beserta riwayatnya, tapi tidak bisa diberi subkontraktor baru. Bisa
-            diaktifkan lagi kapan saja.
+            {t('organisations.deactivate.body')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Kembali</AlertDialogCancel>
+          <AlertDialogCancel>{t('common.actions.back')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               if (!organisation) return;
               update.mutate(
                 { id: organisation.id, active: false },
                 {
-                  onSuccess: () => toast.success(`${organisation.name} dinonaktifkan.`),
+                  onSuccess: () => toast.success(t('organisations.deactivate.done', { name: organisation.name })),
                   onError: (error) => toast.error(errorMessage(error)),
                 },
               );
             }}
           >
-            Nonaktifkan
+            {t('common.actions.deactivate')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

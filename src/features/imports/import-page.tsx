@@ -9,13 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { failedRowsCsv } from './csv';
+import { useTranslation } from 'react-i18next';
 
-const OUTCOME_LABELS: Record<ImportOutcome, string> = {
-  CREATE: 'Baru',
-  UPDATE: 'Diperbarui',
-  UNCHANGED: 'Tidak berubah',
-  ERROR: 'Gagal',
-};
 const OUTCOME_VARIANTS: Record<ImportOutcome, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   CREATE: 'default',
   UPDATE: 'secondary',
@@ -24,30 +19,13 @@ const OUTCOME_VARIANTS: Record<ImportOutcome, 'default' | 'secondary' | 'outline
 };
 const SHOWN = 200;
 
-const KINDS: Record<ImportKind, { title: string; heading: string; intro: string; back: 'persons'; second: { header: string; label: string }; failedFile: string }> = {
-  persons: {
-    title: 'Impor pekerja',
-    heading: 'Impor pekerja dan penempatan',
-    intro:
-      'Isi templatenya, periksa hasilnya baris demi baris, lalu impor. Mengimpor ulang memperbarui pekerja dengan nomor induk yang sama, tidak menggandakan.',
-    back: 'persons',
-    second: { header: 'Nama', label: 'Nama' },
-    failedFile: 'baris-gagal-pekerja.csv',
-  },
-  credentials: {
-    title: 'Impor kredensial',
-    heading: 'Impor kredensial',
-    intro:
-      'Cocokkan dengan pekerja lewat nomor induk (impor pekerja dulu). Hasil impor tenant admin langsung aktif; hasil admin kontraktor mengikuti aturan verifikasi. Data yang sama (pekerja, jenis, dan nomor) dilewati.',
-    back: 'persons',
-    second: { header: 'Jenis kredensial', label: 'Jenis kredensial' },
-    failedFile: 'baris-gagal-kredensial.csv',
-  },
-};
+/** The column of the file that holds each kind's second field: the template's own (Indonesian) header. */
+const SECOND_HEADERS: Record<ImportKind, string> = { persons: 'Nama', credentials: 'Jenis kredensial' };
 
 /** Import of workers and placements from the fixed template (PRD R13): check first, then import. */
 export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportKind }) {
-  const config = KINDS[kind];
+  const { t } = useTranslation();
+  const secondHeader = SECOND_HEADERS[kind];
   const [file, setFile] = useState<File | undefined>();
   const [result, setResult] = useState<PersonsImportResult | undefined>();
   const input = useRef<HTMLInputElement>(null);
@@ -63,25 +41,22 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">{config.title}</h1>
+        <h1 className="text-xl font-semibold">{t(`imports.${kind}.title`)}</h1>
       </Header>
       <Main>
         <Link to="/tenants/$tenantId/persons" params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">
-          ← Pekerja
+          ← {t('nav.pages.persons')}
         </Link>
-        <div className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight">{config.heading}</h2>
-          <p className="text-muted-foreground">{config.intro}</p>
-        </div>
+        <p className="text-muted-foreground mb-6">{t(`imports.${kind}.intro`)}</p>
 
         <section className="mb-6 flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => template.mutate('xlsx')} disabled={template.isPending}>
             <Download />
-            Template Excel
+            {t('imports.template.excel')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => template.mutate('csv')} disabled={template.isPending}>
             <Download />
-            Template CSV
+            {t('imports.template.csv')}
           </Button>
         </section>
 
@@ -91,7 +66,7 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
             type="file"
             accept=".xlsx,.csv"
             className="sr-only"
-            aria-label="Berkas impor"
+            aria-label={t('imports.file.label')}
             onChange={(event) => {
               setFile(event.target.files?.[0]);
               setResult(undefined);
@@ -99,52 +74,52 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
           />
           <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
             <FileSpreadsheet />
-            {file ? 'Ganti berkas' : 'Pilih berkas'}
+            {file ? t('imports.file.change') : t('imports.file.choose')}
           </Button>
           {file && <span className="text-sm">{file.name}</span>}
           <Button size="sm" onClick={() => check(false)} disabled={!file || run.isPending}>
-            Periksa
+            {t('imports.check')}
           </Button>
         </section>
         <ErrorBox error={run.error} />
 
         {result && (
           <section aria-live="polite">
-            <h3 className="mb-2 text-lg font-semibold">{result.applied ? 'Hasil impor' : 'Pratinjau (belum disimpan)'}</h3>
+            <h3 className="mb-2 text-lg font-semibold">{result.applied ? t('imports.applied') : t('imports.preview')}</h3>
             <p className="mb-3 text-sm">
-              {result.counts.rows} baris: {result.counts.create} baru, {result.counts.update} diperbarui, {result.counts.unchanged} tidak berubah,{' '}
-              <span className={result.counts.error > 0 ? 'text-destructive font-medium' : ''}>{result.counts.error} gagal</span>.
+              {t('imports.summary', { count: result.counts.rows, create: result.counts.create, update: result.counts.update, unchanged: result.counts.unchanged })}{' '}
+              <span className={result.counts.error > 0 ? 'text-destructive font-medium' : ''}>{t('imports.failedN', { n: result.counts.error })}</span>.
             </p>
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {!result.applied && (
                 <Button size="sm" onClick={() => check(true)} disabled={importable === 0 || run.isPending}>
                   <Upload />
-                  Impor {importable} baris
+                  {t('imports.importRows', { count: importable })}
                 </Button>
               )}
               {failed.length > 0 && (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => saveBlob(new Blob([failedRowsCsv(result.headers, failed)], { type: 'text/csv;charset=utf-8' }), config.failedFile)}
+                  onClick={() => saveBlob(new Blob([failedRowsCsv(result.headers, failed)], { type: 'text/csv;charset=utf-8' }), t(`imports.${kind}.failedFile`))}
                 >
                   <Download />
-                  Unduh {failed.length} baris gagal
+                  {t('imports.downloadFailed', { count: failed.length })}
                 </Button>
               )}
             </div>
             {!result.applied && result.counts.error > 0 && importable > 0 && (
-              <p className="text-muted-foreground mb-3 text-sm">Baris yang gagal dilewati; baris lainnya tetap diimpor.</p>
+              <p className="text-muted-foreground mb-3 text-sm">{t('imports.skipped')}</p>
             )}
             <div>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-16">Baris</TableHead>
-                    <TableHead>Nomor induk</TableHead>
-                    <TableHead>{config.second.label}</TableHead>
-                    <TableHead>Hasil</TableHead>
-                    <TableHead>Keterangan</TableHead>
+                    <TableHead className="w-16">{t('imports.columns.line')}</TableHead>
+                    <TableHead>{t('imports.columns.memberNumber')}</TableHead>
+                    <TableHead>{t(`imports.${kind}.secondLabel`)}</TableHead>
+                    <TableHead>{t('imports.columns.result')}</TableHead>
+                    <TableHead>{t('imports.columns.note')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -152,15 +127,15 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
                     <TableRow key={row.line}>
                       <TableCell>{row.line}</TableCell>
                       <TableCell className="font-mono text-sm">{row.cells['Nomor induk']}</TableCell>
-                      <TableCell className="whitespace-normal">{row.cells[config.second.header]}</TableCell>
+                      <TableCell className="whitespace-normal">{row.cells[secondHeader]}</TableCell>
                       <TableCell>
-                        <Badge variant={OUTCOME_VARIANTS[row.outcome]}>{OUTCOME_LABELS[row.outcome]}</Badge>
+                        <Badge variant={OUTCOME_VARIANTS[row.outcome]}>{t(`imports.outcome.${row.outcome}`)}</Badge>
                       </TableCell>
                       <TableCell className="text-muted-foreground whitespace-normal text-sm">
                         {row.errors.length > 0
                           ? row.errors.join('; ')
                           : (row.note ??
-                            [row.person === 'NEW' && 'pekerja baru', row.person === 'UPDATED' && 'data pekerja diperbarui', row.engagement === 'NEW' && 'penempatan baru', row.engagement === 'UPDATED' && 'penempatan diperbarui']
+                            [row.person === 'NEW' && t('imports.notes.newPerson'), row.person === 'UPDATED' && t('imports.notes.updatedPerson'), row.engagement === 'NEW' && t('imports.notes.newEngagement'), row.engagement === 'UPDATED' && t('imports.notes.updatedEngagement')]
                               .filter(Boolean)
                               .join(', '))}
                       </TableCell>
@@ -169,7 +144,7 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
                 </TableBody>
               </Table>
             </div>
-            {result.rows.length > SHOWN && <p className="text-muted-foreground mt-1 text-sm">Menampilkan {SHOWN} dari {result.rows.length} baris; berkas baris gagal memuat semuanya.</p>}
+            {result.rows.length > SHOWN && <p className="text-muted-foreground mt-1 text-sm">{t('imports.shown', { shown: SHOWN, total: result.rows.length })}</p>}
           </section>
         )}
       </Main>

@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { NameDialog } from './components/name-dialog';
 import { PageShell } from './components/page-shell';
 import { RowMenu } from './components/row-menu';
+import { useTranslation } from 'react-i18next';
 
 /** What the dialog is doing: a new Site, a Site's changes, a new Area in a Site, or an Area's changes. */
 type Dialog =
@@ -28,6 +29,7 @@ type Dialog =
 
 /** Sites with their time zone, and each Site's Areas beneath it. */
 export function Sites({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const sites = useMasterData(tenantId, 'sites');
   const areas = useMasterData(tenantId, 'areas');
   const createSite = useCreateMasterData(tenantId, 'sites');
@@ -40,7 +42,7 @@ export function Sites({ tenantId }: { tenantId: string }) {
 
   function toggle(row: Site | Area, kind: 'site' | 'area') {
     const done = {
-      onSuccess: () => toast.success(`${row.name} ${row.active ? 'dinonaktifkan' : 'diaktifkan lagi'}.`),
+      onSuccess: () => toast.success(t(row.active ? 'masterData.toggled.off' : 'masterData.toggled.on', { name: row.name })),
       onError: (error: unknown) => toast.error(errorMessage(error)),
     };
     if (kind === 'site') updateSite.mutate({ id: row.id, active: !row.active }, done);
@@ -51,16 +53,16 @@ export function Sites({ tenantId }: { tenantId: string }) {
     if (!dialog) return { title: '', description: '', placeholder: '', current: undefined };
     if (dialog.kind === 'site') {
       return {
-        title: dialog.site ? 'Ubah site' : 'Tambah site',
-        description: 'Zona waktu dipakai untuk menghitung tanggal berlaku kredensial di site ini.',
-        placeholder: 'Site Utara',
+        title: dialog.site ? t('masterData.sites.editSite') : t('masterData.sites.add'),
+        description: t('masterData.sites.siteHint'),
+        placeholder: t('masterData.sites.sitePlaceholder'),
         current: dialog.site,
       };
     }
     return {
-      title: dialog.area ? 'Ubah area' : 'Tambah area',
-      description: `Di ${dialog.site.name}. Nama harus unik di site ini.`,
-      placeholder: 'Pit 1',
+      title: dialog.area ? t('masterData.sites.editArea') : t('masterData.sites.addArea'),
+      description: t('masterData.sites.areaHint', { site: dialog.site.name }),
+      placeholder: t('masterData.sites.areaPlaceholder'),
       current: dialog.area,
     };
   })();
@@ -68,12 +70,12 @@ export function Sites({ tenantId }: { tenantId: string }) {
   return (
     <PageShell
       tenantId={tenantId}
-      title="Site dan area"
-      description="Lokasi tambang beserta zona waktunya, dan area di dalam tiap site."
+      title={t('nav.pages.sites')}
+      description={t('masterData.sites.description')}
       action={
         <Button size="sm" onClick={() => setDialog({ kind: 'site' })}>
           <Plus />
-          Tambah site
+          {t('masterData.sites.add')}
         </Button>
       }
     >
@@ -82,11 +84,11 @@ export function Sites({ tenantId }: { tenantId: string }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Nama</TableHead>
-              <TableHead>Zona waktu</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t('common.fields.name')}</TableHead>
+              <TableHead>{t('masterData.sites.timeZone')}</TableHead>
+              <TableHead>{t('common.fields.status')}</TableHead>
               <TableHead className="w-12">
-                <span className="sr-only">Aksi</span>
+                <span className="sr-only">{t('common.actions.menu')}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -102,7 +104,7 @@ export function Sites({ tenantId }: { tenantId: string }) {
             {!sites.isPending && (sites.data ?? []).length === 0 && (
               <TableRow>
                 <TableCell colSpan={4} className="text-muted-foreground h-20 text-center">
-                  Belum ada site.
+                  {t('masterData.sites.none')}
                 </TableCell>
               </TableRow>
             )}
@@ -113,7 +115,7 @@ export function Sites({ tenantId }: { tenantId: string }) {
                   {SITE_TIME_ZONES[site.timeZone]} <span className="text-muted-foreground">· {site.timeZone}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={site.active ? 'secondary' : 'outline'}>{site.active ? 'Aktif' : 'Nonaktif'}</Badge>
+                  <Badge variant={site.active ? 'secondary' : 'outline'}>{site.active ? t('common.status.active') : t('common.status.inactive')}</Badge>
                 </TableCell>
                 <TableCell>
                   <RowMenu
@@ -122,7 +124,7 @@ export function Sites({ tenantId }: { tenantId: string }) {
                     extra={
                       site.active && (
                         <DropdownMenuItem onSelect={() => setDialog({ kind: 'area', site })}>
-                          Tambah area
+                          {t('masterData.sites.addArea')}
                         </DropdownMenuItem>
                       )
                     }
@@ -141,15 +143,15 @@ export function Sites({ tenantId }: { tenantId: string }) {
                       <span className="font-medium">{area.name}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">Area</TableCell>
+                  <TableCell className="text-muted-foreground">{t('masterData.sites.area')}</TableCell>
                   <TableCell>
                     <Badge variant={area.active ? 'secondary' : 'outline'}>
-                      {area.active ? 'Aktif' : 'Nonaktif'}
+                      {area.active ? t('common.status.active') : t('common.status.inactive')}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <RowMenu
-                      label={`${area.name} di ${site.name}`}
+                      label={t('masterData.sites.areaIn', { area: area.name, site: site.name })}
                       active={area.active}
                       onRename={() => setDialog({ kind: 'area', site, area })}
                       onToggleActive={() => toggle(area, 'area')}
@@ -162,7 +164,7 @@ export function Sites({ tenantId }: { tenantId: string }) {
         </Table>
       </div>
       <p className="text-muted-foreground mt-3 text-sm">
-        Site dan area tidak dihapus, hanya dinonaktifkan. Site baru bisa dinonaktifkan setelah semua areanya nonaktif.
+        {t('masterData.sites.footnote')}
       </p>
 
       <NameDialog
@@ -179,17 +181,17 @@ export function Sites({ tenantId }: { tenantId: string }) {
           if (dialog.kind === 'site') {
             if (dialog.site) {
               await updateSite.mutateAsync({ id: dialog.site.id, name, timeZone });
-              return `${name} disimpan.`;
+              return t('masterData.sites.saved', { name });
             }
             await createSite.mutateAsync({ name, timeZone: timeZone! });
-            return `${name} ditambahkan.`;
+            return t('masterData.dialog.added', { name });
           }
           if (dialog.area) {
             await updateArea.mutateAsync({ id: dialog.area.id, name });
-            return `Nama diubah menjadi ${name}.`;
+            return t('masterData.dialog.renamed', { name });
           }
           await createArea.mutateAsync({ siteId: dialog.site.id, name });
-          return `${name} ditambahkan.`;
+          return t('masterData.dialog.added', { name });
         }}
       />
     </PageShell>

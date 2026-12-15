@@ -22,27 +22,29 @@ import { useSession } from '@/lib/use-session';
 import { AccessSection } from './components/access-section';
 import { InvitationsSection } from './components/invitations-section';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 /** The tenant's other pages, linked from its overview (the platform admin has no sidebar entry for them). */
 const TENANT_PAGES = [
-  { to: '/tenants/$tenantId/organisations', label: 'Organisasi', icon: Network },
-  { to: '/tenants/$tenantId/persons', label: 'Pekerja', icon: Users },
-  { to: '/tenants/$tenantId/competency-matrix', label: 'Matriks kompetensi', icon: Grid3x3 },
-  { to: '/tenants/$tenantId/gap-report', label: 'Laporan gap', icon: TriangleAlert },
-  { to: '/tenants/$tenantId/compliance', label: 'Status kepatuhan', icon: ShieldCheck },
-  { to: '/tenants/$tenantId/dispensations', label: 'Dispensasi', icon: ShieldAlert },
-  { to: '/tenants/$tenantId/credential-verification', label: 'Verifikasi kredensial', icon: ClipboardCheck },
-  { to: '/tenants/$tenantId/credential-endorsement', label: 'Pengesahan kredensial', icon: Stamp },
-  { to: '/tenants/$tenantId/credential-types', label: 'Jenis kredensial', icon: BadgeCheck },
-  { to: '/tenants/$tenantId/sites', label: 'Site dan area', icon: MapPin },
-  { to: '/tenants/$tenantId/positions', label: 'Posisi', icon: Briefcase },
-  { to: '/tenants/$tenantId/unit-classes', label: 'Kelas unit', icon: Truck },
+  { to: '/tenants/$tenantId/organisations', label: 'organisations', icon: Network },
+  { to: '/tenants/$tenantId/persons', label: 'persons', icon: Users },
+  { to: '/tenants/$tenantId/competency-matrix', label: 'matrix', icon: Grid3x3 },
+  { to: '/tenants/$tenantId/gap-report', label: 'gaps', icon: TriangleAlert },
+  { to: '/tenants/$tenantId/compliance', label: 'compliance', icon: ShieldCheck },
+  { to: '/tenants/$tenantId/dispensations', label: 'dispensations', icon: ShieldAlert },
+  { to: '/tenants/$tenantId/credential-verification', label: 'verification', icon: ClipboardCheck },
+  { to: '/tenants/$tenantId/credential-endorsement', label: 'endorsement', icon: Stamp },
+  { to: '/tenants/$tenantId/credential-types', label: 'credentialTypes', icon: BadgeCheck },
+  { to: '/tenants/$tenantId/sites', label: 'sites', icon: MapPin },
+  { to: '/tenants/$tenantId/positions', label: 'positions', icon: Briefcase },
+  { to: '/tenants/$tenantId/unit-classes', label: 'unitClasses', icon: Truck },
 ] as const;
 
 const dateTimeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** One Tenant: its access list and audit log. For the platform admin and the tenant's admins. */
 export function TenantDetail({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const platformAdmin = isPlatformAdmin(user);
   const tenant = useTenant(tenantId);
@@ -54,7 +56,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Tenant</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.tenants')}</h1>
       </Header>
       <Main>
         {platformAdmin && (
@@ -63,7 +65,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
             className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
           >
             <ArrowLeft className="size-4" aria-hidden />
-            Semua tenant
+            {t('tenants.detail.all')}
           </Link>
         )}
         <ErrorBox error={tenant.error} />
@@ -74,7 +76,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="text-muted-foreground font-mono text-sm">{tenant.data.slug}</span>
                 <Badge variant={tenant.data.active ? 'secondary' : 'outline'}>
-                  {tenant.data.active ? 'Aktif' : 'Nonaktif'}
+                  {tenant.data.active ? t('common.status.active') : t('common.status.inactive')}
                 </Badge>
                 {TENANT_PAGES.filter(({ to }) => to !== '/tenants/$tenantId/credential-endorsement' || canEndorse(user, tenantId)).map(({ to, label, icon: Icon }) => (
                   <Link
@@ -84,7 +86,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     className="text-foreground underline underline-offset-4 ml-2 inline-flex items-center gap-1 text-sm font-medium hover:underline"
                   >
                     <Icon className="size-4" aria-hidden />
-                    {label}
+                    {t(`nav.pages.${label}`)}
                   </Link>
                 ))}
               </div>
@@ -105,19 +107,19 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           </>
         )}
 
-        <h3 className="mb-1 text-lg font-semibold">Riwayat aktivitas</h3>
+        <h3 className="mb-1 text-lg font-semibold">{t('tenants.detail.history')}</h3>
         <p className="text-muted-foreground mb-3 text-sm">
-          Setiap perubahan tercatat permanen dan tidak bisa diubah atau dihapus.
+          {t('tenants.detail.historyHint')}
         </p>
         <ErrorBox error={events.error} />
         <div>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Waktu</TableHead>
-                <TableHead>Aktivitas</TableHead>
-                <TableHead>Oleh</TableHead>
-                <TableHead>Alamat IP</TableHead>
+                <TableHead>{t('tenants.detail.columns.time')}</TableHead>
+                <TableHead>{t('tenants.detail.columns.activity')}</TableHead>
+                <TableHead>{t('tenants.detail.columns.by')}</TableHead>
+                <TableHead>{t('tenants.detail.columns.ip')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -132,7 +134,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
               {!events.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground h-24 text-center">
-                    Belum ada aktivitas tercatat.
+                    {t('tenants.detail.none')}
                   </TableCell>
                 </TableRow>
               )}
@@ -158,10 +160,10 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     ) : event.actorPerson ? (
                       <>
                         <div>{event.actorPerson.name}</div>
-                        <div className="text-muted-foreground text-sm">Pekerja {event.actorPerson.workerId}</div>
+                        <div className="text-muted-foreground text-sm">{t('tenants.detail.worker', { id: event.actorPerson.workerId })}</div>
                       </>
                     ) : (
-                      <span className="text-muted-foreground">Sistem</span>
+                      <span className="text-muted-foreground">{t('tenants.detail.system')}</span>
                     )}
                   </TableCell>
                   <TableCell className="text-muted-foreground font-mono text-sm">{event.ip ?? '—'}</TableCell>

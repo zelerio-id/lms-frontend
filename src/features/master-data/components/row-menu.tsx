@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTranslation } from 'react-i18next';
 
 /** The "…" menu of a master data row: extra actions, then rename and (de)activate. */
 export function RowMenu({
@@ -24,23 +25,24 @@ export function RowMenu({
   onRename: () => void;
   onToggleActive: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Aksi untuk ${label}`}>
+        <Button variant="ghost" size="icon" aria-label={t('common.actions.menuFor', { name: label })}>
           <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {extra}
-        <DropdownMenuItem onSelect={onRename}>Ubah</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onRename}>{t('common.actions.edit')}</DropdownMenuItem>
         <DropdownMenuSeparator />
         {active ? (
           <DropdownMenuItem variant="destructive" onSelect={onToggleActive}>
-            Nonaktifkan
+            {t('common.actions.deactivate')}
           </DropdownMenuItem>
         ) : (
-          <DropdownMenuItem onSelect={onToggleActive}>Aktifkan lagi</DropdownMenuItem>
+          <DropdownMenuItem onSelect={onToggleActive}>{t('common.actions.reactivate')}</DropdownMenuItem>
         )}
       </DropdownMenuContent>
     </DropdownMenu>

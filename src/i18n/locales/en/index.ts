@@ -20,5 +20,13 @@ import { sops } from './sops';
 import { status } from './status';
 import { ui } from './ui';
 import { worker } from './worker';
+import { evidence } from './evidence';
+import { imports } from './imports';
+import { kiosks } from './kiosks';
+import { masterData } from './masterData';
+import { organisations } from './organisations';
+import { retention } from './retention';
+import { tenants } from './tenants';
+import { visitors } from './visitors';
 
-export const en: Messages<typeof id> = { actions, assessments, auth, cards, classes, common, compliance, credentials, courses, credentialTypes, dashboard, dispensations, errors, nav, persons, requirements, sops, status, ui, worker };
+export const en: Messages<typeof id> = { actions, assessments, auth, cards, classes, common, compliance, credentials, courses, credentialTypes, dashboard, dispensations, errors, nav, persons, requirements, sops, status, ui, worker, evidence, imports, kiosks, masterData, organisations, retention, tenants, visitors };

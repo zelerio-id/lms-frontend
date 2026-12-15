@@ -1,0 +1,21 @@
+/** Evidence export for an audit: one workbook, and a worker's competency history as a PDF. */
+export const evidence = {
+  description: 'Satu berkas Excel dengan lembar pekerja, kredensial, riwayat, dan dispensasi, sesuai cakupan dan periode di bawah. Setiap unduhan tercatat di catatan audit.',
+  access: 'Akses auditor Anda berlaku {{from}} sampai {{until}}, dan hanya untuk cakupan yang diundang.',
+  excel: 'Berkas Excel',
+  contractor: 'Kontraktor',
+  credentialType: 'Jenis kredensial',
+  workerNumber: 'Nomor induk pekerja',
+  allWorkers: 'Semua pekerja',
+  from: 'Periode dari',
+  to: 'Periode sampai',
+  invalidPeriod: 'Akhir periode lebih awal dari awalnya.',
+  downloadExcel: 'Unduh Excel',
+  downloaded: 'Terunduh: {{list}}.',
+  rowsOf: '{{count}} baris {{sheet}}',
+  pdfTitle: 'PDF riwayat kompetensi per pekerja',
+  pdfHint: 'Kredensial dengan tanggal, verifikasi dan pengesahan, serta dispensasi, memakai periode di atas.',
+  memberNumber: 'Nomor induk',
+  example: 'mis. BA-0005',
+  downloadPdf: 'Unduh PDF',
+};

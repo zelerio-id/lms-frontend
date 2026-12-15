@@ -20,9 +20,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ApiError } from '@/lib/api';
 import { errorText, type ErrorCode } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const schema = z.object({
-  name: z.string().trim().min(2, 'Nama minimal 2 karakter.').max(120, 'Nama maksimal 120 karakter.'),
+  name: z.string().trim().min(2, t('common.validation.nameMin')).max(120, t('common.validation.nameMax')),
   timeZone: z.string().optional(),
 });
 type Values = z.infer<typeof schema>;
@@ -54,6 +56,7 @@ export function NameDialog({
   save: (values: { name: string; timeZone?: SiteTimeZone }) => Promise<string>;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { name: '' } });
   const [serverError, setServerError] = useState<unknown>(null);
 
@@ -97,7 +100,7 @@ export function NameDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nama</FormLabel>
+                  <FormLabel>{t('common.fields.name')}</FormLabel>
                   <FormControl>
                     <Input autoFocus placeholder={placeholder} {...field} />
                   </FormControl>
@@ -111,11 +114,11 @@ export function NameDialog({
                 name="timeZone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Zona waktu</FormLabel>
+                    <FormLabel>{t('masterData.sites.timeZone')}</FormLabel>
                     <Select value={field.value ?? ''} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Pilih zona waktu" />
+                          <SelectValue placeholder={t('masterData.dialog.timeZonePlaceholder')} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -134,10 +137,10 @@ export function NameDialog({
             <ErrorBox error={serverError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Menyimpan…' : 'Simpan'}
+                {form.formState.isSubmitting ? t('common.actions.saving') : t('common.actions.save')}
               </Button>
             </DialogFooter>
           </form>

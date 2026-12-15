@@ -30,12 +30,14 @@ import {
   toOffer,
   type OfferValues,
 } from './role-offer-fields';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Emails a link that creates an account with the chosen role. Which roles and
  * Organisations it offers follows who is inviting (see `invitableRoles`).
  */
 export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenantName: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const [open, setOpen] = useState(false);
   const form = useForm<OfferValues>({ resolver: zodResolver(offerSchema), defaultValues: { email: '' } });
@@ -56,7 +58,7 @@ export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenan
   function submit(values: OfferValues) {
     create.mutate(toOffer(values), {
       onSuccess: (invitation) => {
-        toast.success(`Undangan dikirim ke ${invitation.email}.`);
+        toast.success(t('tenants.invite.sent', { email: invitation.email }));
         reset(false);
       },
       onError: (error) => {
@@ -80,14 +82,14 @@ export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenan
       <DialogTrigger asChild>
         <Button size="sm">
           <Mail />
-          Undang
+          {t('tenants.invite.open')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Undang ke {tenantName}</DialogTitle>
+          <DialogTitle>{t('tenants.invite.title', { tenant: tenantName })}</DialogTitle>
           <DialogDescription>
-            Untuk orang yang belum punya akun. Tautan di email berlaku 7 hari dan hanya bisa dipakai sekali.
+            {t('tenants.invite.description')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -96,10 +98,10 @@ export function InviteDialog({ tenantId, tenantName }: { tenantId: string; tenan
             <ErrorBox error={boxError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => reset(false)}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={create.isPending}>
-                {create.isPending ? 'Mengirim…' : 'Kirim undangan'}
+                {create.isPending ? t('tenants.invite.sending') : t('tenants.invite.send')}
               </Button>
             </DialogFooter>
           </form>

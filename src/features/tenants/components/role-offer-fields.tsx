@@ -13,15 +13,17 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { roleLabel, type OfferRole } from '@/lib/access';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const WHOLE_TENANT = 'tenant';
 
 /** The fields of an invitation or a grant: who, which role, where, and for an auditor how long. */
 export const offerSchema = z
   .object({
-    email: z.string().trim().email('Masukkan email yang valid.'),
+    email: z.string().trim().email(t('tenants.offer.errors.email')),
     role: z.enum(['TENANT_ADMIN', 'APPROVER', 'VERIFIER', 'CONTRACTOR_ADMIN', 'AUDITOR', 'INSTRUCTOR', 'ASSESSOR'], {
-      message: 'Pilih peran.',
+      message: t('tenants.offer.errors.role'),
     }),
     /** An Organisation id, or WHOLE_TENANT (auditor only). */
     organisationId: z.string().optional(),
@@ -31,17 +33,17 @@ export const offerSchema = z
   })
   .superRefine((values, ctx) => {
     if (values.role === 'CONTRACTOR_ADMIN' && !values.organisationId) {
-      ctx.addIssue({ code: 'custom', path: ['organisationId'], message: 'Pilih organisasi.' });
+      ctx.addIssue({ code: 'custom', path: ['organisationId'], message: t('tenants.offer.errors.organisation') });
     }
     if (values.role !== 'AUDITOR') return;
     if (!values.accessUntil) {
-      ctx.addIssue({ code: 'custom', path: ['accessUntil'], message: 'Isi tanggal akhir akses.' });
+      ctx.addIssue({ code: 'custom', path: ['accessUntil'], message: t('tenants.offer.errors.untilRequired') });
       return;
     }
     if (endOfDay(values.accessUntil) <= new Date()) {
-      ctx.addIssue({ code: 'custom', path: ['accessUntil'], message: 'Tanggal akhir harus hari ini atau setelahnya.' });
+      ctx.addIssue({ code: 'custom', path: ['accessUntil'], message: t('tenants.offer.errors.untilPast') });
     } else if (values.accessFrom && values.accessUntil < values.accessFrom) {
-      ctx.addIssue({ code: 'custom', path: ['accessUntil'], message: 'Tanggal akhir tidak boleh sebelum tanggal mulai.' });
+      ctx.addIssue({ code: 'custom', path: ['accessUntil'], message: t('tenants.offer.errors.untilBeforeFrom') });
     }
   });
 export type OfferValues = z.infer<typeof offerSchema>;
@@ -84,13 +86,13 @@ export function scopeChoices(organisations: Organisation[] | undefined, excludeI
 }
 
 const SCOPE_HINT: Record<OfferRole, string> = {
-  TENANT_ADMIN: 'Berlaku untuk seluruh tenant.',
-  APPROVER: 'Berlaku untuk seluruh tenant.',
-  VERIFIER: 'Berlaku untuk seluruh tenant.',
-  CONTRACTOR_ADMIN: 'Untuk organisasi yang dipilih beserta subkontraktor di bawahnya.',
-  AUDITOR: 'Hanya bisa membaca, selama masa akses yang ditentukan.',
-  INSTRUCTOR: 'Menjalankan kelas tatap muka: kehadiran dan hasil.',
-  ASSESSOR: 'Menilai kemampuan praktik di lapangan, sesuai wewenang yang diberikan admin.',
+  TENANT_ADMIN: t('tenants.offer.scopeHint.WHOLE_TENANT'),
+  APPROVER: t('tenants.offer.scopeHint.WHOLE_TENANT'),
+  VERIFIER: t('tenants.offer.scopeHint.WHOLE_TENANT'),
+  CONTRACTOR_ADMIN: t('tenants.offer.scopeHint.CONTRACTOR_ADMIN'),
+  AUDITOR: t('tenants.offer.scopeHint.AUDITOR'),
+  INSTRUCTOR: t('tenants.offer.scopeHint.INSTRUCTOR'),
+  ASSESSOR: t('tenants.offer.scopeHint.ASSESSOR'),
 };
 
 /** Email, role, and the scope and period fields that role needs. Shared by invite and grant. */
@@ -105,6 +107,7 @@ export function RoleOfferFields({
   organisations: Organisation[];
 }) {
   const role = form.watch('role');
+  const { t } = useTranslation();
 
   return (
     <>
@@ -113,9 +116,9 @@ export function RoleOfferFields({
         name="email"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Email</FormLabel>
+            <FormLabel>{t('tenants.offer.email')}</FormLabel>
             <FormControl>
-              <Input autoFocus type="email" placeholder="nama@perusahaan.co.id" {...field} />
+              <Input autoFocus type="email" placeholder={t('tenants.offer.emailPlaceholder')} {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -126,7 +129,7 @@ export function RoleOfferFields({
         name="role"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Peran</FormLabel>
+            <FormLabel>{t('tenants.offer.role')}</FormLabel>
             <Select
               value={field.value ?? ''}
               onValueChange={(value) => {
@@ -137,7 +140,7 @@ export function RoleOfferFields({
             >
               <FormControl>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Pilih peran" />
+                  <SelectValue placeholder={t('tenants.offer.rolePlaceholder')} />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -159,17 +162,17 @@ export function RoleOfferFields({
           name="organisationId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{role === 'AUDITOR' ? 'Cakupan' : 'Organisasi'}</FormLabel>
+              <FormLabel>{role === 'AUDITOR' ? t('tenants.offer.scope') : t('common.fields.organisation')}</FormLabel>
               <Select value={field.value ?? ''} onValueChange={field.onChange}>
                 <FormControl>
                   <SelectTrigger className="w-full">
                     <SelectValue
-                      placeholder={organisations.length ? 'Pilih kontraktor atau subkontraktor' : 'Belum ada organisasi yang bisa dipilih'}
+                      placeholder={organisations.length ? t('tenants.offer.organisationPlaceholder') : t('tenants.offer.noOrganisation')}
                     />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {role === 'AUDITOR' && <SelectItem value={WHOLE_TENANT}>Seluruh tenant</SelectItem>}
+                  {role === 'AUDITOR' && <SelectItem value={WHOLE_TENANT}>{t('tenants.offer.wholeTenant')}</SelectItem>}
                   {organisations.map((organisation) => (
                     <SelectItem key={organisation.id} value={organisation.id}>
                       {organisation.name} · {ORGANISATION_TYPE_LABELS[organisation.type]}
@@ -189,11 +192,11 @@ export function RoleOfferFields({
             name="accessFrom"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Akses mulai</FormLabel>
+                <FormLabel>{t('tenants.offer.accessFrom')}</FormLabel>
                 <FormControl>
                   <Input type="date" {...field} value={field.value ?? ''} />
                 </FormControl>
-                <FormDescription>Kosong = langsung.</FormDescription>
+                <FormDescription>{t('tenants.offer.accessFromHint')}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -203,7 +206,7 @@ export function RoleOfferFields({
             name="accessUntil"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Akses sampai</FormLabel>
+                <FormLabel>{t('tenants.offer.accessUntil')}</FormLabel>
                 <FormControl>
                   <Input type="date" {...field} value={field.value ?? ''} />
                 </FormControl>

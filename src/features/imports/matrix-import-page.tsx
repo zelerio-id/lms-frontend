@@ -9,13 +9,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { failedRowsCsv } from './csv';
+import { useTranslation } from 'react-i18next';
 
-const OUTCOME_LABELS = { ADD: 'Baru', CHANGE: 'Diubah', UNCHANGED: 'Tidak berubah', ERROR: 'Gagal' } as const;
 const OUTCOME_VARIANTS = { ADD: 'default', CHANGE: 'secondary', UNCHANGED: 'outline', ERROR: 'destructive' } as const;
 const SHOWN = 200;
 
 /** Export, edit and import the Competency matrix through one template (PRD R6, R13). */
 export function MatrixImportPage({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const [file, setFile] = useState<File | undefined>();
   const [removeMissing, setRemoveMissing] = useState(false);
   const [result, setResult] = useState<MatrixImportResult | undefined>();
@@ -32,29 +33,29 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Impor matriks kompetensi</h1>
+        <h1 className="text-xl font-semibold">{t('imports.matrix.title')}</h1>
       </Header>
       <Main>
         <Link to="/tenants/$tenantId/competency-matrix" params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">
-          ← Matriks kompetensi
+          ← {t('nav.pages.matrix')}
         </Link>
         <div className="mb-6">
           <p className="text-muted-foreground">
-            Unduh matriks yang berlaku, ubah di Excel, lalu impor kembali. Periksa dulu: pratinjau menunjukkan aturan yang ditambah, diubah, dan dinonaktifkan sebelum disimpan. Status kepatuhan pekerja dihitung ulang setelah impor.
+            {t('imports.matrix.intro')}
           </p>
         </div>
 
         <section className="mb-6 flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => download.mutate({ what: 'export', format: 'xlsx' })} disabled={download.isPending}>
             <Download />
-            Unduh matriks (Excel)
+            {t('imports.matrix.downloadExcel')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => download.mutate({ what: 'export', format: 'csv' })} disabled={download.isPending}>
             <Download />
-            Unduh matriks (CSV)
+            {t('imports.matrix.downloadCsv')}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => download.mutate({ what: 'template', format: 'xlsx' })} disabled={download.isPending}>
-            Template kosong
+            {t('imports.matrix.emptyTemplate')}
           </Button>
         </section>
 
@@ -64,7 +65,7 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
             type="file"
             accept=".xlsx,.csv"
             className="sr-only"
-            aria-label="Berkas impor"
+            aria-label={t('imports.file.label')}
             onChange={(event) => {
               setFile(event.target.files?.[0]);
               setResult(undefined);
@@ -72,11 +73,11 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
           />
           <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
             <FileSpreadsheet />
-            {file ? 'Ganti berkas' : 'Pilih berkas'}
+            {file ? t('imports.file.change') : t('imports.file.choose')}
           </Button>
           {file && <span className="text-sm">{file.name}</span>}
           <Button size="sm" onClick={() => check(false)} disabled={!file || run.isPending}>
-            Periksa
+            {t('imports.check')}
           </Button>
         </section>
         <label className="mb-6 flex items-start gap-2 text-sm">
@@ -90,47 +91,47 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
             }}
           />
           <span>
-            Nonaktifkan aturan yang tidak ada di berkas
-            <span className="text-muted-foreground block">Biarkan mati kalau berkasnya hanya sebagian matriks. Aturan tidak pernah dihapus, hanya dinonaktifkan.</span>
+            {t('imports.matrix.removeMissing')}
+            <span className="text-muted-foreground block">{t('imports.matrix.removeHint')}</span>
           </span>
         </label>
         <ErrorBox error={run.error} />
 
         {result && (
           <section aria-live="polite">
-            <h3 className="mb-2 text-lg font-semibold">{result.applied ? 'Hasil impor' : 'Pratinjau (belum disimpan)'}</h3>
+            <h3 className="mb-2 text-lg font-semibold">{result.applied ? t('imports.applied') : t('imports.preview')}</h3>
             <p className="mb-3 text-sm">
-              {result.counts.rows} baris: {result.counts.add} baru, {result.counts.change} diubah, {result.counts.unchanged} tidak berubah,{' '}
-              <span className={result.counts.error > 0 ? 'text-destructive font-medium' : ''}>{result.counts.error} gagal</span>
-              {result.removeMissing && <>, {result.counts.remove} dinonaktifkan</>}.
+              {t('imports.matrix.summary', { count: result.counts.rows, add: result.counts.add, change: result.counts.change, unchanged: result.counts.unchanged })}{' '}
+              <span className={result.counts.error > 0 ? 'text-destructive font-medium' : ''}>{t('imports.failedN', { n: result.counts.error })}</span>
+              {result.removeMissing && t('imports.matrix.deactivated', { count: result.counts.remove })}.
             </p>
             {result.removalsHeld && (
               <p className="text-destructive mb-3 text-sm">
-                Penonaktifan ditahan karena ada baris yang gagal. Perbaiki dulu, supaya salah ketik tidak mematikan aturan yang seharusnya tetap.
+                {t('imports.matrix.held')}
               </p>
             )}
             {result.applied && result.recompute && (
               <p className="text-muted-foreground mb-3 text-sm">
                 {result.recompute.jobId
-                  ? `Status kepatuhan ${result.recompute.engagements} penempatan dihitung ulang di latar belakang.`
-                  : `Status kepatuhan ${result.recompute.engagements} penempatan sudah dihitung ulang.`}
+                  ? t('imports.matrix.recomputeJob', { count: result.recompute.engagements })
+                  : t('imports.matrix.recomputeDone', { count: result.recompute.engagements })}
               </p>
             )}
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {!result.applied && (
                 <Button size="sm" onClick={() => check(true)} disabled={changes === 0 || run.isPending}>
                   <Upload />
-                  Impor {changes} perubahan
+                  {t('imports.matrix.importChanges', { count: changes })}
                 </Button>
               )}
               {failed.length > 0 && (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => saveBlob(new Blob([failedRowsCsv(result.headers, failed)], { type: 'text/csv;charset=utf-8' }), 'baris-gagal-matriks.csv')}
+                  onClick={() => saveBlob(new Blob([failedRowsCsv(result.headers, failed)], { type: 'text/csv;charset=utf-8' }), t('imports.matrix.failedFile'))}
                 >
                   <Download />
-                  Unduh {failed.length} baris gagal
+                  {t('imports.downloadFailed', { count: failed.length })}
                 </Button>
               )}
             </div>
@@ -139,12 +140,12 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-16">Baris</TableHead>
-                    <TableHead>Posisi</TableHead>
-                    <TableHead>Site</TableHead>
-                    <TableHead>Kredensial</TableHead>
-                    <TableHead>Hasil</TableHead>
-                    <TableHead>Keterangan</TableHead>
+                    <TableHead className="w-16">{t('imports.columns.line')}</TableHead>
+                    <TableHead>{t('common.fields.position')}</TableHead>
+                    <TableHead>{t('common.fields.site')}</TableHead>
+                    <TableHead>{t('common.fields.credential')}</TableHead>
+                    <TableHead>{t('imports.columns.result')}</TableHead>
+                    <TableHead>{t('imports.columns.note')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -155,7 +156,7 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
                       <TableCell>{row.cells['Site']}</TableCell>
                       <TableCell>{row.cells['Jenis kredensial']}</TableCell>
                       <TableCell>
-                        <Badge variant={OUTCOME_VARIANTS[row.outcome]}>{OUTCOME_LABELS[row.outcome]}</Badge>
+                        <Badge variant={OUTCOME_VARIANTS[row.outcome]}>{t(`imports.matrixOutcome.${row.outcome}`)}</Badge>
                       </TableCell>
                       <TableCell className="text-muted-foreground whitespace-normal text-sm">{row.errors.length > 0 ? row.errors.join('; ') : row.note}</TableCell>
                     </TableRow>
@@ -163,18 +164,18 @@ export function MatrixImportPage({ tenantId }: { tenantId: string }) {
                 </TableBody>
               </Table>
             </div>
-            {result.rows.length > SHOWN && <p className="text-muted-foreground mb-4 text-sm">Menampilkan {SHOWN} dari {result.rows.length} baris.</p>}
+            {result.rows.length > SHOWN && <p className="text-muted-foreground mb-4 text-sm">{t('imports.matrix.shown', { shown: SHOWN, total: result.rows.length })}</p>}
 
             {result.removed.length > 0 && (
               <>
-                <h3 className="mb-2 text-lg font-semibold">Dinonaktifkan ({result.removed.length})</h3>
+                <h3 className="mb-2 text-lg font-semibold">{t('imports.matrix.removed', { count: result.removed.length })}</h3>
                 <div>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Posisi</TableHead>
-                        <TableHead>Site</TableHead>
-                        <TableHead>Kredensial</TableHead>
+                        <TableHead>{t('common.fields.position')}</TableHead>
+                        <TableHead>{t('common.fields.site')}</TableHead>
+                        <TableHead>{t('common.fields.credential')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

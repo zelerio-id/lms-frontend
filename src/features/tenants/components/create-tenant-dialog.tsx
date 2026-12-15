@@ -29,21 +29,24 @@ import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api';
 import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 // Same rules as the API, so most mistakes are caught before a request.
 const schema = z.object({
-  name: z.string().trim().min(2, 'Nama minimal 2 karakter.').max(120, 'Nama maksimal 120 karakter.'),
+  name: z.string().trim().min(2, t('common.validation.nameMin')).max(120, t('common.validation.nameMax')),
   slug: z
     .string()
     .trim()
     .regex(
       /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/,
-      'Slug 3–40 karakter: huruf kecil, angka, dan tanda hubung, tidak diawali atau diakhiri tanda hubung.',
+      t('tenants.create.slugRule'),
     ),
 });
 type Values = z.infer<typeof schema>;
 
 export function CreateTenantDialog() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // The slug follows the name until the admin edits it by hand.
   const [slugTouched, setSlugTouched] = useState(false);
@@ -65,7 +68,7 @@ export function CreateTenantDialog() {
   function submit(values: Values) {
     create.mutate(values, {
       onSuccess: (tenant) => {
-        toast.success(`Tenant ${tenant.name} dibuat.`);
+        toast.success(t('tenants.create.created', { name: tenant.name }));
         reset(false);
       },
       onError: (error) => {
@@ -89,13 +92,13 @@ export function CreateTenantDialog() {
       <DialogTrigger asChild>
         <Button>
           <Plus />
-          Tambah tenant
+          {t('tenants.create.open')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Tambah tenant</DialogTitle>
-          <DialogDescription>Satu tenant untuk satu klien, biasanya pemegang IUP.</DialogDescription>
+          <DialogTitle>{t('tenants.create.open')}</DialogTitle>
+          <DialogDescription>{t('tenants.create.description')}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(submit)} className="grid gap-4">
@@ -104,11 +107,11 @@ export function CreateTenantDialog() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nama</FormLabel>
+                  <FormLabel>{t('common.fields.name')}</FormLabel>
                   <FormControl>
                     <Input
                       autoFocus
-                      placeholder="PT Tambang Contoh"
+                      placeholder={t('tenants.create.placeholder')}
                       {...field}
                       onChange={(event) => {
                         field.onChange(event);
@@ -127,10 +130,10 @@ export function CreateTenantDialog() {
               name="slug"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Slug</FormLabel>
+                  <FormLabel>{t('tenants.columns.slug')}</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="tambang-contoh"
+                      placeholder={t('tenants.create.slugPlaceholder')}
                       {...field}
                       onChange={(event) => {
                         setSlugTouched(true);
@@ -139,7 +142,7 @@ export function CreateTenantDialog() {
                       }}
                     />
                   </FormControl>
-                  <FormDescription>Pengenal unik tenant, tidak bisa sama dengan tenant lain.</FormDescription>
+                  <FormDescription>{t('tenants.create.slugHint')}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -147,10 +150,10 @@ export function CreateTenantDialog() {
             <ErrorBox error={boxError} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => reset(false)}>
-                Batal
+                {t('common.actions.cancel')}
               </Button>
               <Button type="submit" disabled={create.isPending}>
-                {create.isPending ? 'Menyimpan…' : 'Simpan'}
+                {create.isPending ? t('common.actions.saving') : t('common.actions.save')}
               </Button>
             </DialogFooter>
           </form>

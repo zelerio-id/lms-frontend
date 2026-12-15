@@ -30,12 +30,14 @@ import { cn } from '@/lib/utils';
 import { InvitationsSection } from '@/features/tenants/components/invitations-section';
 import { DeactivateDialog } from './components/deactivate-dialog';
 import { OrganisationDialog, type OrganisationDialogMode } from './components/organisation-dialog';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A Tenant's Organisation tree: the IUP holder, its Contractors and their
  * Subcontractors. A contractor admin sees and changes only their subtree.
  */
 export function Organisations({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const manageAll = canManageAllOrganisations(user, tenantId);
   const organisations = useOrganisations(tenantId);
@@ -59,7 +61,7 @@ export function Organisations({ tenantId }: { tenantId: string }) {
     update.mutate(
       { id: organisation.id, active: true },
       {
-        onSuccess: () => toast.success(`${organisation.name} diaktifkan lagi.`),
+        onSuccess: () => toast.success(t('organisations.reactivated', { name: organisation.name })),
         onError: (error) => toast.error(errorMessage(error)),
       },
     );
@@ -68,7 +70,7 @@ export function Organisations({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Organisasi</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.organisations')}</h1>
       </Header>
       <Main>
         {canViewTenant(user, tenantId) && (
@@ -78,21 +80,21 @@ export function Organisations({ tenantId }: { tenantId: string }) {
             className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
           >
             <ArrowLeft className="size-4" aria-hidden />
-            Ringkasan tenant
+            {t('tenants.overview')}
           </Link>
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-muted-foreground">
               {manageAll
-                ? `Pemegang IUP ${tenantName}, kontraktornya, dan subkontraktor di bawahnya.`
-                : 'Organisasimu dan subkontraktor di bawahnya.'}
+                ? t('organisations.descriptionAll', { tenant: tenantName })
+                : t('organisations.descriptionOwn')}
             </p>
           </div>
           {manageAll && holder && (
             <Button size="sm" onClick={() => setDialog({ kind: 'create', parent: holder, type: 'CONTRACTOR' })}>
               <Plus />
-              Tambah kontraktor
+              {t('organisations.addContractor')}
             </Button>
           )}
         </div>
@@ -102,11 +104,11 @@ export function Organisations({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nama</TableHead>
-                <TableHead>Jenis</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('common.fields.name')}</TableHead>
+                <TableHead>{t('organisations.type')}</TableHead>
+                <TableHead>{t('common.fields.status')}</TableHead>
                 <TableHead className="w-12">
-                  <span className="sr-only">Aksi</span>
+                  <span className="sr-only">{t('common.actions.menu')}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -142,13 +144,13 @@ export function Organisations({ tenantId }: { tenantId: string }) {
                     <TableCell className="whitespace-nowrap">{ORGANISATION_TYPE_LABELS[organisation.type]}</TableCell>
                     <TableCell>
                       <Badge variant={organisation.active ? 'secondary' : 'outline'}>
-                        {organisation.active ? 'Aktif' : 'Nonaktif'}
+                        {organisation.active ? t('common.status.active') : t('common.status.inactive')}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={`Aksi untuk ${organisation.name}`}>
+                          <Button variant="ghost" size="icon" aria-label={t('common.actions.menuFor', { name: organisation.name })}>
                             <MoreHorizontal />
                           </Button>
                         </DropdownMenuTrigger>
@@ -157,7 +159,7 @@ export function Organisations({ tenantId }: { tenantId: string }) {
                             <DropdownMenuItem
                               onSelect={() => setDialog({ kind: 'create', parent: organisation, type: 'CONTRACTOR' })}
                             >
-                              Tambah kontraktor
+                              {t('organisations.addContractor')}
                             </DropdownMenuItem>
                           )}
                           {organisation.active && organisation.type !== 'IUP_HOLDER' && (
@@ -166,21 +168,21 @@ export function Organisations({ tenantId }: { tenantId: string }) {
                                 setDialog({ kind: 'create', parent: organisation, type: 'SUBCONTRACTOR' })
                               }
                             >
-                              Tambah subkontraktor
+                              {t('organisations.addSubcontractor')}
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuItem onSelect={() => setDialog({ kind: 'rename', organisation })}>
-                            Ubah nama
+                            {t('organisations.rename')}
                           </DropdownMenuItem>
                           {canDeactivate && (
                             <>
                               <DropdownMenuSeparator />
                               {organisation.active ? (
                                 <DropdownMenuItem variant="destructive" onSelect={() => setDeactivating(organisation)}>
-                                  Nonaktifkan
+                                  {t('common.actions.deactivate')}
                                 </DropdownMenuItem>
                               ) : (
-                                <DropdownMenuItem onSelect={() => reactivate(organisation)}>Aktifkan lagi</DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => reactivate(organisation)}>{t('common.actions.reactivate')}</DropdownMenuItem>
                               )}
                             </>
                           )}

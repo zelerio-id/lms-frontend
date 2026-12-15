@@ -18,14 +18,16 @@ import { CancelInvitationButton } from './cancel-invitation-button';
 import { InviteDialog } from './invite-dialog';
 import { ResendInvitationButton } from './resend-invitation-button';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
+import { t } from '@/i18n';
 
 const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
 
 const STATUS: Record<InvitationStatus, { label: string; variant: 'default' | 'secondary' | 'outline' }> = {
-  PENDING: { label: 'Menunggu', variant: 'default' },
-  ACCEPTED: { label: 'Diterima', variant: 'secondary' },
-  CANCELLED: { label: 'Dibatalkan', variant: 'outline' },
-  EXPIRED: { label: 'Kedaluwarsa', variant: 'outline' },
+  PENDING: { label: t('tenants.invitations.status.PENDING'), variant: 'default' },
+  ACCEPTED: { label: t('tenants.invitations.status.ACCEPTED'), variant: 'secondary' },
+  CANCELLED: { label: t('tenants.invitations.status.CANCELLED'), variant: 'outline' },
+  EXPIRED: { label: t('tenants.invitations.status.EXPIRED'), variant: 'outline' },
 };
 
 /**
@@ -42,6 +44,7 @@ export function InvitationsSection({
   tenantName: string;
   canManage: boolean;
 }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const invitations = useInvitations(tenantId, page);
   const meta = invitations.data?.meta;
@@ -52,8 +55,8 @@ export function InvitationsSection({
     <section className="mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h3 className="text-lg font-semibold">Undangan</h3>
-          <p className="text-muted-foreground text-sm">Akun baru dibuat lewat undangan email.</p>
+          <h3 className="text-lg font-semibold">{t('tenants.invitations.title')}</h3>
+          <p className="text-muted-foreground text-sm">{t('tenants.invitations.description')}</p>
         </div>
         {canManage && <InviteDialog tenantId={tenantId} tenantName={tenantName} />}
       </div>
@@ -62,10 +65,10 @@ export function InvitationsSection({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Email</TableHead>
-              <TableHead>Peran</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Berlaku sampai</TableHead>
+              <TableHead>{t('tenants.invitations.columns.email')}</TableHead>
+              <TableHead>{t('tenants.invitations.columns.role')}</TableHead>
+              <TableHead>{t('common.fields.status')}</TableHead>
+              <TableHead>{t('tenants.invitations.columns.validUntil')}</TableHead>
               {canManage && <TableHead className="w-24" />}
             </TableRow>
           </TableHeader>
@@ -81,7 +84,7 @@ export function InvitationsSection({
             {!invitations.isPending && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={columns} className="text-muted-foreground h-20 text-center">
-                  Belum ada undangan.
+                  {t('tenants.invitations.none')}
                 </TableCell>
               </TableRow>
             )}
@@ -91,7 +94,7 @@ export function InvitationsSection({
                   <div>{invitation.email}</div>
                   {invitation.invitedBy && (
                     <div className="text-muted-foreground text-sm">
-                      oleh {invitation.invitedBy.name ?? invitation.invitedBy.email}
+                      {t('tenants.invitations.by', { name: invitation.invitedBy.name ?? invitation.invitedBy.email })}
                     </div>
                   )}
                 </TableCell>

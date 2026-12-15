@@ -17,11 +17,13 @@ import {
 } from '@/components/ui/table';
 import { CreateTenantDialog } from './components/create-tenant-dialog';
 import { intlLocale } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium' });
 
 /** Platform admin: every client of the platform. */
 export function Tenants() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const tenants = useTenants(page);
   const meta = tenants.data?.meta;
@@ -30,12 +32,12 @@ export function Tenants() {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Tenant</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.tenants')}</h1>
       </Header>
       <Main>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-muted-foreground">Klien platform. Data tiap tenant terpisah dari tenant lain.</p>
+            <p className="text-muted-foreground">{t('tenants.description')}</p>
           </div>
           <CreateTenantDialog />
         </div>
@@ -44,10 +46,10 @@ export function Tenants() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nama</TableHead>
-                <TableHead>Slug</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Dibuat</TableHead>
+                <TableHead>{t('common.fields.name')}</TableHead>
+                <TableHead>{t('tenants.columns.slug')}</TableHead>
+                <TableHead>{t('common.fields.status')}</TableHead>
+                <TableHead>{t('tenants.columns.created')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -62,7 +64,7 @@ export function Tenants() {
               {!tenants.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground h-24 text-center">
-                    Belum ada tenant.
+                    {t('tenants.none')}
                   </TableCell>
                 </TableRow>
               )}
@@ -80,7 +82,7 @@ export function Tenants() {
                   <TableCell className="text-muted-foreground font-mono text-sm">{tenant.slug}</TableCell>
                   <TableCell>
                     <Badge variant={tenant.active ? 'secondary' : 'outline'}>
-                      {tenant.active ? 'Aktif' : 'Nonaktif'}
+                      {tenant.active ? t('common.status.active') : t('common.status.inactive')}
                     </Badge>
                   </TableCell>
                   <TableCell>{dateFormat.format(new Date(tenant.createdAt))}</TableCell>
