@@ -77,7 +77,7 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
                 </Chip>
               )}
               <Button
-                className="h-11 min-h-11! px-5 text-base!"
+                className="mt-3 h-11 min-h-11! w-full text-base!"
                 disabled={signUp.isPending}
                 onClick={() => signUp.mutate(row.courseId, { onSuccess: (done) => onOpen(done.enrolmentId) })}
               >
