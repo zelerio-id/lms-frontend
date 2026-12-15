@@ -1,4 +1,4 @@
-import { BookOpen, CircleCheck, Clock, FileText, HardHat, Home, ListTodo, OctagonX, QrCode, ShieldAlert, ShieldCheck, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { HardHat, CircleCheck, Clock, ClipboardCheck, Pickaxe, Gauge, ListTodo, OctagonX, QrCode, ShieldAlert, TriangleAlert, type LucideIcon, IdCard } from 'lucide-react';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -55,7 +55,7 @@ export function WorkerHome() {
 
       {data.statuses.map((status) => (
         <section key={status.engagementId} className="grid gap-4">
-          <ItemCard icon={HardHat} title={status.position.name} meta={`${status.site.name} · ${status.organisation.name}`} />
+          <ItemCard icon={Pickaxe} title={status.position.name} meta={`${status.site.name} · ${status.organisation.name}`} />
           {status.reasons.length === 0 ? (
             <ItemCard icon={CircleCheck} tone="ok" title="Tidak ada yang perlu diurus" />
           ) : (
@@ -92,7 +92,7 @@ export function WorkerHome() {
       {tab === 'credentials' && (
         <>
       <section className="grid gap-3">
-        <SectionHeading icon={ShieldCheck}>Kredensialku</SectionHeading>
+        <SectionHeading icon={IdCard}>Kredensialku</SectionHeading>
         {data.credentials.length === 0 ? (
           <p className="text-muted-foreground text-lg">Belum ada kredensial tercatat.</p>
         ) : (
@@ -105,7 +105,7 @@ export function WorkerHome() {
               return (
                 <li key={latest.id}>
                   <ItemCard
-                    icon={ShieldCheck}
+                    icon={IdCard}
                     tone={tone}
                     title={latest.credentialType.name}
                     meta={`${latest.number ? `No. ${latest.number} · ` : ''}${latest.expiryDate ? `berlaku sampai ${formatDay(latest.expiryDate)}` : 'tanpa batas waktu'}`}
@@ -160,10 +160,10 @@ const REASON_ICON: Record<ReasonKind, LucideIcon> = { MISSING: OctagonX, EXPIRED
 type TabId = 'home' | 'courses' | 'sops' | 'credentials' | 'qr';
 
 const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
-  { id: 'home', label: 'Beranda', icon: Home },
-  { id: 'courses', label: 'Kursus', icon: BookOpen },
-  { id: 'sops', label: 'SOP', icon: FileText },
-  { id: 'credentials', label: 'Kredensial', icon: ShieldCheck },
+  { id: 'home', label: 'Beranda', icon: Gauge },
+  { id: 'courses', label: 'Kursus', icon: HardHat },
+  { id: 'sops', label: 'SOP', icon: ClipboardCheck },
+  { id: 'credentials', label: 'Kredensial', icon: IdCard },
   { id: 'qr', label: 'QR', icon: QrCode },
 ];
 

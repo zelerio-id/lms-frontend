@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, CheckCircle2, CircleCheck, Circle, FileText, Film, Lock, SquarePlay, Type, ListChecks, GraduationCap } from 'lucide-react';
+import { ArrowLeft, HardHat, CheckCircle2, CircleCheck, Circle, ClipboardCheck, Film, Lock, SquarePlay, Type, ListChecks, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
@@ -11,7 +11,7 @@ import { WorkerQuiz } from './quiz';
 import { Callout, Chip, ItemCard, SectionHeading } from './cards';
 
 const LESSON_LABELS = { TEXT: 'Bacaan', PDF: 'Dokumen PDF', VIDEO: 'Video', YOUTUBE: 'Video YouTube' } as const;
-const icons = { TEXT: Type, PDF: FileText, VIDEO: Film, YOUTUBE: SquarePlay } as const;
+const icons = { TEXT: Type, PDF: ClipboardCheck, VIDEO: Film, YOUTUBE: SquarePlay } as const;
 
 /** "Kursusku" on a worker's page: what was assigned, how far along they are, and what they may sign up for. */
 export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
@@ -22,7 +22,7 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
   return (
     <div className="grid gap-6">
       <section className="grid gap-3">
-        <SectionHeading icon={BookOpen} count={rows.length}>
+        <SectionHeading icon={HardHat} count={rows.length}>
           Kursusku
         </SectionHeading>
         {rows.length === 0 ? (
@@ -32,7 +32,7 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
             {rows.map((row) => (
               <li key={row.enrolmentId}>
                 <ItemCard
-                  icon={row.completedOn ? CheckCircle2 : BookOpen}
+                  icon={row.completedOn ? CheckCircle2 : HardHat}
                   tone={row.completedOn ? 'ok' : row.waitingFor.length > 0 ? 'neutral' : 'info'}
                   title={row.title}
                   meta={row.completedOn ? `Selesai ${formatDay(row.completedOn)}` : progressText(row.lessonsDone, row.lessonsTotal)}
@@ -65,14 +65,14 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
   if (rows.length === 0) return null;
   return (
     <section className="grid gap-3">
-      <SectionHeading icon={GraduationCap}>Kursus tersedia</SectionHeading>
+      <SectionHeading icon={Wrench}>Kursus tersedia</SectionHeading>
       {signUp.error && <ErrorBox error={signUp.error} />}
       <ul className="grid gap-3">
         {rows.map((row) => (
           <li key={row.courseId}>
-            <ItemCard icon={GraduationCap} title={row.title}>
+            <ItemCard icon={Wrench} title={row.title}>
               {row.description && <p className="text-muted-foreground line-clamp-2 w-full text-base">{row.description}</p>}
-              <Chip icon={BookOpen}>{row.lessonsTotal} pelajaran</Chip>
+              <Chip icon={HardHat}>{row.lessonsTotal} pelajaran</Chip>
               {row.hasQuiz && <Chip icon={ListChecks}>Ada kuis</Chip>}
               {row.prerequisites.length > 0 && (
                 <Chip icon={Lock} tone="warn">

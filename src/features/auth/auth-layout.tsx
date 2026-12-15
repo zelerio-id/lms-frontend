@@ -6,7 +6,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <div className="grid min-h-svh items-center justify-center p-4">
       <div className="mx-auto flex w-full max-w-sm flex-col justify-center space-y-2 py-8">
         <div className="mb-4 flex items-center justify-center gap-2">
-          <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
+          <img src="/icon.svg" alt="" className="size-10" />
           <h1 className="text-xl font-medium">LMS</h1>
         </div>
         {children}

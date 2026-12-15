@@ -1,4 +1,4 @@
-import { ArrowLeft, CircleCheck, Clock, FileText, OctagonX } from 'lucide-react';
+import { ArrowLeft, CircleCheck, Clock, ClipboardCheck, OctagonX } from 'lucide-react';
 import { useState } from 'react';
 import { useAcknowledgeSop, useSopFile, useWorkerSops, type WorkerSop } from '@/api/sops';
 import { ErrorBox } from '@/components/error-box';
@@ -18,19 +18,19 @@ export function WorkerSopList() {
   if (rows.length === 0) {
     return (
       <section className="grid gap-3">
-        <SectionHeading icon={FileText}>Dokumen yang harus dibaca</SectionHeading>
+        <SectionHeading icon={ClipboardCheck}>Dokumen yang harus dibaca</SectionHeading>
         <p className="text-muted-foreground text-lg">Tidak ada SOP yang perlu kamu baca.</p>
       </section>
     );
   }
   return (
     <section className="grid gap-3">
-      <SectionHeading icon={FileText}>Dokumen yang harus dibaca</SectionHeading>
+      <SectionHeading icon={ClipboardCheck}>Dokumen yang harus dibaca</SectionHeading>
       <ul className="grid gap-3">
         {rows.map((row) => (
           <li key={row.id}>
             <ItemCard
-              icon={row.acknowledgedAt ? CircleCheck : FileText}
+              icon={row.acknowledgedAt ? CircleCheck : ClipboardCheck}
               tone={row.acknowledgedAt ? 'ok' : row.overdue ? 'bad' : 'warn'}
               title={row.title}
               onClick={() => setOpen(row)}
@@ -66,14 +66,14 @@ function SopReader({ sop, onBack }: { sop: WorkerSop; onBack: () => void }) {
       <Button variant="ghost" size="lg" className="h-14 justify-self-start text-lg" onClick={onBack}>
         <ArrowLeft className="size-4" aria-hidden /> Kembali
       </Button>
-      <ItemCard icon={FileText} tone={sop.acknowledgedAt ? 'ok' : sop.overdue ? 'bad' : 'warn'} title={sop.title}>
+      <ItemCard icon={ClipboardCheck} tone={sop.acknowledgedAt ? 'ok' : sop.overdue ? 'bad' : 'warn'} title={sop.title}>
         <Chip>Versi {sop.version}</Chip>
         <Chip icon={Clock} tone={sop.overdue ? 'bad' : 'neutral'}>
           Batas {formatDay(sop.dueDate)}
         </Chip>
       </ItemCard>
       <Button size="lg" variant="secondary" className="h-14 text-lg" disabled={file.isPending} onClick={() => file.mutate(sop.id, { onSuccess: (link) => window.open(link.url, '_blank', 'noopener') })}>
-        <FileText className="size-5" aria-hidden /> Buka dokumen
+        <ClipboardCheck className="size-5" aria-hidden /> Buka dokumen
       </Button>
       <ErrorBox error={file.error ?? ack.error} />
       {sop.acknowledgedAt ? (
