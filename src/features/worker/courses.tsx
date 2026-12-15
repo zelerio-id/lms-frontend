@@ -74,12 +74,12 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
             <ItemCard icon={Wrench} title={row.title} meta={`${row.lessonsTotal} pelajaran${row.hasQuiz ? ' · Ada kuis' : ''}`}>
               {row.prerequisites.length > 0 && (
                 <Chip icon={Lock} tone="warn">
-                  Setelah: {row.prerequisites.join(', ')}
+                  Selesaikan dulu: {row.prerequisites.join(', ')}
                 </Chip>
               )}
               <Button
                 className="mt-3 h-11 min-h-11! w-full text-base!"
-                disabled={signUp.isPending}
+                disabled={signUp.isPending || row.prerequisites.length > 0}
                 onClick={() => signUp.mutate(row.courseId, { onSuccess: (done) => onOpen(done.enrolmentId) })}
               >
                 Ikuti kursus
