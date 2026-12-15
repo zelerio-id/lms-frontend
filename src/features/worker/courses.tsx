@@ -1,4 +1,4 @@
-import { ArrowLeft, HardHat, CheckCircle2, CircleCheck, Circle, ClipboardCheck, Film, Lock, SquarePlay, Type, ListChecks, Wrench } from 'lucide-react';
+import { ArrowLeft, HardHat, CheckCircle2, CircleCheck, Circle, ClipboardCheck, Film, Lock, SquarePlay, Type, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
@@ -26,7 +26,7 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
           Kursusku
         </SectionHeading>
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-lg">Belum ada kursus. Pilih dari daftar di bawah, atau tunggu penugasan admin.</p>
+          <p className="text-muted-foreground text-lg">Belum ada kursus.</p>
         ) : (
           <ul className="grid gap-3">
             {rows.map((row) => (
@@ -70,10 +70,7 @@ function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
       <ul className="grid gap-3">
         {rows.map((row) => (
           <li key={row.courseId}>
-            <ItemCard icon={Wrench} title={row.title}>
-              {row.description && <p className="text-muted-foreground line-clamp-2 w-full text-base">{row.description}</p>}
-              <Chip icon={HardHat}>{row.lessonsTotal} pelajaran</Chip>
-              {row.hasQuiz && <Chip icon={ListChecks}>Ada kuis</Chip>}
+            <ItemCard icon={Wrench} title={row.title} meta={`${row.lessonsTotal} pelajaran${row.hasQuiz ? ' · Ada kuis' : ''}`}>
               {row.prerequisites.length > 0 && (
                 <Chip icon={Lock} tone="warn">
                   Setelah: {row.prerequisites.join(', ')}
