@@ -75,7 +75,7 @@ export function AcceptInvitation({ token }: { token: string }) {
         <CardFooter>
           <p className="text-muted-foreground w-full text-center text-sm">
             Sudah punya akun?{' '}
-            <Link to="/sign-in" className="text-primary font-medium hover:underline">
+            <Link to="/sign-in" className="text-foreground underline underline-offset-4 font-medium hover:underline">
               Masuk
             </Link>
           </p>

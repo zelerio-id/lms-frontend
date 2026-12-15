@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { canViewOrganisations, canViewTenant, roleLabel, tenantsWhere } from '@/lib/access';
 import { ComplianceDashboard } from './compliance-dashboard';
 import { accessPeriodText } from '@/lib/audit-actions';
@@ -20,28 +19,26 @@ export function Dashboard() {
   return (
     <>
       <Header fixed>
-        <h1 className="text-base font-medium">Dashboard</h1>
+        <h1 className="text-lg font-semibold">Dashboard</h1>
       </Header>
       <Main>
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">
-            Selamat datang{me.data?.name ? `, ${me.data.name}` : ''}
-          </h2>
-          <p className="text-muted-foreground">Ringkasan kepatuhan dan akunmu.</p>
+          <h2 className="text-3xl font-semibold tracking-tight">Ringkasan kepatuhan</h2>
+          <p className="text-muted-foreground mt-1 text-lg">
+            Selamat datang{me.data?.name ? `, ${me.data.name}` : ''}.
+          </p>
         </div>
         <ErrorBox error={me.error} />
         {tenantsWhere(me.data, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']).map((tenant) => (
-          <section key={tenant.id} className="mb-10">
-            <h3 className="mb-3 text-xl font-semibold">{tenant.name}</h3>
+          <section key={tenant.id} className="mb-12">
+            <h3 className="text-muted-foreground mb-4 text-lg font-medium">{tenant.name}</h3>
             <ComplianceDashboard tenantId={tenant.id} />
           </section>
         ))}
         {me.data && (
-          <Card className="max-w-md">
-            <CardHeader>
-              <CardTitle>Akun</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
+          <details className="max-w-xl" open={me.data.roles.length === 0}>
+            <summary className="text-muted-foreground cursor-pointer py-2 text-base font-medium">Akun dan peran</summary>
+            <div className="space-y-3 border-t-2 pt-3 text-base">
               <p>
                 Masuk sebagai <strong>{me.data.email}</strong>
               </p>
@@ -64,7 +61,7 @@ export function Dashboard() {
                               <Link
                                 to="/tenants/$tenantId/organisations"
                                 params={{ tenantId: grant.tenant.id }}
-                                className="underline-offset-4 hover:underline"
+                                className="font-medium underline underline-offset-4 hover:no-underline"
                               >
                                 {grant.organisation.name}
                               </Link>
@@ -80,7 +77,7 @@ export function Dashboard() {
                               <Link
                                 to="/tenants/$tenantId"
                                 params={{ tenantId: grant.tenant.id }}
-                                className="underline-offset-4 hover:underline"
+                                className="font-medium underline underline-offset-4 hover:no-underline"
                               >
                                 {grant.tenant.name}
                               </Link>
@@ -97,8 +94,8 @@ export function Dashboard() {
                   </ul>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </details>
         )}
       </Main>
     </>

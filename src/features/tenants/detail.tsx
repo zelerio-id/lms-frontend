@@ -80,7 +80,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     key={to}
                     to={to}
                     params={{ tenantId }}
-                    className="text-primary ml-2 inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                    className="text-foreground underline underline-offset-4 ml-2 inline-flex items-center gap-1 text-sm font-medium hover:underline"
                   >
                     <Icon className="size-4" aria-hidden />
                     {label}

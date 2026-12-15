@@ -37,7 +37,7 @@ export function ForgotPassword() {
                 Tidak ada email? Periksa folder spam, atau{' '}
                 <button
                   type="button"
-                  className="text-primary font-medium hover:underline"
+                  className="text-foreground underline underline-offset-4 font-medium hover:underline"
                   onClick={() => setSentTo(null)}
                 >
                   minta lagi
@@ -52,7 +52,7 @@ export function ForgotPassword() {
         <CardFooter>
           <p className="text-muted-foreground w-full text-center text-sm">
             Ingat kata sandimu?{' '}
-            <Link to="/sign-in" className="text-primary font-medium hover:underline">
+            <Link to="/sign-in" className="text-foreground underline underline-offset-4 font-medium hover:underline">
               Masuk
             </Link>
           </p>

@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '@/context/theme-provider';
 import { ApiError } from '@/lib/api';
 import { routeTree } from './routeTree.gen';
+import './features/worker/font';
 import './styles.css';
 
 const queryClient = new QueryClient({

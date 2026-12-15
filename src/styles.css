@@ -3,45 +3,49 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Every "primary" color below follows --brand, so changing the app's color
-   is one edit here. */
+/* The admin palette: charcoal ink on warm stone, a deep navy for the main
+   action and the menu, and square corners everywhere (--radius is 0). Every
+   "primary" color below follows --brand, so changing the app's color is one
+   edit here. The worker's pages keep hi-vis amber (html.worker-theme, at the
+   end of this file). */
 :root {
-  --brand: #2563eb;
-  --brand-fg: #ffffff;
-  --accent-brand: #f59e0b;
+  --brand: oklch(0.34 0.1 258);
+  --brand-fg: oklch(0.99 0 0);
+  --accent-brand: oklch(0.8 0.165 80);
 
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
+  --radius: 0px;
+  --background: oklch(0.972 0.005 85);
+  --foreground: oklch(0.22 0.012 60);
+  --card: oklch(0.995 0.002 85);
+  --card-foreground: oklch(0.22 0.012 60);
+  --popover: oklch(0.995 0.002 85);
+  --popover-foreground: oklch(0.22 0.012 60);
   --primary: var(--brand);
   --primary-foreground: var(--brand-fg);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: var(--brand);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: var(--brand-fg);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
+  --secondary: oklch(0.93 0.008 85);
+  --secondary-foreground: oklch(0.22 0.012 60);
+  --muted: oklch(0.935 0.008 85);
+  --muted-foreground: oklch(0.44 0.016 70);
+  --accent: oklch(0.935 0.008 85);
+  --accent-foreground: oklch(0.22 0.012 60);
+  --destructive: oklch(0.5 0.2 27);
+  --border: oklch(0.86 0.01 80);
+  --input: oklch(0.78 0.012 80);
+  --ring: oklch(0.5 0.14 258);
+  /* A navy rail, so the page and the menu read as two things. */
+  --sidebar: oklch(0.23 0.06 258);
+  --sidebar-foreground: oklch(0.96 0.004 85);
+  --sidebar-primary: oklch(0.99 0 0);
+  --sidebar-primary-foreground: oklch(0.23 0.06 258);
+  --sidebar-accent: oklch(0.31 0.08 258);
+  --sidebar-accent-foreground: oklch(0.98 0.004 85);
+  --sidebar-border: oklch(0.33 0.07 258);
   --sidebar-ring: var(--brand);
 }
 
 @theme inline {
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* The worker's pages: Barlow, a signage-style sans (bundled, see features/worker/font.ts). */
   --font-worker:
     'Barlow', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -86,68 +90,51 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  /* The admin's pages are read by people past 40: one step above the browser
+     default scales every rem size. The worker's pages size their own text. */
+  html:not(.worker-theme) {
+    font-size: 17px;
+  }
 }
 
-/* shadcn's slate dark palette. Primary stays the brand blue, which keeps
-   white text on it readable. --background matches THEME_COLOR.dark in
-   src/lib/theme.ts and the script in index.html. */
+/* The dark palette: the same charcoal and stone, inverted. --background matches
+   THEME_COLOR.dark in src/lib/theme.ts and the script in index.html. */
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-}
-
-/* The worker's pages (and the kiosk): a mine palette. Charcoal ink on warm
-   stone, hi-vis amber for the one main action, no blue. Set on <html> by
-   useWorkerTheme so the page behind and any portal follow it. Amber is never
-   used as text on a light ground (it fails contrast there): the active tab is
-   marked by an amber bar and dark text instead. */
-html.worker-theme {
-  --brand: oklch(0.8 0.165 80);
-  --brand-fg: oklch(0.2 0.01 60);
-  --background: oklch(0.972 0.005 85);
-  --foreground: oklch(0.22 0.012 60);
-  --card: oklch(0.995 0.002 85);
-  --card-foreground: oklch(0.22 0.012 60);
-  --secondary: oklch(0.93 0.008 85);
-  --secondary-foreground: oklch(0.22 0.012 60);
-  --muted: oklch(0.935 0.008 85);
-  --muted-foreground: oklch(0.44 0.016 70);
-  --accent: oklch(0.935 0.008 85);
-  --accent-foreground: oklch(0.22 0.012 60);
-  --border: oklch(0.86 0.01 80);
-  --input: oklch(0.78 0.012 80);
-  --ring: oklch(0.7 0.16 75);
-}
-html.dark.worker-theme {
   --background: oklch(0.175 0.006 60);
   --foreground: oklch(0.96 0.004 85);
   --card: oklch(0.225 0.008 60);
   --card-foreground: oklch(0.96 0.004 85);
+  --popover: oklch(0.225 0.008 60);
+  --popover-foreground: oklch(0.96 0.004 85);
   --secondary: oklch(0.28 0.008 60);
   --secondary-foreground: oklch(0.96 0.004 85);
   --muted: oklch(0.27 0.008 60);
   --muted-foreground: oklch(0.74 0.012 78);
   --accent: oklch(0.27 0.008 60);
   --accent-foreground: oklch(0.96 0.004 85);
+  --destructive: oklch(0.7 0.19 25);
   --border: oklch(1 0 0 / 15%);
   --input: oklch(1 0 0 / 28%);
+  --brand: oklch(0.55 0.14 258);
+  --ring: oklch(0.66 0.13 258);
+  --sidebar: oklch(0.19 0.04 258);
+  --sidebar-foreground: oklch(0.96 0.004 85);
+  --sidebar-accent: oklch(0.27 0.06 258);
+  --sidebar-accent-foreground: oklch(0.96 0.004 85);
+  --sidebar-border: oklch(1 0 0 / 12%);
+}
+
+/* The worker's pages (and the kiosk): the same stone and charcoal, but hi-vis
+   amber for the one main action. Set on <html> by useWorkerTheme so the page
+   behind and any portal follow it. Amber is never used as text on a light
+   ground: the active tab is marked by an amber bar and dark text instead. */
+html.worker-theme {
+  --brand: oklch(0.8 0.165 80);
+  --brand-fg: oklch(0.2 0.01 60);
+  --ring: oklch(0.7 0.16 75);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-fg);
+}
+html.dark.worker-theme {
   --ring: oklch(0.8 0.165 80);
 }

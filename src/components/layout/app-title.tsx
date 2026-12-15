@@ -17,7 +17,7 @@ export function AppTitle({ tenantName }: { tenantName?: string | null }) {
             <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
             <div className="grid flex-1 text-start text-sm leading-tight">
               <span className="truncate font-semibold">LMS</span>
-              <span className="text-muted-foreground truncate text-xs">
+              <span className="text-sidebar-foreground/75 truncate text-sm">
                 {tenantName ?? 'Learning Management System'}
               </span>
             </div>

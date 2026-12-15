@@ -37,7 +37,7 @@ function UserLabel({ user }: { user: User }) {
       </Avatar>
       <div className="grid flex-1 text-start text-sm leading-tight">
         <span className="truncate font-semibold">{user.name ?? user.email}</span>
-        <span className="text-muted-foreground truncate text-xs">{user.email}</span>
+        <span className="text-sidebar-foreground/75 truncate text-sm">{user.email}</span>
       </div>
     </>
   );

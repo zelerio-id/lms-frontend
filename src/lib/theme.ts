@@ -9,8 +9,8 @@ export const THEME_KEY = 'lms-frontend.theme';
 
 /** Browser bar color per theme, the same as --background. */
 export const THEME_COLOR: Record<ResolvedTheme, string> = {
-  light: '#ffffff',
-  dark: '#020618',
+  light: '#f7f5f1',
+  dark: '#1b1917',
 };
 
 export function isTheme(value: unknown): value is Theme {
