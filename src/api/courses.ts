@@ -86,6 +86,8 @@ export interface CourseDetail {
   active: boolean;
   visitorBriefing: boolean;
   selfEnrolment: boolean;
+  /** The day everyone on the course should have finished by. */
+  dueOn: string | null;
   prerequisites: { id: string; title: string }[];
   targets: { site: { id: string; name: string } | null; position: { id: string; name: string } | null }[];
   createdAt: string;
@@ -173,8 +175,27 @@ export function useSetCourseActive(tenantId: string, courseId: string) {
   );
 }
 
+export function useSetCourseDueOn(tenantId: string, courseId: string) {
+  return useChange(tenantId, async (dueOn: string | null) =>
+    (await api<CourseDetail>(`${base(tenantId)}/${courseId}`, { method: 'PATCH', body: { dueOn } })).data,
+  );
+}
+
 export function useStartVersion(tenantId: string, courseId: string) {
   return useChange(tenantId, async () => (await api<CourseVersion>(`${base(tenantId)}/${courseId}/versions`, { method: 'POST' })).data);
+}
+
+/** Throws away the unsaved edits of a published course. */
+export function useDiscardDraft(tenantId: string, courseId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (versionId: string) => (await api<CourseDetail>(`${base(tenantId)}/${courseId}/versions/${versionId}`, { method: 'DELETE' })).data,
+    onSuccess: (detail, versionId) => {
+      client.setQueryData([...root(tenantId), 'one', courseId], detail);
+      client.removeQueries({ queryKey: [...root(tenantId), 'version', versionId] });
+      return client.invalidateQueries({ queryKey: ['tenants', 'detail', tenantId], predicate: (query) => !query.queryKey.includes(versionId) });
+    },
+  });
 }
 
 export function useUpdateVersion(tenantId: string, courseId: string, versionId: string) {

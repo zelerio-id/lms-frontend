@@ -4,7 +4,7 @@ export const actions = {
   none: 'Tidak ada.',
   showing: 'Menampilkan {{shown}} dari {{total}}.',
   awaiting: { VERIFICATION: 'Menunggu verifikasi', ENDORSEMENT: 'Menunggu pengesahan' },
-  columns: { awaiting: 'Menunggu', validity: 'Masa berlaku', expired: 'Sudah kedaluwarsa', expiring: 'Segera kedaluwarsa', sop: 'SOP', due: 'Batas' },
+  columns: { course: 'Kursus', awaiting: 'Menunggu', validity: 'Masa berlaku', expired: 'Sudah kedaluwarsa', expiring: 'Segera kedaluwarsa', sop: 'SOP', due: 'Batas' },
   course: 'Kursus: {{title}}',
   headline: {
     expired_other: '<red>{{count}}</red> kredensial sudah kedaluwarsa',
@@ -15,6 +15,7 @@ export const actions = {
     waiting: 'Menunggu proses: {{items}}.',
     waitingCredentials_other: '{{count}} kredensial',
     waitingDispensations_other: '{{count}} dispensasi',
+    waitingCourses_other: '{{count}} kursus lewat batas',
     waitingSops_other: '{{count}} SOP lewat batas',
   },
   sections: {
@@ -23,6 +24,7 @@ export const actions = {
     expiring: 'Segera kedaluwarsa',
     expiringHint: 'Masuk ambang pengingat dari aturan masa berlaku tiap kredensial.',
     pending: 'Menunggu verifikasi atau pengesahan',
+    courses: 'Kursus belum selesai (lewat batas)',
     sops: 'SOP belum diakui (lewat batas)',
     dispensations: 'Dispensasi menunggu keputusan',
   },

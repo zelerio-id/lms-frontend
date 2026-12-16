@@ -1,4 +1,4 @@
-import { ArrowLeft, HardHat, CheckCircle2, CircleCheck, Circle, ClipboardCheck, Film, Lock, SquarePlay, Type, Wrench } from 'lucide-react';
+import { ArrowLeft, HardHat, CalendarClock, CheckCircle2, CircleCheck, Circle, ClipboardCheck, Film, Lock, SquarePlay, Type, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
@@ -9,6 +9,7 @@ import { progressText, youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
 import { WorkerQuiz } from './quiz';
 import { Callout, Chip, ItemCard, SectionHeading } from './cards';
+import { todayInJakarta } from '@/lib/credentials';
 import { useTranslation } from 'react-i18next';
 
 const icons = { TEXT: Type, PDF: ClipboardCheck, VIDEO: Film, YOUTUBE: SquarePlay } as const;
@@ -41,6 +42,7 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
                   locked={row.waitingFor.length > 0}
                 >
                   {!row.completedOn && <ProgressBar done={row.lessonsDone} total={row.lessonsTotal} />}
+                  {!row.completedOn && row.dueOn && <DueChip dueOn={row.dueOn} />}
                   {row.waitingFor.length > 0 && (
                     <Chip icon={Lock} tone="warn">
                       {t('worker.courses.doFirst', { items: row.waitingFor.join(', ') })}
@@ -54,6 +56,16 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
       </section>
       <WorkerCatalog onOpen={onOpen} />
     </div>
+  );
+}
+
+function DueChip({ dueOn }: { dueOn: string }) {
+  const { t } = useTranslation();
+  const late = dueOn < todayInJakarta();
+  return (
+    <Chip icon={CalendarClock} tone="warn" className="justify-self-start">
+      {t(late ? 'worker.courses.late' : 'worker.courses.due', { date: formatDay(dueOn) })}
+    </Chip>
   );
 }
 
@@ -117,6 +129,7 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
         <h2 className="text-2xl font-semibold">{data.title}</h2>
         <p className="text-muted-foreground text-lg">{data.completedOn ? t('worker.courses.completedOn', { date: formatDay(data.completedOn) }) : progressText(done, data.lessons.length)}</p>
         {!data.completedOn && <ProgressBar done={done} total={data.lessons.length} />}
+        {!data.completedOn && data.dueOn && <DueChip dueOn={data.dueOn} />}
       </div>
       {data.waitingFor.length > 0 && (
         <p className="bg-muted px-3 py-3 text-lg" role="status">

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, FileText, Film, Pencil, SquarePlay, Trash2, Type } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarClock, FileText, Film, Pencil, SquarePlay, Trash2, Type } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -7,10 +7,12 @@ import {
   useCourse,
   useCourseEnrolments,
   useCourseVersion,
+  useDiscardDraft,
   usePublishVersion,
   useReorderLessons,
   useRemoveLesson,
   useSetCourseActive,
+  useSetCourseDueOn,
   useStartVersion,
   useUpdateLesson,
   useUpdateVersion,
@@ -36,26 +38,28 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { canManageCourses } from '@/lib/access';
 import { formatBytes } from '@/lib/attachments';
-import { LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, VERSION_STATUS_LABELS, youtubeWatchUrl } from '@/lib/courses';
-import { formatDay } from '@/lib/credentials';
+import { LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, youtubeWatchUrl } from '@/lib/courses';
+import { formatDay, todayInJakarta } from '@/lib/credentials';
 import { useSession } from '@/lib/use-session';
-import { intlLocale } from '@/i18n';
 import { useTranslation } from 'react-i18next';
-
-const jakartaDay = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'Asia/Jakarta' });
 
 const typeIcon: Record<LessonType, typeof Type> = { TEXT: Type, PDF: FileText, VIDEO: Film, YOUTUBE: SquarePlay };
 
-/** One course: its versions, the lessons of the selected one, publishing, assigning and who is taking it. */
+/**
+ * One course: its lessons and quiz, assigning, and who is taking it. To the
+ * admin a published course is edited and saved; underneath, the edit is the
+ * next version's draft and saving publishes it.
+ */
 export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseId: string }) {
   const user = useSession()?.user;
   const canManage = canManageCourses(user, tenantId);
   const { t } = useTranslation();
   const course = useCourse(tenantId, courseId);
-  const [chosen, setChosen] = useState<string | null>(null);
   const versions = course.data?.versions ?? [];
-  // Newest first; show the draft if there is one, else the newest.
-  const selectedId = chosen && versions.some((v) => v.id === chosen) ? chosen : (versions[0]?.id ?? null);
+  // Newest first. Whoever may author sees the unsaved edit if there is one; everyone else sees what workers see.
+  const published = versions.find((v) => v.status === 'PUBLISHED');
+  const shown = canManage ? versions[0] : (published ?? versions[0]);
+  const selectedId = shown?.id ?? null;
   const version = useCourseVersion(tenantId, courseId, selectedId);
   const setActive = useSetCourseActive(tenantId, courseId);
   const start = useStartVersion(tenantId, courseId);
@@ -72,26 +76,15 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
         {course.data && (
           <>
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              {versions.map((v) => (
-                <Button key={v.id} size="sm" variant={v.id === selectedId ? 'default' : 'outline'} onClick={() => setChosen(v.id)}>
-                  {t('courses.admin.versionLabel', { version: v.version, status: VERSION_STATUS_LABELS[v.status] })}
-                </Button>
-              ))}
+              {!published && <Badge variant="secondary">{t('courses.admin.notPublished')}</Badge>}
               {canManage && latest?.status === 'PUBLISHED' && (
                 <Button
                   size="sm"
-                  variant="secondary"
                   disabled={start.isPending}
-                  onClick={() =>
-                    start.mutate(undefined, {
-                      onSuccess: (draft) => {
-                        setChosen(draft.id);
-                        toast.success(t('courses.admin.draftCreated', { version: draft.version }));
-                      },
-                    })
-                  }
+                  onClick={() => start.mutate()}
                 >
-                  {t('courses.admin.nextVersion')}
+                  <Pencil className="size-4" aria-hidden />
+                  {t('courses.admin.edit')}
                 </Button>
               )}
               {canManage && (
@@ -101,7 +94,8 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
               )}
               {!course.data.active && <Badge variant="outline">{t('credentialTypes.list.inactive')}</Badge>}
             </div>
-            {version.data && <VersionPanel tenantId={tenantId} courseId={courseId} version={version.data} canManage={canManage} active={course.data.active} />}
+            {published && <DueDate tenantId={tenantId} courseId={courseId} dueOn={course.data.dueOn} canManage={canManage} />}
+            {version.data && <VersionPanel tenantId={tenantId} courseId={courseId} version={version.data} canManage={canManage} active={course.data.active} published={published !== undefined} />}
             {canManage && <RulesPanel key={JSON.stringify([course.data.prerequisites, course.data.targets, course.data.visitorBriefing, course.data.selfEnrolment])} tenantId={tenantId} course={course.data} />}
             <Enrolments tenantId={tenantId} courseId={courseId} />
           </>
@@ -111,10 +105,82 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
   );
 }
 
-function VersionPanel({ tenantId, courseId, version, canManage, active }: { tenantId: string; courseId: string; version: CourseVersion; canManage: boolean; active: boolean }) {
+/** The course's deadline, one day for every worker on it. It is not part of an edit: saving it applies at once. */
+function DueDate({ tenantId, courseId, dueOn, canManage }: { tenantId: string; courseId: string; dueOn: string | null; canManage: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState('');
+  const save = useSetCourseDueOn(tenantId, courseId);
+  const submit = (next: string | null) =>
+    save.mutate(next, {
+      onSuccess: () => {
+        setOpen(false);
+        toast.success(next ? t('courses.admin.due.saved') : t('courses.admin.due.removed'));
+      },
+    });
+  if (!dueOn && !canManage) return null;
+  return (
+    <section className="mb-6 flex flex-wrap items-center gap-3 border-2 p-3">
+      <CalendarClock className="text-muted-foreground size-5 shrink-0" aria-hidden />
+      <p className="min-w-0 flex-1">
+        {dueOn ? t('courses.admin.due.set', { date: formatDay(dueOn) }) : t('courses.admin.due.none')}
+        {dueOn && dueOn < todayInJakarta() && <span className="text-destructive block text-sm">{t('courses.admin.due.passed')}</span>}
+      </p>
+      {canManage && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setValue(dueOn ?? '');
+            save.reset();
+            setOpen(true);
+          }}
+        >
+          {dueOn ? t('courses.admin.due.change') : t('courses.admin.due.add')}
+        </Button>
+      )}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (value) submit(value);
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>{t('courses.admin.due.title')}</DialogTitle>
+              <DialogDescription>{t('courses.admin.due.hint')}</DialogDescription>
+            </DialogHeader>
+            <ErrorBox error={save.error} />
+            <div className="grid gap-2">
+              <Label htmlFor="course-due">{t('courses.admin.due.label')}</Label>
+              <Input id="course-due" type="date" value={value} onChange={(e) => setValue(e.target.value)} required />
+            </div>
+            <DialogFooter>
+              {dueOn && (
+                <Button type="button" variant="outline" disabled={save.isPending} onClick={() => submit(null)}>
+                  {t('courses.admin.due.remove')}
+                </Button>
+              )}
+              <Button type="submit" disabled={!value || save.isPending}>
+                {t('common.actions.save')}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
+
+function VersionPanel({ tenantId, courseId, version, canManage, active, published }: { tenantId: string; courseId: string; version: CourseVersion; canManage: boolean; active: boolean; published: boolean }) {
   const { t } = useTranslation();
   const draft = version.status === 'DRAFT';
   const publish = usePublishVersion(tenantId, courseId, version.id);
+  const discard = useDiscardDraft(tenantId, courseId);
+  const [confirming, setConfirming] = useState<'save' | 'discard' | null>(null);
+  const editingPublished = draft && published;
   const reorder = useReorderLessons(tenantId, courseId, version.id);
   const remove = useRemoveLesson(tenantId, courseId, version.id);
   const [editing, setEditing] = useState<Lesson | 'new' | null>(null);
@@ -123,25 +189,30 @@ function VersionPanel({ tenantId, courseId, version, canManage, active }: { tena
 
   return (
     <section className="mb-8">
+      {canManage && editingPublished && (
+        <p role="status" className="bg-muted mb-4 border-2 p-3">{t('courses.admin.editing')}</p>
+      )}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold">
-            {t('courses.admin.versionTitle', { version: version.version })} <Badge variant={draft ? 'secondary' : 'outline'}>{VERSION_STATUS_LABELS[version.status]}</Badge>
-          </h2>
-          {version.publishedAt && <p className="text-muted-foreground text-sm">{t('courses.admin.publishedOn', { date: jakartaDay.format(new Date(version.publishedAt)) })}</p>}
+          <h2 className="text-xl font-semibold">{t('courses.admin.columns.lessons')}</h2>
           {version.description && <p className="text-muted-foreground mt-1 max-w-2xl text-sm">{version.description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {canManage && draft && <VersionDetails tenantId={tenantId} courseId={courseId} version={version} />}
           {canManage && draft && <Button size="sm" onClick={() => setEditing('new')}>{t('courses.admin.addLesson')}</Button>}
+          {canManage && editingPublished && (
+            <Button size="sm" variant="outline" disabled={discard.isPending || publish.isPending} onClick={() => setConfirming('discard')}>
+              {t('common.actions.cancel')}
+            </Button>
+          )}
           {canManage && draft && (
             <Button
               size="sm"
               variant="default"
-              disabled={publish.isPending || version.lessons.length === 0}
-              onClick={() => publish.mutate(undefined, { onSuccess: () => toast.success(t('courses.admin.published')) })}
+              disabled={publish.isPending || discard.isPending || version.lessons.length === 0}
+              onClick={() => (published ? setConfirming('save') : publish.mutate(undefined, { onSuccess: () => toast.success(t('courses.admin.published')) }))}
             >
-              {t('courses.admin.publish')}
+              {published ? t('common.actions.save') : t('courses.admin.publish')}
             </Button>
           )}
           {!draft && active && (
@@ -194,6 +265,36 @@ function VersionPanel({ tenantId, courseId, version, canManage, active }: { tena
       <QuizPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />
       {editing && <LessonDialog tenantId={tenantId} courseId={courseId} versionId={version.id} lesson={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
       {assigning && <AssignDialog tenantId={tenantId} courseId={courseId} version={version} onClose={() => setAssigning(false)} />}
+      {confirming && (
+        <Dialog open onOpenChange={(open) => !open && setConfirming(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{t(`courses.admin.confirm.${confirming}.title`)}</DialogTitle>
+              <DialogDescription>{t(`courses.admin.confirm.${confirming}.body`)}</DialogDescription>
+            </DialogHeader>
+            <ErrorBox error={confirming === 'save' ? publish.error : discard.error} />
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setConfirming(null)}>
+                {t('courses.admin.confirm.keepEditing')}
+              </Button>
+              <Button
+                variant={confirming === 'save' ? 'default' : 'destructive'}
+                disabled={publish.isPending || discard.isPending}
+                onClick={() => {
+                  const done = (message: string) => () => {
+                    setConfirming(null);
+                    toast.success(message);
+                  };
+                  if (confirming === 'save') publish.mutate(undefined, { onSuccess: done(t('courses.admin.saved')) });
+                  else discard.mutate(version.id, { onSuccess: done(t('courses.admin.discarded')) });
+                }}
+              >
+                {confirming === 'save' ? t('common.actions.save') : t('courses.admin.confirm.discard.action')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </section>
   );
 }
@@ -361,7 +462,7 @@ export function AssignDialog({ tenantId, courseId, version, onClose }: { tenantI
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('courses.admin.assignTitle', { version: version.version })}</DialogTitle>
+          <DialogTitle>{t('courses.admin.assignTitle')}</DialogTitle>
           <DialogDescription>{t('courses.admin.assignHint')}</DialogDescription>
         </DialogHeader>
         <ErrorBox error={assign.error ?? people.error} />
@@ -415,7 +516,6 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
               <TableHead>{t('common.fields.workerId')}</TableHead>
               <TableHead>{t('common.fields.name')}</TableHead>
               <TableHead>{t('common.fields.organisation')}</TableHead>
-              <TableHead>{t('courses.admin.columns.version')}</TableHead>
               <TableHead>{t('courses.admin.enrolmentColumns.progress')}</TableHead>
               <TableHead>{t('courses.admin.enrolmentColumns.done')}</TableHead>
             </TableRow>
@@ -423,7 +523,7 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-muted-foreground text-center">
+                <TableCell colSpan={5} className="text-muted-foreground text-center">
                   {list.isLoading ? t('courses.admin.loading') : t('courses.admin.noParticipants')}
                 </TableCell>
               </TableRow>
@@ -433,7 +533,6 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
                   <TableCell className="font-mono text-sm">{row.person.workerId}</TableCell>
                   <TableCell>{row.person.name}</TableCell>
                   <TableCell>{row.organisation.name}</TableCell>
-                  <TableCell>v{row.version}</TableCell>
                   <TableCell>{progressText(row.lessonsDone, row.lessonsTotal)}</TableCell>
                   <TableCell>{row.completedOn ? formatDay(row.completedOn) : '-'}</TableCell>
                 </TableRow>

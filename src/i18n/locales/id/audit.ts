@@ -13,7 +13,7 @@ export const audit = {
     credential: { created: 'Kredensial ditambahkan', verified: 'Kredensial diverifikasi', rejected: 'Kredensial ditolak', endorsed: 'Kredensial disahkan', suspended: 'Kredensial ditangguhkan', reinstated: 'Kredensial diaktifkan kembali', revoked: 'Kredensial dicabut', superseded: 'Kredensial digantikan perpanjangan' },
     worker: { pin_issued: 'PIN pekerja diterbitkan', pin_reset: 'PIN pekerja diatur ulang', pin_changed: 'Pekerja mengganti PIN', signed_in: 'Pekerja masuk', locked: 'Login pekerja dikunci', unlocked: 'Kunci login pekerja dibuka' },
     kiosk: { registered: 'Kiosk didaftarkan', updated: 'Kiosk diubah', key_reset: 'Kunci kiosk diganti', session_started: 'Pekerja masuk lewat kiosk' },
-    course: { created: 'Kursus dibuat', updated: 'Kursus diubah', version_started: 'Versi kursus berikutnya dimulai', published: 'Kursus diterbitkan' },
+    course: { created: 'Kursus dibuat', updated: 'Kursus diubah', version_started: 'Kursus mulai diedit', version_discarded: 'Perubahan kursus dibuang', published: 'Kursus diterbitkan' },
     enrolment: { created: 'Pekerja ditugaskan ke kursus', completed: 'Pekerja menyelesaikan kursus' },
     quiz: { attempt_submitted: 'Pekerja mengirim jawaban kuis', passed: 'Pekerja lulus kuis', failed: 'Pekerja tidak lulus kuis' },
     class: { created: 'Kelas dijadwalkan', cancelled: 'Kelas dibatalkan', enrolled: 'Peserta didaftarkan ke kelas', attended: 'Kehadiran kelas dicatat', decided: 'Hasil kelas dicatat' },

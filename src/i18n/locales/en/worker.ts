@@ -79,6 +79,8 @@ export const worker: Messages<typeof idWorker> = {
     signUp: 'Take the course',
     lessonList: 'Lesson list',
     back: 'Back',
+    due: 'Finish by {{date}}',
+    late: 'Past the deadline ({{date}})',
     opensAfter: 'This course opens once you finish: {{items}}.',
     finished: 'You have finished this course',
     start: 'Start',

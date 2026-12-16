@@ -76,6 +76,8 @@ export const worker = {
     signUp: 'Ikuti kursus',
     lessonList: 'Daftar pelajaran',
     back: 'Kembali',
+    due: 'Selesaikan paling lambat {{date}}',
+    late: 'Lewat batas waktu ({{date}})',
     opensAfter: 'Kursus ini terbuka setelah kamu menyelesaikan: {{items}}.',
     finished: 'Kamu sudah menyelesaikan kursus ini',
     start: 'Mulai',

@@ -11,6 +11,7 @@ export interface WorkerCourseRow {
   lessonsTotal: number;
   assignedAt: string;
   completedOn: string | null;
+  dueOn: string | null;
   /** Titles of earlier courses still to finish before this one opens. */
   waitingFor: string[];
 }
@@ -21,6 +22,7 @@ export interface WorkerCourse {
   description: string | null;
   version: number;
   completedOn: string | null;
+  dueOn: string | null;
   waitingFor: string[];
   lessons: { id: string; position: number; title: string; type: LessonType; body: string | null; hasFile: boolean; completed: boolean }[];
   quiz: WorkerQuizSummary | null;

@@ -8,8 +8,9 @@ import { SectionTitle } from '@/components/data-parts';
 import { ErrorBox } from '@/components/error-box';
 import { ListDetail, PANEL_CLASS, StatusLine } from '@/components/list-detail';
 import { Button } from '@/components/ui/button';
-import { progressText, VERSION_STATUS_LABELS } from '@/lib/courses';
+import { progressText } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
+import { REQUIRED_COURSES_ENABLED } from '@/lib/features';
 import { useTranslation } from 'react-i18next';
 import { AssignDialog } from './detail';
 import { outstandingCounts, worstFirst } from './outstanding';
@@ -17,7 +18,7 @@ import { outstandingCounts, worstFirst } from './outstanding';
 /** The course list beside the chosen course's workers, so assigning needs no page change. */
 export function CourseBrowser({ tenantId, courses, overdue }: { tenantId: string; courses: CourseSummary[]; overdue: OverdueRow[] }) {
   const { t } = useTranslation();
-  const counts = outstandingCounts(courses, overdue);
+  const counts = outstandingCounts(courses, REQUIRED_COURSES_ENABLED ? overdue : []);
   // The order is fixed on first render: a row must not move away from under an admin who just assigned someone.
   const [order] = useState(() => worstFirst(courses, counts).map((c) => c.id));
   const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
@@ -60,7 +61,7 @@ function CoursePanel({ tenantId, course }: { tenantId: string; course: CourseSum
   const overdue = useOverdue(tenantId, { siteId: siteId || undefined });
   const enrolments = useCourseEnrolments(tenantId, course.id);
   const assign = useAssignCourse(tenantId, course.id, course.published?.id ?? '');
-  const required = (overdue.data ?? []).filter((r) => r.course.id === course.id);
+  const required = REQUIRED_COURSES_ENABLED ? (overdue.data ?? []).filter((r) => r.course.id === course.id) : [];
   const requiredIds = new Set(required.map((r) => r.person.id));
   // Someone listed as still lacking the Credential is not repeated among the participants.
   const participants = (enrolments.data ?? [])
@@ -84,8 +85,8 @@ function CoursePanel({ tenantId, course }: { tenantId: string; course: CourseSum
           <p className="text-muted-foreground mt-1 text-sm">
             {[
               t('courses.admin.browser.lessons', { count: course.lessonCount }),
-              course.published ? t('courses.admin.publishedV', { version: course.published.version }) : t('courses.admin.notPublished'),
-              course.latest.status === 'DRAFT' && course.published && t('courses.admin.draftV', { version: course.latest.version, status: VERSION_STATUS_LABELS.DRAFT.toLowerCase() }),
+              course.published ? t('courses.admin.isPublished') : t('courses.admin.notPublished'),
+              course.latest.status === 'DRAFT' && course.published && t('courses.admin.unsaved'),
             ].filter(Boolean).join(' · ')}
           </p>
           {course.earns && <p className="text-muted-foreground text-sm">{t('courses.admin.earns', { name: course.earns.name })}</p>}
@@ -106,7 +107,7 @@ function CoursePanel({ tenantId, course }: { tenantId: string; course: CourseSum
 
       <ErrorBox error={overdue.error ?? enrolments.error ?? assign.error} />
 
-      {course.earns && (
+      {REQUIRED_COURSES_ENABLED && course.earns && (
         <div className="mt-6">
           <SectionTitle title={t('courses.admin.overdue.title')} count={overdue.data ? required.length : undefined} />
           <ChoiceSelect aria-label={t('common.fields.site')} className="my-2 w-full sm:w-56" value={siteId} onChange={setSiteId} emptyLabel={t('courses.admin.rules.allSites')} options={(sites.data ?? []).map((s) => ({ value: s.id, label: s.name }))} />
@@ -149,7 +150,7 @@ function CoursePanel({ tenantId, course }: { tenantId: string; course: CourseSum
               {participants.map((e) => (
                 <li key={e.id} className="py-3">
                   {e.person.name}
-                  <span className="text-muted-foreground block text-sm">{[e.person.workerId, e.organisation.name, `v${e.version}`].join(' · ')}</span>
+                  <span className="text-muted-foreground block text-sm">{[e.person.workerId, e.organisation.name].join(' · ')}</span>
                   <span className="block text-sm">{e.completedOn ? t('courses.admin.browser.finishedOn', { date: formatDay(e.completedOn) }) : progressText(e.lessonsDone, e.lessonsTotal)}</span>
                 </li>
               ))}
