@@ -6,6 +6,7 @@ import {
   type Session,
   type SessionPayload,
 } from './session';
+import { t } from '@/i18n';
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 
@@ -113,7 +114,7 @@ async function send<T>(
   }
   throw new ApiError(
     envelope?.error?.code ?? 'UNKNOWN_ERROR',
-    envelope?.error?.message ?? `Permintaan gagal (${response.status}).`,
+    envelope?.error?.message ?? t('common.api.failed', { status: response.status }),
     response.status,
     envelope?.error?.details,
     envelope?.requestId,
@@ -178,7 +179,7 @@ export async function api<T>(
   if (options.anonymous) return send<T>(path, options, null);
 
   let session = loadSession();
-  if (!session) throw new ApiError('UNAUTHORIZED', 'Belum masuk.', 401);
+  if (!session) throw new ApiError('UNAUTHORIZED', t('common.api.signedOut'), 401);
 
   if (session.expiresAt - Date.now() < REFRESH_SKEW_MS) {
     session = await refresh(session.accessToken);

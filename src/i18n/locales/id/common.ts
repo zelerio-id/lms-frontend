@@ -12,6 +12,7 @@ export const common = {
     INSTRUCTOR: 'Instruktur',
     ASSESSOR: 'Asesor',
   },
+  api: { failed: 'Permintaan gagal ({{status}}).', signedOut: 'Belum masuk.' },
   actions: { cancel: 'Batal', save: 'Simpan', saving: 'Menyimpan…', edit: 'Ubah', add: 'Tambah', all: 'Semua', register: 'Daftarkan', menu: 'Aksi', menuFor: 'Aksi untuk {{name}}', back: 'Kembali', close: 'Tutup', copy: 'Salin', deactivate: 'Nonaktifkan', reactivate: 'Aktifkan lagi', activate: 'Aktifkan' },
   status: { active: 'Aktif', inactive: 'Nonaktif' },
   validation: { nameMin: 'Nama minimal 2 karakter.', nameMax: 'Nama maksimal 120 karakter.' },

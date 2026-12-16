@@ -16,9 +16,11 @@ import { formatDay } from '@/lib/credentials';
 import { narrowingText, REQUIREMENT_STATE_LABELS, requirementBadgeVariant } from '@/lib/requirements';
 import { useSession } from '@/lib/use-session';
 import { RequirementDialog } from './components/requirement-dialog';
+import { useTranslation } from 'react-i18next';
 
 /** The Competency matrix: what each Position at each Site must hold. */
 export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
   const user = useSession()?.user;
   const canManage = canViewTenant(user, tenantId);
   const [page, setPage] = useState(1);
@@ -30,14 +32,14 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
   function toggle(row: Requirement) {
     update.mutate(
       { id: row.id, active: !row.active },
-      { onSuccess: () => toast.success(row.active ? 'Aturan dinonaktifkan.' : 'Aturan diaktifkan.') },
+      { onSuccess: () => toast.success(t(row.active ? 'requirements.matrix.deactivated' : 'requirements.matrix.activated')) },
     );
   }
 
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">Matriks kompetensi</h1>
+        <h1 className="text-xl font-semibold">{t('nav.pages.matrix')}</h1>
       </Header>
       <Main>
         {canManage && (
@@ -47,30 +49,30 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
             className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
           >
             <ArrowLeft className="size-4" aria-hidden />
-            Ringkasan tenant
+            {t('tenants.overview')}
           </Link>
         )}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-muted-foreground">Kredensial yang wajib dipegang tiap posisi di tiap site.</p>
+            <p className="text-muted-foreground">{t('requirements.matrix.description')}</p>
           </div>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" asChild>
               <Link to="/tenants/$tenantId/gap-report" params={{ tenantId }}>
-                Laporan gap
+                {t('nav.pages.gaps')}
               </Link>
             </Button>
             {canManage && (
               <Button size="sm" variant="outline" asChild>
                 <Link to="/tenants/$tenantId/matrix-import" params={{ tenantId }}>
-                  Impor / ekspor
+                  {t('requirements.matrix.importExport')}
                 </Link>
               </Button>
             )}
             {canManage && (
               <Button size="sm" onClick={() => setCreating(true)}>
                 <Plus />
-                Tambah aturan
+                {t('requirements.matrix.addRule')}
               </Button>
             )}
           </div>
@@ -80,11 +82,11 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Posisi</TableHead>
-                <TableHead>Site</TableHead>
-                <TableHead>Kredensial</TableHead>
-                <TableHead>Berlaku mulai</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('common.fields.position')}</TableHead>
+                <TableHead>{t('common.fields.site')}</TableHead>
+                <TableHead>{t('common.fields.credential')}</TableHead>
+                <TableHead>{t('requirements.matrix.effectiveFrom')}</TableHead>
+                <TableHead>{t('common.fields.status')}</TableHead>
                 {canManage && <TableHead className="w-0" />}
               </TableRow>
             </TableHeader>
@@ -99,7 +101,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
               {!list.isPending && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-muted-foreground h-20 text-center">
-                    Belum ada aturan di matriks.
+                    {t('requirements.matrix.none')}
                   </TableCell>
                 </TableRow>
               )}
@@ -114,12 +116,12 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
                   <TableCell>{formatDay(row.effectiveDate)}</TableCell>
                   <TableCell className="space-x-1 whitespace-normal">
                     <Badge variant={requirementBadgeVariant(row.state)}>{REQUIREMENT_STATE_LABELS[row.state]}</Badge>
-                    {!row.evaluated && <Badge variant="outline">Belum bisa dievaluasi</Badge>}
+                    {!row.evaluated && <Badge variant="outline">{t('requirements.matrix.notEvaluated')}</Badge>}
                   </TableCell>
                   {canManage && (
                     <TableCell>
                       <Button size="sm" variant="ghost" disabled={update.isPending} onClick={() => toggle(row)}>
-                        {row.active ? 'Nonaktifkan' : 'Aktifkan'}
+                        {row.active ? t('common.actions.deactivate') : t('common.actions.activate')}
                       </Button>
                     </TableCell>
                   )}
