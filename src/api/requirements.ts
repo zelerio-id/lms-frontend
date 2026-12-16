@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import type { GapGroup, GapReason, RequirementState } from '@/lib/requirements';
+import type { GapReason, RequirementState } from '@/lib/requirements';
 
 type Named = { id: string; name: string };
 
@@ -45,15 +45,6 @@ export interface GapLine {
   /** UNMET counts against the worker today; UPCOMING ("akan wajib") only from its date. */
   kind: 'UNMET' | 'UPCOMING';
   reason: GapReason;
-}
-
-export interface GapGroupRow {
-  id: string;
-  name: string;
-  engagements: number;
-  personsWithGaps: number;
-  gaps: number;
-  upcoming: number;
 }
 
 export interface GapFilters {
@@ -123,20 +114,6 @@ export function useUpdateRequirement(tenantId: string) {
   });
 }
 
-/** Counts per Person, Position, Contractor or Site, worst first. */
-export function useGapSummary(tenantId: string, params: { by: GapGroup } & GapFilters) {
-  return useQuery({
-    queryKey: [...root(tenantId), 'gap-summary', params],
-    queryFn: async () =>
-      (
-        await api<{ by: GapGroup; groups: GapGroupRow[]; notEvaluated: number }>(`/tenants/${tenantId}/gaps/summary`, {
-          query: { ...params },
-        })
-      ).data,
-    placeholderData: keepPreviousData,
-  });
-}
-
 /** One line per missing Credential of each current Engagement. */
 export function useGapLines(tenantId: string, params: GapFilters & { page: number; limit?: number }, enabled = true) {
   return useQuery({
@@ -144,5 +121,25 @@ export function useGapLines(tenantId: string, params: GapFilters & { page: numbe
     enabled,
     queryFn: () => api<GapLine[]>(`/tenants/${tenantId}/gaps`, { query: { limit: 20, ...params } }),
     placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * Every gap line in scope, for the view by Credential type: the API groups by
+ * Person, Position, Contractor or Site only, so the grouping is done here. If
+ * Tenants grow to thousands of gaps, add that grouping to the API instead.
+ */
+export function useAllGapLines(tenantId: string, filters: GapFilters) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'gaps', 'all', filters],
+    queryFn: async () => {
+      const lines: GapLine[] = [];
+      for (let page = 1, pages = 1; page <= pages; page++) {
+        const result = await api<GapLine[]>(`/tenants/${tenantId}/gaps`, { query: { ...filters, page, limit: 100 } });
+        lines.push(...result.data);
+        pages = result.meta?.totalPages ?? 1;
+      }
+      return lines;
+    },
   });
 }

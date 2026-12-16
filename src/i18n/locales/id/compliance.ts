@@ -25,5 +25,6 @@ export const compliance = {
     dispensed_other: '{{count}} bekerja dengan dispensasi',
     expiring_other: '{{count}} segera kedaluwarsa',
   },
+  donut: { allowed: 'boleh bekerja' },
   groupBar: '{{state}} {{count}}',
 };

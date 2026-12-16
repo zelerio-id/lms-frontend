@@ -31,18 +31,6 @@ export interface ComplianceJob {
   finishedAt: string | null;
 }
 
-/** Backend `ExpiryRun`: one day's expiry check for one time zone. */
-export interface ExpiryRun {
-  id: string;
-  timeZone: string;
-  /** The local day it is for, `YYYY-MM-DD`. */
-  runOn: string;
-  startedAt: string;
-  finishedAt: string | null;
-  engagements: number;
-  changed: number;
-}
-
 export interface ComplianceFilters {
   state?: ComplianceState;
   siteId?: string;
@@ -62,6 +50,22 @@ export function useComplianceList(tenantId: string, params: ComplianceFilters & 
   });
 }
 
+/** Every status in scope, for views that need all the reasons at once (the Dispensations behind gap lines). */
+export function useAllComplianceStatuses(tenantId: string, filters: ComplianceFilters) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'list', 'all', filters],
+    queryFn: async () => {
+      const rows: ComplianceStatus[] = [];
+      for (let page = 1, pages = 1; page <= pages; page++) {
+        const result = await api<ComplianceStatus[]>(`/tenants/${tenantId}/compliance`, { query: { ...filters, page, limit: 100 } });
+        rows.push(...result.data);
+        pages = result.meta?.totalPages ?? 1;
+      }
+      return rows;
+    },
+  });
+}
+
 export function useComplianceSummary(tenantId: string) {
   return useQuery({
     queryKey: [...root(tenantId), 'summary'],
@@ -76,14 +80,6 @@ export function useComplianceJobs(tenantId: string, enabled: boolean) {
     enabled,
     queryFn: async () => (await api<ComplianceJob[]>(`/tenants/${tenantId}/compliance/jobs`)).data,
     refetchInterval: (query) => (query.state.data?.some((job) => job.status === 'QUEUED' || job.status === 'RUNNING') ? 1500 : false),
-  });
-}
-
-export function useExpiryRuns(tenantId: string, enabled: boolean) {
-  return useQuery({
-    queryKey: [...root(tenantId), 'expiry-runs'],
-    enabled,
-    queryFn: async () => (await api<ExpiryRun[]>(`/tenants/${tenantId}/compliance/expiry-runs`)).data,
   });
 }
 

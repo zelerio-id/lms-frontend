@@ -63,8 +63,8 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" asChild>
-              <Link to="/tenants/$tenantId/gap-report" params={{ tenantId }}>
-                {t('nav.pages.gaps')}
+              <Link to="/tenants/$tenantId/compliance" params={{ tenantId }} search={{ view: 'certificates' }}>
+                {t('nav.pages.compliance')}
               </Link>
             </Button>
             {canManage && (

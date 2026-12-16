@@ -7,7 +7,6 @@ import {
   BellRing,
   Briefcase,
   Building2,
-  ChartNoAxesColumn,
   FileSpreadsheet,
   Gauge,
   GraduationCap,
@@ -90,7 +89,6 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const organisations = page(t('nav.pages.organisations'), 'organisations', Network);
   const persons = page(t('nav.pages.persons'), 'persons', Users);
   const matrix = page(t('nav.pages.matrix'), 'competency-matrix', Table2);
-  const gaps = page(t('nav.pages.gaps'), 'gap-report', ChartNoAxesColumn);
   const compliance = page(t('nav.pages.compliance'), 'compliance', ShieldCheck);
   const dispensations = page(t('nav.pages.dispensations'), 'dispensations', ShieldAlert);
   const evidence = page(t('nav.pages.evidence'), 'evidence-export', FileSpreadsheet);
@@ -118,16 +116,16 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), kiosks(tenant.id), sops(tenant.id), classes(tenant.id), assessments(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), kiosks(tenant.id), sops(tenant.id), classes(tenant.id), assessments(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
             : canViewOrganisations(user, tenant.id)
-              ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id)]
+              ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id)]
               : hasRoleIn(user, tenant.id, ['INSTRUCTOR']) && !canViewPersons(user, tenant.id)
                 ? [classes(tenant.id)]
                 : hasRoleIn(user, tenant.id, ['ASSESSOR']) && !canViewPersons(user, tenant.id)
                 ? [assessments(tenant.id)]
                 : canExportEvidence(user, tenant.id) && !canViewPersons(user, tenant.id)
                 ? [evidence(tenant.id)]
-                : [actions(tenant.id), persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
+                : [actions(tenant.id), persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
           // An approver endorses; the entry sits beside the workers.
           ...(hasRoleIn(user, tenant.id, ['APPROVER']) ? [endorsement(tenant.id)] : []),
         ],
@@ -171,7 +169,7 @@ export function sidebarGroupsFor(user: User | undefined): NavGroup[] {
 const SECTIONS: { title: string; pages: string[] }[] = [
   { title: t('nav.groups.main'), pages: [t('nav.pages.actions')] },
   { title: t('nav.groups.workforce'), pages: [t('nav.pages.persons'), t('nav.pages.organisations')] },
-  { title: t('nav.groups.compliance'), pages: [t('nav.pages.compliance'), t('nav.pages.dispensations'), t('nav.pages.gaps'), t('nav.pages.matrix')] },
+  { title: t('nav.groups.compliance'), pages: [t('nav.pages.compliance'), t('nav.pages.dispensations'), t('nav.pages.matrix')] },
   { title: t('nav.groups.learning'), pages: [t('nav.pages.courses'), t('nav.pages.classes'), t('nav.pages.assessments'), t('nav.pages.visitors'), t('nav.pages.sops')] },
   { title: t('nav.groups.credentials'), pages: [t('nav.pages.verification'), t('nav.pages.endorsement'), t('nav.pages.credentialTypes')] },
   { title: t('nav.groups.masterData'), pages: [t('nav.pages.sites'), t('nav.pages.positions'), t('nav.pages.unitClasses')] },

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, BadgeCheck, Briefcase, ClipboardCheck, Grid3x3, ShieldAlert, ShieldCheck, Stamp, TriangleAlert, MapPin, Network, Truck, Users } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Briefcase, ClipboardCheck, Grid3x3, ShieldAlert, ShieldCheck, Stamp, MapPin, Network, Truck, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTenant, useTenantAuditEvents } from '@/api/tenants';
 import { ErrorBox } from '@/components/error-box';
@@ -30,7 +30,6 @@ const TENANT_PAGES = [
   { to: '/tenants/$tenantId/organisations', label: 'organisations', icon: Network },
   { to: '/tenants/$tenantId/persons', label: 'persons', icon: Users },
   { to: '/tenants/$tenantId/competency-matrix', label: 'matrix', icon: Grid3x3 },
-  { to: '/tenants/$tenantId/gap-report', label: 'gaps', icon: TriangleAlert },
   { to: '/tenants/$tenantId/compliance', label: 'compliance', icon: ShieldCheck },
   { to: '/tenants/$tenantId/dispensations', label: 'dispensations', icon: ShieldAlert },
   { to: '/tenants/$tenantId/credential-verification', label: 'verification', icon: ClipboardCheck },

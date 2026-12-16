@@ -31,5 +31,6 @@ export const compliance: Messages<typeof idCompliance> = {
     expiring_one: '{{count}} expiring soon',
     expiring_other: '{{count}} expiring soon',
   },
+  donut: { allowed: 'may work' },
   groupBar: '{{state}} {{count}}',
 };

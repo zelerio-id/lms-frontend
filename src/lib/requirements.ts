@@ -22,14 +22,7 @@ export const GAP_REASON_LABELS: Record<GapReason, string> = {
   EXPIRED: t('requirements.gapReasons.EXPIRED'),
 };
 
-export type GapGroup = 'person' | 'position' | 'organisation' | 'site';
 
-export const GAP_GROUP_LABELS: Record<GapGroup, string> = {
-  person: t('requirements.gapGroups.person'),
-  position: t('requirements.gapGroups.position'),
-  organisation: t('requirements.gapGroups.organisation'),
-  site: t('requirements.gapGroups.site'),
-};
 
 /** What a Requirement is narrowed to; empty Area and Unit class mean everything. */
 export function narrowingText(requirement: { area: { name: string } | null; unitClass: { name: string } | null }): string {
