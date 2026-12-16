@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTenants } from '@/api/tenants';
+import { DetailCell } from '@/components/detail-button';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -50,20 +51,21 @@ export function Tenants() {
                 <TableHead>{t('tenants.columns.slug')}</TableHead>
                 <TableHead>{t('common.fields.status')}</TableHead>
                 <TableHead>{t('tenants.columns.created')}</TableHead>
+                <TableHead><span className="sr-only">{t('common.actions.viewDetail')}</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {tenants.isPending &&
                 Array.from({ length: 3 }, (_, index) => (
                   <TableRow key={index}>
-                    <TableCell colSpan={4}>
+                    <TableCell colSpan={5}>
                       <Skeleton className="h-5 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}
               {!tenants.isPending && rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground h-24 text-center">
+                  <TableCell colSpan={5} className="text-muted-foreground h-24 text-center">
                     {t('tenants.none')}
                   </TableCell>
                 </TableRow>
@@ -86,6 +88,7 @@ export function Tenants() {
                     </Badge>
                   </TableCell>
                   <TableCell>{dateFormat.format(new Date(tenant.createdAt))}</TableCell>
+                  <DetailCell tenantId={tenant.id} name={tenant.name} />
                 </TableRow>
               ))}
             </TableBody>

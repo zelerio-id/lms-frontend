@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Plus, Search, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePersons } from '@/api/persons';
+import { DetailCell } from '@/components/detail-button';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -109,20 +110,21 @@ export function Persons({ tenantId }: { tenantId: string }) {
                 <TableHead>{t('common.fields.organisation')}</TableHead>
                 <TableHead>{t('persons.list.currentPlacement')}</TableHead>
                 <TableHead>{t('persons.list.badge')}</TableHead>
+                <TableHead><span className="sr-only">{t('common.actions.viewDetail')}</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {persons.isPending &&
                 Array.from({ length: 4 }, (_, index) => (
                   <TableRow key={index}>
-                    <TableCell colSpan={5}>
+                    <TableCell colSpan={6}>
                       <Skeleton className="h-5 w-full" />
                     </TableCell>
                   </TableRow>
                 ))}
               {!persons.isPending && rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-muted-foreground h-20 text-center">
+                  <TableCell colSpan={6} className="text-muted-foreground h-20 text-center">
                     {q.trim() ? t('persons.list.noMatch') : t('persons.list.none')}
                   </TableCell>
                 </TableRow>
@@ -155,6 +157,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
                     )}
                   </TableCell>
                   <TableCell className="text-muted-foreground max-w-32 break-all whitespace-normal">{person.badgeNumber ?? '–'}</TableCell>
+                  <DetailCell tenantId={tenantId} personId={person.id} name={person.name} />
                 </TableRow>
               ))}
             </TableBody>

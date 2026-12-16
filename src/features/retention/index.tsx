@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { RETENTION_PAGE_SIZE, useRetention, useRetentionSettings, useUpdateRetentionSettings } from '@/api/privacy';
+import { DetailCell } from '@/components/detail-button';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -39,18 +40,19 @@ export function Retention({ tenantId }: { tenantId: string }) {
                 <TableHead>{t('common.fields.organisation')}</TableHead>
                 <TableHead>{t('retention.columns.since')}</TableHead>
                 <TableHead>{t('retention.columns.past')}</TableHead>
+                <TableHead><span className="sr-only">{t('common.actions.viewDetail')}</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {list.isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={5}>
+                  <TableCell colSpan={6}>
                     <Skeleton className="h-5 w-full" />
                   </TableCell>
                 </TableRow>
               ) : rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-muted-foreground text-center">
+                  <TableCell colSpan={6} className="text-muted-foreground text-center">
                     {t('retention.none')}
                   </TableCell>
                 </TableRow>
@@ -69,6 +71,7 @@ export function Retention({ tenantId }: { tenantId: string }) {
                       <span className="text-muted-foreground block text-sm">{row.hasEngagements ? t('retention.ended') : t('retention.unplaced')}</span>
                     </TableCell>
                     <TableCell>{row.pastSince}</TableCell>
+                    <DetailCell tenantId={tenantId} personId={row.personId} name={row.name} />
                   </TableRow>
                 ))
               )}

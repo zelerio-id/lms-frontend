@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useOpenAttachment } from '@/api/attachments';
 import { useCredentialList, useVerifyCredential, type Credential } from '@/api/credentials';
+import { DetailButton } from '@/components/detail-button';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -103,6 +104,7 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
                   <TableCell className="hidden max-w-32 break-words whitespace-normal xl:table-cell">{row.enteredBy?.name ?? t('credentials.queue.systemCourse')}</TableCell>
                   <TableCell>
                     <div className="flex min-w-36 flex-wrap justify-end gap-1">
+                      <DetailButton tenantId={tenantId} personId={row.person.id} name={row.person.name} />
                       {row.attachment && (
                         <Button
                           variant="ghost"

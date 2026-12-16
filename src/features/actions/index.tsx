@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { TabBar } from '@/components/tab-bar';
 import { useActions, type ActionCredential } from '@/api/actions';
+import { DetailCell } from '@/components/detail-button';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -13,7 +14,7 @@ import { formatDay } from '@/lib/credentials';
 import { Trans, useTranslation } from 'react-i18next';
 
 /** Most urgent first. */
-const ACTION_TABS = ['expired', 'expiring', 'pending', 'sops', 'dispensations'] as const;
+const ACTION_TABS = ['expired', 'expiring', 'pending', 'courses', 'sops', 'dispensations'] as const;
 type ActionTab = (typeof ACTION_TABS)[number];
 
 function PersonLink({ tenantId, person }: { tenantId: string; person: ActionCredential['person'] }) {
@@ -46,12 +47,13 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
           <TableHead>{t('common.fields.organisation')}</TableHead>
           <TableHead>{t('common.fields.credential')}</TableHead>
           <TableHead className="text-right">{showAwaiting ? t('actions.columns.awaiting') : t('actions.columns.validity')}</TableHead>
+<TableHead><span className="sr-only">{t('common.actions.viewDetail')}</span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {items.length === 0 && (
           <TableRow>
-            <TableCell colSpan={4} className="text-muted-foreground h-16 text-center">
+            <TableCell colSpan={5} className="text-muted-foreground h-16 text-center">
               {t('actions.none')}
             </TableCell>
           </TableRow>
@@ -79,7 +81,8 @@ function CredentialTable({ tenantId, items, showAwaiting }: { tenantId: string; 
                 '–'
               )}
             </TableCell>
-          </TableRow>
+          <DetailCell tenantId={tenantId} personId={item.person.id} name={item.person.name} />
+</TableRow>
         ))}
       </TableBody>
     </Table>
@@ -94,8 +97,8 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
   const [picked, setPicked] = useState<ActionTab>();
   // Until the user picks one, open on the most urgent list that has anything in it.
   const tab = picked ?? (data && ACTION_TABS.find((id) => data[id].total > 0)) ?? 'expired';
-  const waiting = data ? [data.pending.total > 0 && t('actions.headline.waitingCredentials', { count: data.pending.total }), data.dispensations.total > 0 && t('actions.headline.waitingDispensations', { count: data.dispensations.total }), data.sops.total > 0 && t('actions.headline.waitingSops', { count: data.sops.total })].filter(Boolean) : [];
-  const empty = data && data.expiring.total + data.expired.total + data.pending.total + data.dispensations.total + data.sops.total === 0;
+  const waiting = data ? [data.pending.total > 0 && t('actions.headline.waitingCredentials', { count: data.pending.total }), data.dispensations.total > 0 && t('actions.headline.waitingDispensations', { count: data.dispensations.total }), data.courses.total > 0 && t('actions.headline.waitingCourses', { count: data.courses.total }), data.sops.total > 0 && t('actions.headline.waitingSops', { count: data.sops.total })].filter(Boolean) : [];
+  const empty = data && data.expiring.total + data.expired.total + data.pending.total + data.dispensations.total + data.sops.total + data.courses.total === 0;
 
   return (
     <>
@@ -153,6 +156,45 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
               <CredentialTable tenantId={tenantId} items={data.pending.items} showAwaiting />
             </Section>
             )}
+            {tab === 'courses' && (
+            <Section total={data.courses.total} shown={data.courses.items.length}>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('common.fields.worker')}</TableHead>
+                    <TableHead>{t('actions.columns.course')}</TableHead>
+                    <TableHead>{t('actions.columns.due')}</TableHead>
+<TableHead><span className="sr-only">{t('common.actions.viewDetail')}</span></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.courses.items.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-muted-foreground h-16 text-center">
+                        {t('actions.none')}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {data.courses.items.map((item) => (
+                    <TableRow key={item.enrolmentId}>
+                      <TableCell>
+                        <PersonLink tenantId={tenantId} person={item.person} />
+                      </TableCell>
+                      <TableCell className="whitespace-normal">
+                        <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: item.course.id }} className="underline">
+                          {item.course.title}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <Deadline date={item.dueOn} />
+                      </TableCell>
+                    <DetailCell tenantId={tenantId} personId={item.person.id} name={item.person.name} />
+</TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Section>
+            )}
             {tab === 'sops' && (
             <Section total={data.sops.total} shown={data.sops.items.length}>
               <Table>
@@ -161,12 +203,13 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                     <TableHead>{t('common.fields.worker')}</TableHead>
                     <TableHead>{t('actions.columns.sop')}</TableHead>
                     <TableHead>{t('actions.columns.due')}</TableHead>
+<TableHead><span className="sr-only">{t('common.actions.viewDetail')}</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.sops.items.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={3} className="text-muted-foreground h-16 text-center">
+                      <TableCell colSpan={4} className="text-muted-foreground h-16 text-center">
                         {t('actions.none')}
                       </TableCell>
                     </TableRow>
@@ -182,7 +225,8 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                       <TableCell className="whitespace-nowrap">
                         <Deadline date={item.dueDate} />
                       </TableCell>
-                    </TableRow>
+                    <DetailCell tenantId={tenantId} personId={item.person.id} name={item.person.name} />
+</TableRow>
                   ))}
                 </TableBody>
               </Table>
@@ -197,12 +241,13 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                     <TableHead>{t('common.fields.credential')}</TableHead>
                     <TableHead>{t('common.fields.site')}</TableHead>
                     <TableHead>{t('common.fields.period')}</TableHead>
+<TableHead><span className="sr-only">{t('common.actions.viewDetail')}</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.dispensations.items.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground h-16 text-center">
+                      <TableCell colSpan={5} className="text-muted-foreground h-16 text-center">
                         {t('actions.none')}
                       </TableCell>
                     </TableRow>
@@ -217,7 +262,8 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                       <TableCell className="whitespace-nowrap">
                         {formatDay(item.startDate)} – {formatDay(item.endDate)}
                       </TableCell>
-                    </TableRow>
+                    <DetailCell tenantId={tenantId} personId={item.person.id} name={item.person.name} />
+</TableRow>
                   ))}
                 </TableBody>
               </Table>

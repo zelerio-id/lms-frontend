@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useOpenAttachment } from '@/api/attachments';
 import { useCredentialList, useEndorseCredential } from '@/api/credentials';
+import { DetailButton } from '@/components/detail-button';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -95,6 +96,7 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
                   <TableCell className="max-w-32 break-words whitespace-normal">{row.verifiedBy?.name ?? '–'}</TableCell>
                   <TableCell>
                     <div className="flex min-w-36 flex-wrap justify-end gap-1">
+                      <DetailButton tenantId={tenantId} personId={row.person.id} name={row.person.name} />
                       {row.attachment && (
                         <Button
                           variant="ghost"
