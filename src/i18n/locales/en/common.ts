@@ -20,6 +20,7 @@ export const common: Messages<typeof idCommon> = {
   validation: { nameMin: 'Name must be at least 2 characters.', nameMax: 'Name must be at most 120 characters.' },
   fields: { organisation: 'Organisation', site: 'Site', position: 'Position', name: 'Name', status: 'Status', period: 'Period', workerId: 'Worker ID', credential: 'Credential', worker: 'Worker' },
   inactive: '(inactive)',
+  search: { label: 'Search the list', placeholder: 'Search…', none: 'Nothing matches.' },
   language: { label: 'Language', change: 'Change language' },
   theme: { change: 'Change theme', light: 'Light', dark: 'Dark', system: 'Follow system' },
 };

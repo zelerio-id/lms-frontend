@@ -337,7 +337,7 @@ function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tena
   );
 }
 
-function AssignDialog({ tenantId, courseId, version, onClose }: { tenantId: string; courseId: string; version: CourseVersion; onClose: () => void }) {
+export function AssignDialog({ tenantId, courseId, version, onClose }: { tenantId: string; courseId: string; version: Pick<CourseVersion, 'id' | 'version'>; onClose: () => void }) {
   const { t } = useTranslation();
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');

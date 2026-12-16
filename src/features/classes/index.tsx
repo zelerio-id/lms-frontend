@@ -18,9 +18,11 @@ import { useMasterData } from '@/api/master-data';
 import { usePersons } from '@/api/persons';
 import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
+import { ListDetail, PANEL_CLASS, StatusLine } from '@/components/list-detail';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { byRelevance } from './by-relevance';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -45,9 +47,9 @@ export function Classes({ tenantId }: { tenantId: string }) {
   const user = useSession()?.user;
   const isAdmin = canViewTenant(user, tenantId);
   const list = useClasses(tenantId);
-  const cancel = useCancelClass(tenantId);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const rows = list.data ?? [];
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const rows = byRelevance(list.data ?? [], Date.now());
 
   return (
     <>
@@ -55,52 +57,56 @@ export function Classes({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.classes')}</h1>
       </Header>
       <Main>
-        <p className="text-muted-foreground mb-4 max-w-2xl text-sm">
-          {t('classes.description')}
-        </p>
-        {isAdmin && <NewClass tenantId={tenantId} />}
-        <ErrorBox error={list.error ?? cancel.error} />
-        <ul className="mt-4 grid gap-2">
-          {list.isLoading && <Skeleton className="h-16 w-full" />}
-          {!list.isLoading && rows.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">{t('classes.none')}</li>}
-          {rows.map((c) => (
-            <li key={c.id} className="grid gap-2 border-2 p-3 text-sm">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <p className="font-medium">
-                    {c.title}
-                    {c.cancelledAt && <Badge variant="outline" className="ml-2">{t('classes.cancelled')}</Badge>}
-                  </p>
-                  <p className="text-muted-foreground text-sm">
-                    {c.site.name}
-                    {c.credentialType && t('classes.grants', { name: c.credentialType.name })}
-                  </p>
-                </div>
-                <p className="text-muted-foreground text-sm">{when(c.startsAt)}</p>
-              </div>
-              <p className="text-muted-foreground text-sm">
-                {t('classes.summary', { instructor: c.instructor.name, enrolled: c.enrolled, capacity: c.capacity, attended: c.attended, passed: c.passed })}
-              </p>
-              <div className="flex gap-2">
-                <Button size="sm" variant="secondary" onClick={() => setOpenId(openId === c.id ? null : c.id)}>
-                  {openId === c.id ? t('classes.close') : t('classes.open')}
-                </Button>
-                {isAdmin && !c.cancelledAt && (
-                  <Button size="sm" variant="ghost" onClick={() => cancel.mutate(c.id)}>
-                    {t('classes.cancel')}
-                  </Button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-        {openId && <Session key={openId} tenantId={tenantId} classId={openId} isAdmin={isAdmin} />}
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
+          <p className="text-muted-foreground max-w-2xl text-sm">{t('classes.description')}</p>
+          {isAdmin && <Button onClick={() => setCreating(true)}>{t('classes.schedule')}</Button>}
+        </div>
+        <ErrorBox error={list.error} />
+        {list.isLoading ? (
+          <Skeleton className="h-64 w-full" />
+        ) : rows.length === 0 ? (
+          !list.error && <p className="text-muted-foreground border-2 p-4">{t('classes.none')}</p>
+        ) : (
+          <ListDetail
+            label={t('nav.pages.classes')}
+            chosen={chosen}
+            onChoose={setChosen}
+            items={rows.map((c) => ({
+              id: c.id,
+              title: c.title,
+              keywords: [c.site.name, c.instructor.name, c.credentialType?.name, when(c.startsAt)],
+              badge: c.cancelledAt ? t('classes.cancelled') : undefined,
+              status: (
+                <>
+                  <StatusLine tone="quiet">{when(c.startsAt)}</StatusLine>
+                  <StatusLine tone="quiet">{t('classes.seats', { enrolled: c.enrolled, capacity: c.capacity })}</StatusLine>
+                </>
+              ),
+            }))}
+          >
+            {(id) => <Session key={id} tenantId={tenantId} classId={id} isAdmin={isAdmin} focusScan={id === chosen} />}
+          </ListDetail>
+        )}
+        <Dialog open={creating} onOpenChange={setCreating}>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{t('classes.schedule')}</DialogTitle>
+            </DialogHeader>
+            <NewClass
+              tenantId={tenantId}
+              onCreated={(id) => {
+                setChosen(id);
+                setCreating(false);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
       </Main>
     </>
   );
 }
 
-function NewClass({ tenantId }: { tenantId: string }) {
+function NewClass({ tenantId, onCreated }: { tenantId: string; onCreated: (id: string) => void }) {
   const { t } = useTranslation();
   const sites = useMasterData(tenantId, 'sites');
   const types = useCredentialTypes(tenantId);
@@ -119,11 +125,11 @@ function NewClass({ tenantId }: { tenantId: string }) {
         capacity: Number(form.capacity),
         ...(form.typeId ? { credentialTypeId: form.typeId } : {}),
       },
-      { onSuccess: () => { toast.success(t('classes.scheduled')); setForm({ ...form, title: '' }); } },
+      { onSuccess: (created) => { toast.success(t('classes.scheduled')); onCreated(created.id); } },
     );
   };
   return (
-    <form onSubmit={submit} className="grid max-w-3xl gap-3 border-2 p-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
       <div className="grid gap-1">
         <Label htmlFor="class-title">{t('classes.title')}</Label>
         <Input id="class-title" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
@@ -181,7 +187,7 @@ function NewClass({ tenantId }: { tenantId: string }) {
   );
 }
 
-function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: string; isAdmin: boolean }) {
+function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; classId: string; isAdmin: boolean; focusScan: boolean }) {
   const { t } = useTranslation();
   const detail = useClass(tenantId, classId);
   const attend = useAttend(tenantId, classId);
@@ -189,6 +195,7 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
   const enrol = useEnrolInClass(tenantId, classId);
   const gaps = useEnrolGaps(tenantId, classId);
   const sheet = useDownloadSheet(tenantId);
+  const cancel = useCancelClass(tenantId);
   const [scan, setScan] = useState('');
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -198,7 +205,7 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
   }, [q]);
   const people = usePersons(tenantId, { page: 1, q: debounced });
   const data = detail.data;
-  if (detail.isLoading) return <Skeleton className="mt-6 h-32 w-full" />;
+  if (detail.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={detail.error} />;
   const open = !data.cancelledAt;
 
@@ -211,21 +218,34 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
   };
 
   return (
-    <section className="mt-6 grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">
-          {data.title}: {when(data.startsAt)}
-        </h2>
-        <Button size="sm" variant="outline" disabled={sheet.isPending} onClick={() => sheet.mutate(classId)}>
-          {t('classes.downloadSheet')}
-        </Button>
+    <section aria-label={data.title} className={`${PANEL_CLASS} grid gap-5`}>
+      <div>
+        <h2 className="text-xl font-semibold">{data.title}</h2>
+        <p className="mt-1">{when(data.startsAt)}</p>
+        <p className="text-muted-foreground text-sm">
+          {data.site.name}
+          {data.credentialType && t('classes.grants', { name: data.credentialType.name })}
+        </p>
+        <p className="text-muted-foreground text-sm">
+          {t('classes.summary', { instructor: data.instructor.name, enrolled: data.enrolled, capacity: data.capacity, attended: data.attended, passed: data.passed })}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button variant="outline" disabled={sheet.isPending} onClick={() => sheet.mutate(classId)}>
+            {t('classes.downloadSheet')}
+          </Button>
+          {isAdmin && open && (
+            <Button variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate(classId)}>
+              {t('classes.cancel')}
+            </Button>
+          )}
+        </div>
       </div>
-      <ErrorBox error={attend.error ?? decide.error ?? enrol.error ?? gaps.error ?? sheet.error} />
+      <ErrorBox error={attend.error ?? decide.error ?? enrol.error ?? gaps.error ?? sheet.error ?? cancel.error} />
       {open && (
         <form onSubmit={submitScan} className="flex flex-wrap items-end gap-2">
-          <div className="grid gap-1">
+          <div className="grid w-full gap-1 sm:w-auto">
             <Label htmlFor="scan">{t('classes.scanLabel')}</Label>
-            <Input id="scan" autoFocus className="w-72" value={scan} onChange={(e) => setScan(e.target.value)} />
+            <Input id="scan" autoFocus={focusScan} className="w-full sm:w-72" value={scan} onChange={(e) => setScan(e.target.value)} />
           </div>
           <Button type="submit" disabled={attend.isPending}>
             {t('classes.recordAttendance')}
@@ -236,7 +256,7 @@ function Session({ tenantId, classId, isAdmin }: { tenantId: string; classId: st
         <div className="grid gap-2 border-2 p-3">
           <p className="text-sm font-medium">{t('classes.addParticipants')}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Input aria-label={t('classes.searchWorker')} placeholder={t('classes.searchPlaceholder')} className="w-64" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input aria-label={t('classes.searchWorker')} placeholder={t('classes.searchPlaceholder')} className="w-full sm:w-64" value={q} onChange={(e) => setQ(e.target.value)} />
             {data.credentialType && (
               <Button
                 size="sm"

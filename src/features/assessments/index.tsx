@@ -16,7 +16,11 @@ import { useUploadAttachment } from '@/api/attachments';
 import { useCredentialTypes } from '@/api/credential-types';
 import { useMasterData } from '@/api/master-data';
 import { ChoiceSelect } from '@/components/choice-select';
+import { SectionTitle } from '@/components/data-parts';
 import { ErrorBox } from '@/components/error-box';
+import { ListDetail, PANEL_CLASS, StatusLine } from '@/components/list-detail';
+import { Skeleton } from '@/components/ui/skeleton';
+import { failingByType } from './failing';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Badge } from '@/components/ui/badge';
@@ -36,29 +40,39 @@ export function Assessments({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const user = useSession()?.user;
   const isAssessor = hasRoleIn(user, tenantId, ['ASSESSOR']);
-  const list = useAssessments(tenantId);
   return (
     <>
       <Header>
         <h1 className="text-xl font-semibold">{t('assessments.title')}</h1>
       </Header>
       <Main>
-        <div className="grid gap-8">
-          {isAssessor && <SignForm tenantId={tenantId} />}
-          {!isAssessor && <AdminPanels tenantId={tenantId} />}
-          <section className="grid gap-2">
-            <h2 className="text-base font-semibold">{t('assessments.history')}</h2>
-            <ErrorBox error={list.error} />
-            {(list.data ?? []).length === 0 && <p className="text-muted-foreground text-sm">{t('assessments.none')}</p>}
-            <ul className="grid gap-2">
-              {(list.data ?? []).map((a) => (
-                <Row key={a.id} a={a} />
-              ))}
-            </ul>
-          </section>
-        </div>
+        {isAssessor ? (
+          <div className="grid gap-8">
+            <SignForm tenantId={tenantId} />
+            <AssessorHistory tenantId={tenantId} />
+          </div>
+        ) : (
+          <AdminBrowser tenantId={tenantId} />
+        )}
       </Main>
     </>
+  );
+}
+
+function AssessorHistory({ tenantId }: { tenantId: string }) {
+  const { t } = useTranslation();
+  const list = useAssessments(tenantId);
+  return (
+    <section className="grid gap-2">
+      <h2 className="text-base font-semibold">{t('assessments.history')}</h2>
+      <ErrorBox error={list.error} />
+      {(list.data ?? []).length === 0 && <p className="text-muted-foreground text-sm">{t('assessments.none')}</p>}
+      <ul className="grid gap-2">
+        {(list.data ?? []).map((a) => (
+          <Row key={a.id} a={a} />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -199,23 +213,65 @@ function SignForm({ tenantId }: { tenantId: string }) {
   );
 }
 
-function AdminPanels({ tenantId }: { tenantId: string }) {
+/** The admin's view: credential types, the ones with workers yet to pass first, beside that type's checklist, assessors and history. */
+function AdminBrowser({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const types = useCredentialTypes(tenantId);
+  const auths = useAuthorisations(tenantId);
+  const list = useAssessments(tenantId);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const failing = failingByType(list.data ?? []);
+  const assessorsOf = (typeId: string) => new Set((auths.data ?? []).filter((a) => a.credentialType.id === typeId).map((a) => a.assessor.id)).size;
+  const used = new Set([...(auths.data ?? []), ...(list.data ?? [])].map((x) => x.credentialType.id));
+  const weight = (type: { id: string; category: string }) => (failing.get(type.id) ?? 0) * 10 + (used.has(type.id) ? 2 : 0) + (type.category === 'VOC' ? 1 : 0);
+  const rows = [...(types.data ?? [])].sort((a, b) => weight(b) - weight(a));
+  const loading = types.isLoading || auths.isLoading || list.isLoading;
+
+  return (
+    <>
+      <ErrorBox error={types.error ?? auths.error ?? list.error} />
+      {loading ? (
+        <Skeleton className="h-64 w-full" />
+      ) : (
+        <ListDetail
+          label={t('assessments.admin.types')}
+          chosen={chosen}
+          onChoose={setChosen}
+          items={rows.map((type) => ({
+            id: type.id,
+            title: type.name,
+            badge: type.active ? undefined : t('credentialTypes.list.inactive'),
+            status: failing.get(type.id) ? (
+              <StatusLine tone="alert">{t('assessments.admin.failing', { count: failing.get(type.id) })}</StatusLine>
+            ) : assessorsOf(type.id) > 0 ? (
+              <StatusLine tone="quiet">{t('assessments.admin.assessorCount', { count: assessorsOf(type.id) })}</StatusLine>
+            ) : (
+              <StatusLine tone="quiet">{t('assessments.admin.noAssessorYet')}</StatusLine>
+            ),
+          }))}
+        >
+          {(id) => <TypePanel key={id} tenantId={tenantId} typeId={id} name={rows.find((type) => type.id === id)!.name} assessments={(list.data ?? []).filter((a) => a.credentialType.id === id)} />}
+        </ListDetail>
+      )}
+    </>
+  );
+}
+
+function TypePanel({ tenantId, typeId, name, assessments }: { tenantId: string; typeId: string; name: string; assessments: Assessment[] }) {
+  const { t } = useTranslation();
   const access = useRoleAssignments(tenantId, 1);
   const sites = useMasterData(tenantId, 'sites');
   const auths = useAuthorisations(tenantId);
   const authorise = useAuthorise(tenantId);
   const deauthorise = useDeauthorise(tenantId);
   const setTemplate = useSetTemplate(tenantId);
-  const [typeId, setTypeId] = useState('');
-  const activeType = typeId || (types.data ?? []).find((type) => type.category === 'VOC')?.id || types.data?.[0]?.id || '';
-  const template = useTemplate(tenantId, activeType);
+  const template = useTemplate(tenantId, typeId);
   const [draft, setDraft] = useState<{ key: string; text: string; passMark: string } | null>(null);
-  const key = `${activeType}:${template.data ? template.dataUpdatedAt : 'none'}`;
+  const key = `${typeId}:${template.data ? template.dataUpdatedAt : 'none'}`;
   const text = draft?.key === key ? draft.text : (template.data?.items ?? []).map((i) => `${i.critical ? '!' : ''}${i.text}`).join('\n');
   const passMark = draft?.key === key ? draft.passMark : String(template.data?.passMark ?? 100);
   const assessors = (access.data?.data ?? []).filter((r) => r.role === 'ASSESSOR');
+  const granted = (auths.data ?? []).filter((a) => a.credentialType.id === typeId);
   const [who, setWho] = useState('');
   const [site, setSite] = useState('');
 
@@ -226,41 +282,45 @@ function AdminPanels({ tenantId }: { tenantId: string }) {
       .map((l) => l.trim())
       .filter(Boolean)
       .map((l) => (l.startsWith('!') ? { text: l.slice(1).trim(), critical: true } : { text: l, critical: false }));
-    setTemplate.mutate({ typeId: activeType, items, passMark: Number(passMark) }, { onSuccess: () => toast.success(t('assessments.admin.checklistSaved')) });
+    setTemplate.mutate({ typeId, items, passMark: Number(passMark) }, { onSuccess: () => toast.success(t('assessments.admin.checklistSaved')) });
   };
 
   return (
-    <>
-      <section className="grid max-w-2xl gap-3">
-        <h2 className="text-base font-semibold">{t('assessments.admin.checklist')}</h2>
-        <form onSubmit={save} className="grid gap-3 border-2 p-4">
-          <div className="grid gap-1">
-            <Label htmlFor="tpl-type">{t('common.fields.credential')}</Label>
-            <ChoiceSelect id="tpl-type" value={activeType} onChange={setTypeId} options={(types.data ?? []).map((type) => ({ value: type.id, label: type.name }))} />
-          </div>
-          <div className="grid gap-1">
-            <Label htmlFor="tpl-items">{t('assessments.admin.items')}</Label>
-            <textarea id="tpl-items" rows={6} className="border-input bg-background border-2 p-2 text-sm" value={text} onChange={(e) => setDraft({ key, text: e.target.value, passMark })} />
-          </div>
-          <div className="grid gap-1">
-            <Label htmlFor="tpl-mark">{t('assessments.admin.passMark')}</Label>
-            <Input id="tpl-mark" type="number" min={1} max={100} className="w-28" value={passMark} onChange={(e) => setDraft({ key, text, passMark: e.target.value })} />
-          </div>
-          <ErrorBox error={setTemplate.error} />
-          <div>
-            <Button type="submit" disabled={setTemplate.isPending || !activeType}>
-              {t('assessments.admin.saveChecklist')}
-            </Button>
-          </div>
-        </form>
-      </section>
-      <section className="grid max-w-2xl gap-3">
-        <h2 className="text-base font-semibold">{t('assessments.admin.authorities')}</h2>
-        <div className="flex flex-wrap items-end gap-2">
+    <section aria-label={name} className={PANEL_CLASS}>
+      <h2 className="text-xl font-semibold">{name}</h2>
+
+      <div className="mt-6">
+        <SectionTitle title={t('assessments.history')} count={assessments.length} />
+        {assessments.length === 0 ? (
+          <p className="text-muted-foreground py-3">{t('assessments.none')}</p>
+        ) : (
+          <ul className="mt-3 grid gap-2">
+            {assessments.map((a) => (
+              <Row key={a.id} a={a} />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-6">
+        <SectionTitle title={t('assessments.admin.authorities')} count={auths.data ? granted.length : undefined} />
+        <ul className="divide-y">
+          {granted.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+              <div className="min-w-0">
+                {a.assessor.name}
+                <span className="text-muted-foreground block text-sm">{a.site?.name ?? t('courses.admin.rules.allSites')}</span>
+              </div>
+              <Button variant="outline" disabled={deauthorise.isPending} onClick={() => deauthorise.mutate(a.id)}>{t('assessments.admin.revoke')}</Button>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1">
             <Label htmlFor="au-who">{t('assessments.admin.assessor')}</Label>
             <ChoiceSelect
               id="au-who"
+              className="w-full"
               value={who || assessors[0]?.user.id || ''}
               onChange={setWho}
               disabled={assessors.length === 0}
@@ -270,25 +330,38 @@ function AdminPanels({ tenantId }: { tenantId: string }) {
           </div>
           <div className="grid gap-1">
             <Label htmlFor="au-site">{t('common.fields.site')}</Label>
-            <ChoiceSelect id="au-site" value={site} onChange={setSite} emptyLabel={t('courses.admin.rules.allSites')} options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
+            <ChoiceSelect id="au-site" className="w-full" value={site} onChange={setSite} emptyLabel={t('courses.admin.rules.allSites')} options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
           </div>
-          <Button
-            disabled={authorise.isPending || !(who || assessors[0]?.user.id)}
-            onClick={() => authorise.mutate({ userId: who || assessors[0]!.user.id, credentialTypeId: activeType, ...(site ? { siteId: site } : {}) })}
-          >
-            {t('assessments.admin.authorise')}
-          </Button>
         </div>
-        <ErrorBox error={authorise.error ?? deauthorise.error ?? auths.error} />
-        <ul className="grid gap-1 text-sm">
-          {(auths.data ?? []).map((a) => (
-            <li key={a.id} className="flex items-center justify-between gap-2 border-2 px-3 py-2">
-              <span>{a.assessor.name} · {a.credentialType.name} · {a.site?.name ?? t('courses.admin.rules.allSites')}</span>
-              <Button size="sm" variant="ghost" onClick={() => deauthorise.mutate(a.id)}>{t('assessments.admin.revoke')}</Button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </>
+        <Button
+          className="mt-3"
+          disabled={authorise.isPending || !(who || assessors[0]?.user.id)}
+          onClick={() => authorise.mutate({ userId: who || assessors[0]!.user.id, credentialTypeId: typeId, ...(site ? { siteId: site } : {}) })}
+        >
+          {t('assessments.admin.authoriseHere')}
+        </Button>
+        <ErrorBox error={authorise.error ?? deauthorise.error} />
+      </div>
+
+      <div className="mt-6">
+        <SectionTitle title={t('assessments.admin.checklist')} />
+        <form onSubmit={save} className="mt-3 grid gap-3">
+          <div className="grid gap-1">
+            <Label htmlFor="tpl-items">{t('assessments.admin.items')}</Label>
+            <textarea id="tpl-items" rows={6} className="border-input bg-background border-2 p-2" value={text} onChange={(e) => setDraft({ key, text: e.target.value, passMark })} />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="tpl-mark">{t('assessments.admin.passMark')}</Label>
+            <Input id="tpl-mark" type="number" min={1} max={100} className="w-28" value={passMark} onChange={(e) => setDraft({ key, text, passMark: e.target.value })} />
+          </div>
+          <ErrorBox error={setTemplate.error} />
+          <div>
+            <Button type="submit" variant="outline" disabled={setTemplate.isPending}>
+              {t('assessments.admin.saveChecklist')}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </section>
   );
 }

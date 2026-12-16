@@ -2,6 +2,7 @@ export const classes = {
   outcomes: { ENROLLED: 'Terdaftar', ATTENDED: 'Hadir', PASSED: 'Lulus', FAILED: 'Tidak lulus' },
   description: 'Kehadiran diambil dengan memindai kartu QR pekerja, atau dengan ID pekerja. Hanya yang dinyatakan lulus yang mendapat kredensial.',
   none: 'Belum ada kelas.',
+  seats: '{{enrolled}} dari {{capacity}} kursi terisi',
   cancelled: 'Dibatalkan',
   grants: ' · memberi {{name}}',
   summary: 'Oleh {{instructor}} · {{enrolled}}/{{capacity}} peserta · hadir {{attended}} · lulus {{passed}}',

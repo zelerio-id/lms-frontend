@@ -26,6 +26,13 @@ export const assessments: Messages<typeof idAssessments> = {
     redo: 'Clear',
   },
   admin: {
+    types: 'Credential types',
+    failing_one: '{{count}} worker has not passed',
+    failing_other: '{{count}} workers have not passed',
+    assessorCount_one: '{{count}} authorised assessor',
+    assessorCount_other: '{{count}} authorised assessors',
+    noAssessorYet: 'No authorised assessor yet',
+    authoriseHere: 'Authorise',
     checklist: 'Checklist',
     items: 'Items (one per line; start with ! if critical)',
     passMark: 'Pass mark (%)',

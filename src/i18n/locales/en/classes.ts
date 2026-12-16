@@ -4,6 +4,7 @@ import type { classes as idClasses } from '../id/classes';
 export const classes: Messages<typeof idClasses> = {
   outcomes: { ENROLLED: 'Enrolled', ATTENDED: 'Attended', PASSED: 'Passed', FAILED: 'Failed' },
   description: 'Attendance is taken by scanning the worker\'s QR card, or by worker ID. Only those marked as passed receive the credential.',
+  seats: '{{enrolled}} of {{capacity}} seats taken',
   none: 'No classes yet.',
   cancelled: 'Cancelled',
   grants: ' · grants {{name}}',

@@ -4,6 +4,13 @@ import type { sops as idSops } from '../id/sops';
 export const sops: Messages<typeof idSops> = {
   description: 'Workers in the target group read the PDF document and acknowledge it. A new version asks everyone to acknowledge again. The list of workers who are late is in "Needs action" and the daily email.',
   columns: { sop: 'SOP', target: 'Target', due: 'Due', acknowledged: 'Acknowledged' },
+  new: 'New SOP',
+  noAudience: 'No workers in the audience yet',
+  notAcknowledged_one: '{{count}} not acknowledged',
+  notAcknowledged_other: '{{count}} not acknowledged',
+  allAcknowledged: 'Everyone has acknowledged',
+  acknowledgedOf: '{{done}} of {{total}} workers have acknowledged',
+  byContractor: 'By contractor',
   none: 'No SOPs yet.',
   earns: 'Grants credential: {{name}}',
   allWorkers: 'All workers',

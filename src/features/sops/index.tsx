@@ -4,10 +4,13 @@ import type { Attachment } from '@/api/attachments';
 import { useCredentialTypes } from '@/api/credential-types';
 import { useMasterData } from '@/api/master-data';
 import { useOrganisations } from '@/api/organisations';
-import { useCreateSop, usePublishSopVersion, useSetSopActive, useSopReport, useSops, type SopSummary } from '@/api/sops';
+import { useCreateSop, usePublishSopVersion, useSetSopActive, useSopReport, useSops, type SopReport, type SopSummary } from '@/api/sops';
 import { ChoiceSelect } from '@/components/choice-select';
 import { AttachmentUpload } from '@/components/attachment-upload';
+import { Deadline, SectionTitle } from '@/components/data-parts';
 import { ErrorBox } from '@/components/error-box';
+import { ListDetail, PANEL_CLASS, StatusLine } from '@/components/list-detail';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Badge } from '@/components/ui/badge';
@@ -15,8 +18,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { formatDay } from '@/lib/credentials';
 import { intlLocale } from '@/i18n';
 import { useTranslation } from 'react-i18next';
 
@@ -25,10 +26,11 @@ import { useTranslation } from 'react-i18next';
 export function Sops({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const list = useSops(tenantId);
-  const [reportOf, setReportOf] = useState<string | null>(null);
-  const [versionOf, setVersionOf] = useState<SopSummary | null>(null);
-  const setActive = useSetSopActive(tenantId);
-  const rows = list.data ?? [];
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  // Most unacknowledged first; an inactive SOP asks nobody for anything, so it goes last.
+  const open = (s: SopSummary) => (s.active ? s.audience - s.acknowledged : -1);
+  const rows = [...(list.data ?? [])].sort((a, b) => open(b) - open(a));
 
   return (
     <>
@@ -36,77 +38,103 @@ export function Sops({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.sops')}</h1>
       </Header>
       <Main>
-        <p className="text-muted-foreground mb-4 max-w-2xl text-sm">
-          {t('sops.description')}
-        </p>
-        <NewSop tenantId={tenantId} />
-        <ErrorBox error={list.error ?? setActive.error} />
-        <div className="mt-4 overflow-x-auto border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('sops.columns.sop')}</TableHead>
-                <TableHead>{t('sops.columns.target')}</TableHead>
-                <TableHead>{t('sops.columns.due')}</TableHead>
-                <TableHead>{t('sops.columns.acknowledged')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {list.isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={5}>
-                    <Skeleton className="h-5 w-full" />
-                  </TableCell>
-                </TableRow>
-              ) : rows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-muted-foreground text-center">
-                    {t('sops.none')}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                rows.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell>
-                      {s.title} <span className="text-muted-foreground text-sm">v{s.version}</span>
-                      {!s.active && <Badge variant="outline" className="ml-2">{t('credentialTypes.list.inactive')}</Badge>}
-                      {s.earns && <span className="text-muted-foreground block text-sm">{t('sops.earns', { name: s.earns.name })}</span>}
-                    </TableCell>
-                    <TableCell className="whitespace-normal text-sm">
-                      {[s.site?.name, s.position?.name, s.organisation?.name].filter(Boolean).join(' · ') || t('sops.allWorkers')}
-                    </TableCell>
-                    <TableCell>{formatDay(s.dueDate)}</TableCell>
-                    <TableCell>
-                      {s.acknowledged} / {s.audience}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => setReportOf(reportOf === s.id ? null : s.id)}>
-                          {t('sops.report')}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setVersionOf(s)}>
-                          {t('sops.newVersion')}
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setActive.mutate({ sopId: s.id, active: !s.active })}>
-                          {s.active ? t('credentialTypes.detail.deactivate') : t('credentialTypes.detail.activate')}
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
+          <p className="text-muted-foreground max-w-2xl text-sm">{t('sops.description')}</p>
+          <Button onClick={() => setCreating(true)}>{t('sops.new')}</Button>
         </div>
-        {versionOf && <NewVersion key={versionOf.id} tenantId={tenantId} sop={versionOf} onDone={() => setVersionOf(null)} />}
-        {reportOf && <Report tenantId={tenantId} sopId={reportOf} />}
+        <ErrorBox error={list.error} />
+        {list.isLoading ? (
+          <Skeleton className="h-64 w-full" />
+        ) : rows.length === 0 ? (
+          !list.error && <p className="text-muted-foreground border-2 p-4">{t('sops.none')}</p>
+        ) : (
+          <ListDetail
+            label={t('nav.pages.sops')}
+            chosen={chosen}
+            onChoose={setChosen}
+            items={rows.map((s) => ({
+              id: s.id,
+              title: s.title,
+              keywords: [s.site?.name, s.position?.name, s.organisation?.name, s.earns?.name],
+              badge: s.active ? undefined : t('credentialTypes.list.inactive'),
+              status:
+                s.audience === 0 ? (
+                  <StatusLine tone="quiet">{t('sops.noAudience')}</StatusLine>
+                ) : s.acknowledged < s.audience ? (
+                  <StatusLine tone={s.active ? 'alert' : 'quiet'}>{t('sops.notAcknowledged', { count: s.audience - s.acknowledged })}</StatusLine>
+                ) : (
+                  <StatusLine tone="done">{t('sops.allAcknowledged')}</StatusLine>
+                ),
+            }))}
+          >
+            {(id) => <SopPanel key={id} tenantId={tenantId} sop={rows.find((s) => s.id === id)!} />}
+          </ListDetail>
+        )}
+        <Dialog open={creating} onOpenChange={setCreating}>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{t('sops.new')}</DialogTitle>
+            </DialogHeader>
+            <NewSop
+              tenantId={tenantId}
+              onCreated={(id) => {
+                setChosen(id);
+                setCreating(false);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
       </Main>
     </>
   );
 }
 
-function NewSop({ tenantId }: { tenantId: string }) {
+function SopPanel({ tenantId, sop }: { tenantId: string; sop: SopSummary }) {
+  const { t } = useTranslation();
+  const [versioning, setVersioning] = useState(false);
+  const setActive = useSetSopActive(tenantId);
+  return (
+    <section aria-label={sop.title} className={PANEL_CLASS}>
+      <h2 className="text-xl font-semibold">{sop.title}</h2>
+      <p className="text-muted-foreground mt-1 text-sm">
+        {[`v${sop.version}`, [sop.site?.name, sop.position?.name, sop.organisation?.name].filter(Boolean).join(' · ') || t('sops.allWorkers')].join(' · ')}
+      </p>
+      {sop.earns && <p className="text-muted-foreground text-sm">{t('sops.earns', { name: sop.earns.name })}</p>}
+      <p className="mt-3">
+        {t('sops.columns.due')}: <Deadline date={sop.dueDate} />
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setVersioning(true)}>
+          {t('sops.newVersion')}
+        </Button>
+        <Button variant="outline" disabled={setActive.isPending} onClick={() => setActive.mutate({ sopId: sop.id, active: !sop.active })}>
+          {sop.active ? t('credentialTypes.detail.deactivate') : t('credentialTypes.detail.activate')}
+        </Button>
+      </div>
+      <ErrorBox error={setActive.error} />
+      {sop.audience > 0 && (
+        <div className="mt-5">
+          <p className="mb-1.5 tabular-nums">{t('sops.acknowledgedOf', { done: sop.acknowledged, total: sop.audience })}</p>
+          <div className="bg-muted h-4" aria-hidden>
+            <div className={`h-4 ${sop.active && sop.acknowledged < sop.audience ? 'bg-destructive' : 'bg-foreground/70'}`} style={{ width: `${(sop.acknowledged / sop.audience) * 100}%` }} />
+          </div>
+        </div>
+      )}
+      <Report tenantId={tenantId} sopId={sop.id} />
+      <Dialog open={versioning} onOpenChange={setVersioning}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t('sops.versionTitle', { title: sop.title })}</DialogTitle>
+            <DialogDescription>{t('sops.versionHint')}</DialogDescription>
+          </DialogHeader>
+          <NewVersion tenantId={tenantId} sop={sop} onDone={() => setVersioning(false)} />
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
+
+function NewSop({ tenantId, onCreated }: { tenantId: string; onCreated: (id: string) => void }) {
   const { t } = useTranslation();
   const sites = useMasterData(tenantId, 'sites');
   const positions = useMasterData(tenantId, 'positions');
@@ -130,7 +158,8 @@ function NewSop({ tenantId }: { tenantId: string }) {
         earnsCredentialTypeId: form.earns || null,
       },
       {
-        onSuccess: () => {
+        onSuccess: (created) => {
+          onCreated(created.id);
           toast.success(t('sops.created'));
           setFile(null);
           setForm({ title: '', dueDate: '', siteId: '', positionId: '', organisationId: '', earns: '' });
@@ -140,7 +169,7 @@ function NewSop({ tenantId }: { tenantId: string }) {
   };
 
   return (
-    <form onSubmit={submit} className="grid max-w-3xl gap-3 border-2 p-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
       <div className="grid gap-1">
         <Label htmlFor="sop-title">{t('sops.title')}</Label>
         <Input id="sop-title" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
@@ -185,15 +214,13 @@ function NewVersion({ tenantId, sop, onDone }: { tenantId: string; sop: SopSumma
   const [dueDate, setDueDate] = useState('');
   return (
     <form
-      className="mt-4 grid max-w-xl gap-3 border-2 p-4"
+      className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (!file) return;
         publish.mutate({ attachmentId: file.id, dueDate }, { onSuccess: () => { toast.success(t('sops.versionPublished')); onDone(); } });
       }}
     >
-      <h2 className="text-base font-semibold">{t('sops.versionTitle', { title: sop.title })}</h2>
-      <p className="text-muted-foreground text-sm">{t('sops.versionHint')}</p>
       <div className="grid gap-1">
         <Label htmlFor="ver-due">{t('sops.dueDate')}</Label>
         <Input id="ver-due" type="date" required value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
@@ -216,48 +243,41 @@ function Report({ tenantId, sopId }: { tenantId: string; sopId: string }) {
   const { t } = useTranslation();
   const report = useSopReport(tenantId, sopId);
   const data = report.data;
+  // Who still has to act first: overdue, then pending, then done.
+  const weight = (r: SopReport['rows'][number]) => (r.acknowledgedAt ? 2 : r.overdue ? 0 : 1);
+  const rows = [...(data?.rows ?? [])].sort((a, b) => weight(a) - weight(b));
   return (
-    <section className="mt-6">
+    <>
       <ErrorBox error={report.error} />
-      {report.isLoading && <Skeleton className="h-24 w-full" />}
-      {data && (
-        <>
-          <h2 className="mb-2 text-base font-semibold">
-            {t('sops.reportTitle', { title: data.sop.title, version: data.sop.version, date: formatDay(data.sop.dueDate) })}
-          </h2>
-          <ul className="mb-3 grid gap-1 text-sm">
+      {report.isLoading && <Skeleton className="mt-6 h-24 w-full" />}
+      {data && data.byOrganisation.length > 0 && (
+        <div className="mt-6">
+          <SectionTitle title={t('sops.byContractor')} />
+          <ul className="divide-y">
             {data.byOrganisation.map((o) => (
-              <li key={o.organisation.id}>
+              <li key={o.organisation.id} className="py-3">
                 {t('sops.byOrganisation', { name: o.organisation.name, done: o.acknowledged, total: o.total })}
               </li>
             ))}
           </ul>
-          <div className="overflow-x-auto border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('sops.columnsReport.worker')}</TableHead>
-                  <TableHead>{t('sops.columnsReport.contractor')}</TableHead>
-                  <TableHead>{t('sops.columnsReport.status')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.rows.map((r) => (
-                  <TableRow key={r.person.id}>
-                    <TableCell>
-                      {r.person.name} <span className="text-muted-foreground text-sm">{r.person.workerId}</span>
-                    </TableCell>
-                    <TableCell>{r.organisation.name}</TableCell>
-                    <TableCell>
-                      {r.acknowledgedAt ? t('sops.acknowledgedOn', { date: new Date(r.acknowledgedAt).toLocaleDateString(intlLocale) }) : r.overdue ? <Badge variant="destructive">{t('sops.overdue')}</Badge> : <Badge variant="secondary">{t('sops.pending')}</Badge>}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </>
+        </div>
       )}
-    </section>
+      {data && rows.length > 0 && (
+        <div className="mt-6">
+          <SectionTitle title={t('sops.columnsReport.worker')} count={rows.length} />
+          <ul className="divide-y">
+            {rows.map((r) => (
+              <li key={r.person.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div className="min-w-0">
+                  {r.person.name}
+                  <span className="text-muted-foreground block text-sm">{[r.person.workerId, r.organisation.name].join(' · ')}</span>
+                </div>
+                {r.acknowledgedAt ? <span className="text-sm">{t('sops.acknowledgedOn', { date: new Date(r.acknowledgedAt).toLocaleDateString(intlLocale) })}</span> : r.overdue ? <Badge variant="destructive">{t('sops.overdue')}</Badge> : <Badge variant="secondary">{t('sops.pending')}</Badge>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }

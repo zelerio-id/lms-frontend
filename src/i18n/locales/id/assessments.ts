@@ -23,6 +23,11 @@ export const assessments = {
     redo: 'Ulangi',
   },
   admin: {
+    types: 'Jenis kredensial',
+    failing_other: '{{count}} pekerja belum lulus',
+    assessorCount_other: '{{count}} asesor berwenang',
+    noAssessorYet: 'Belum ada asesor berwenang',
+    authoriseHere: 'Beri wewenang',
     checklist: 'Daftar periksa',
     items: 'Butir (satu per baris; awali dengan ! bila kritis)',
     passMark: 'Nilai lulus (%)',
