@@ -165,12 +165,18 @@ function usePicture(url: string | null) {
  * A course's picture as a rounded card: the state in the top corner, title and
  * progress over a dark fade at the bottom. Buttons and chips go under it.
  */
-function PictureFace({ src, onBroken, icon: Icon, label, title, meta, progress }: { src: string; onBroken: () => void; icon: LucideIcon; label?: string; title: string; meta: string; progress?: { done: number; total: number } }) {
+function PictureFace({ src, onBroken, icon: Icon, label, warn, title, meta, progress }: { src: string; onBroken: () => void; icon: LucideIcon; label?: string; warn?: string; title: string; meta: string; progress?: { done: number; total: number } }) {
   return (
     <span className="relative isolate flex aspect-[2/1] w-full flex-col justify-end overflow-hidden rounded-[14px] text-left text-white">
       <img src={src} alt="" loading="lazy" onError={onBroken} className="absolute inset-0 -z-20 size-full object-cover" />
       <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/50 to-black/5" aria-hidden />
-      {label && (
+      {warn && (
+        <span className="absolute top-2 right-2 left-2 flex w-fit max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-[10px] bg-amber-50 px-2 py-1 text-sm leading-tight font-semibold text-amber-950">
+          <Lock className="size-4 shrink-0" aria-hidden />
+          <span className="line-clamp-2">{warn}</span>
+        </span>
+      )}
+      {label && !warn && (
         <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-base font-semibold">
           <Icon className="size-5 shrink-0" aria-hidden />
           {label}
@@ -212,8 +218,8 @@ function CourseCard({ course, onOpen }: { course: WorkerCourseRow; onOpen: () =>
   if (picture)
     return (
       <button type="button" disabled={locked} onClick={onOpen} className="focus-visible:ring-ring grid w-full gap-2 rounded-[14px] text-left outline-none focus-visible:ring-2">
-        <PictureFace src={picture} onBroken={onBroken} icon={icon} label={label} title={course.title} meta={meta} progress={progress} />
-        {extras}
+        <PictureFace src={picture} onBroken={onBroken} icon={icon} label={label} warn={locked ? t('worker.courses.doFirst', { items: course.waitingFor.join(', ') }) : undefined} title={course.title} meta={meta} progress={progress} />
+        {!done && course.dueOn && <DueChip dueOn={course.dueOn} />}
       </button>
     );
   return (
@@ -329,10 +335,9 @@ function CatalogCard({ course, disabled, onSignUp }: { course: WorkerCatalogRow;
     return (
       <article className="grid gap-2">
         <div className="relative">
-          <PictureFace src={picture} onBroken={onBroken} icon={Wrench} title={course.title} meta={label} />
-          {signUp(CORNER_BUTTON)}
+          <PictureFace src={picture} onBroken={onBroken} icon={Wrench} warn={course.prerequisites.length > 0 ? t('worker.courses.doFirst', { items: course.prerequisites.join(', ') }) : undefined} title={course.title} meta={label} />
+          {course.prerequisites.length === 0 && signUp(CORNER_BUTTON)}
         </div>
-        {waiting}
       </article>
     );
   return (
