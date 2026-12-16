@@ -22,19 +22,19 @@ export function resolveTheme(theme: Theme, systemDark: boolean): ResolvedTheme {
   return theme;
 }
 
-/** The stored choice; 'system' when none is stored or storage is blocked. */
+/** The stored choice; 'light' when none is stored or storage is blocked. */
 export function readTheme(): Theme {
   try {
     const stored = globalThis.localStorage?.getItem(THEME_KEY);
-    return isTheme(stored) ? stored : 'system';
+    return isTheme(stored) ? stored : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
 export function writeTheme(theme: Theme): void {
   try {
-    if (theme === 'system') globalThis.localStorage?.removeItem(THEME_KEY);
+    if (theme === 'light') globalThis.localStorage?.removeItem(THEME_KEY);
     else globalThis.localStorage?.setItem(THEME_KEY, theme);
   } catch {
     // The choice then lasts until the tab closes.

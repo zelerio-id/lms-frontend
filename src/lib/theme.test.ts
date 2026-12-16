@@ -26,24 +26,31 @@ describe('resolveTheme', () => {
 });
 
 describe('readTheme and writeTheme', () => {
-  it('round-trips a choice and forgets "system"', () => {
+  it('defaults to light when nothing is stored', () => {
+    vi.stubGlobal('localStorage', fakeStorage());
+    expect(readTheme()).toBe('light');
+  });
+
+  it('round-trips a choice, "system" included, and forgets the default', () => {
     const storage = fakeStorage();
     vi.stubGlobal('localStorage', storage);
 
     writeTheme('dark');
-    expect(storage.data.get(THEME_KEY)).toBe('dark');
     expect(readTheme()).toBe('dark');
 
     writeTheme('system');
-    expect(storage.data.has(THEME_KEY)).toBe(false);
     expect(readTheme()).toBe('system');
+
+    writeTheme('light');
+    expect(storage.data.has(THEME_KEY)).toBe(false);
+    expect(readTheme()).toBe('light');
   });
 
-  it('treats junk in storage as "system"', () => {
+  it('treats junk in storage as the default', () => {
     const storage = fakeStorage();
     storage.setItem(THEME_KEY, 'purple');
     vi.stubGlobal('localStorage', storage);
-    expect(readTheme()).toBe('system');
+    expect(readTheme()).toBe('light');
   });
 
   it('survives storage that throws', () => {
@@ -58,7 +65,7 @@ describe('readTheme and writeTheme', () => {
         throw new Error('blocked');
       },
     });
-    expect(readTheme()).toBe('system');
+    expect(readTheme()).toBe('light');
     expect(() => writeTheme('dark')).not.toThrow();
   });
 });

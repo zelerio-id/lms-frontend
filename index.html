@@ -13,9 +13,9 @@
       // Set the theme before the page paints, so a dark-mode visit never
       // flashes white. Same key and rules as src/lib/theme.ts.
       (function () {
-        var theme = 'system';
+        var theme = 'light';
         try {
-          theme = localStorage.getItem('lms-frontend.theme') || 'system';
+          theme = localStorage.getItem('lms-frontend.theme') || 'light';
         } catch (e) {}
         var dark =
           theme === 'dark' ||
