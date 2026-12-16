@@ -94,7 +94,7 @@ export const credentials: Messages<typeof idCredentials> = {
     endorse: 'Endorse',
     endorseFor: 'Endorse {{credential}} of {{name}}',
     endorsed: 'Credential endorsed.',
-    backOverview: 'Tenant overview',
+    backOverview: 'Tenant page',
     backPersons: 'Workers',
   },
 };

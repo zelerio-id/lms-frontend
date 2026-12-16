@@ -85,7 +85,7 @@ describe('tenantGroup', () => {
       {
         title: 'Tenant',
         targets: [
-          { label: 'PT A › Ringkasan', url: '/tenants/a' },
+          { label: 'PT A › Akses & aktivitas', url: '/tenants/a' },
           { label: 'PT A › Perlu tindakan', url: '/tenants/a/actions' },
           { label: 'PT A › Organisasi', url: '/tenants/a/organisations' },
           { label: 'PT A › Pekerja', url: '/tenants/a/persons' },

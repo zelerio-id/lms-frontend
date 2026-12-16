@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import { t } from '@/i18n';
 import { formatDay, todayInJakarta } from '@/lib/credentials';
 
 /** A section heading: heavy rule, the title, and the count in a solid block. */
-export function SectionTitle({ title, count }: { title: string; count?: number }) {
+export function SectionTitle({ title, count }: { title: ReactNode; count?: number }) {
   return (
     <h3 className="border-foreground mb-2 flex items-center gap-3 border-b-2 pb-2 text-xl font-semibold">
       {title}

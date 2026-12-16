@@ -2,6 +2,10 @@ export const credentialTypes = {
   policyStatuses: { SCHEDULED: 'Terjadwal', CURRENT: 'Berlaku', SUPERSEDED: 'Digantikan' },
   flags: { verified: 'Diverifikasi', unverified: 'Tanpa verifikasi', endorsed: 'Disahkan', employerBound: 'Terikat pemberi kerja' },
   list: {
+    search: 'Cari jenis kredensial',
+    versionShort: 'versi {{version}}',
+    groups: { induction: 'Induksi', training: 'Pelatihan internal', voc: 'VOC', permits: 'Izin dan kartu', external: 'Sertifikat eksternal', medical: 'MCU' },
+    units: { none: 'selamanya', year_other: 'tahun', month_other: 'bulan' },
     description: 'Sertifikat, kartu, dan izin yang dipantau, beserta aturan masa berlakunya.',
     fromTemplate: 'Tambah dari template',
     add: 'Tambah jenis',

@@ -3,7 +3,7 @@ import type { persons as idPersons } from '../id/persons';
 
 export const persons: Messages<typeof idPersons> = {
   list: {
-    tenantOverview: 'Tenant overview',
+    tenantOverview: 'Tenant page',
     description: 'Employees and contractor workers with their placements.',
     importPersons: 'Import workers',
     importCredentials: 'Import credentials',

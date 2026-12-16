@@ -5,6 +5,10 @@ export const credentialTypes: Messages<typeof idCredentialTypes> = {
   policyStatuses: { SCHEDULED: 'Scheduled', CURRENT: 'In force', SUPERSEDED: 'Superseded' },
   flags: { verified: 'Verified', unverified: 'No verification', endorsed: 'Endorsed', employerBound: 'Employer-bound' },
   list: {
+    search: 'Search credential types',
+    versionShort: 'version {{version}}',
+    groups: { induction: 'Induction', training: 'Internal training', voc: 'VOC', permits: 'Permits and cards', external: 'External certificates', medical: 'Medical check-up' },
+    units: { none: 'no expiry', year_one: 'year', year_other: 'years', month_one: 'month', month_other: 'months' },
     description: 'Certificates, cards and permits that are tracked, with their validity rules.',
     fromTemplate: 'Add from template',
     add: 'Add type',

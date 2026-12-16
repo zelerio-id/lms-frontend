@@ -3,16 +3,15 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useCreateMasterData, useMasterData, useUpdateMasterData } from '@/api/master-data';
 import { ErrorBox } from '@/components/error-box';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ErrorCode } from '@/lib/error-messages';
 import { errorMessage } from '@/lib/errors';
-import { cn } from '@/lib/utils';
 import { NameDialog } from './components/name-dialog';
 import { PageShell } from './components/page-shell';
+import { PositionGroups } from './components/position-groups';
 import { RowMenu } from './components/row-menu';
+import { UnitCards } from './components/unit-cards';
 import { useTranslation } from 'react-i18next';
 
 interface Row {
@@ -22,8 +21,8 @@ interface Row {
 }
 
 /**
- * Positions and Unit classes are the same page: a list of names that can be
- * added, renamed and switched off (never deleted).
+ * Positions and Unit classes share their data handling (names that can be added,
+ * renamed and switched off, never deleted) and differ in how the list is drawn.
  */
 export function NamedList({
   tenantId,
@@ -51,6 +50,10 @@ export function NamedList({
     );
   }
 
+  const menu = (row: Row) => (
+    <RowMenu label={row.name} active={row.active} onRename={() => setDialog({ row })} onToggleActive={() => toggle(row)} />
+  );
+
   return (
     <PageShell
       tenantId={tenantId}
@@ -64,52 +67,15 @@ export function NamedList({
       }
     >
       <ErrorBox error={list.error} />
-      <div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('common.fields.name')}</TableHead>
-              <TableHead>{t('common.fields.status')}</TableHead>
-              <TableHead className="w-12">
-                <span className="sr-only">{t('common.actions.menu')}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {list.isPending &&
-              Array.from({ length: 3 }, (_, index) => (
-                <TableRow key={index}>
-                  <TableCell colSpan={3}>
-                    <Skeleton className="h-5 w-full" />
-                  </TableCell>
-                </TableRow>
-              ))}
-            {!list.isPending && rows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3} className="text-muted-foreground h-20 text-center">
-                  {t(`${copy}.none`)}
-                </TableCell>
-              </TableRow>
-            )}
-            {rows.map((row) => (
-              <TableRow key={row.id} className={cn(!row.active && 'text-muted-foreground')}>
-                <TableCell className="max-w-48 font-medium break-words whitespace-normal sm:max-w-md">{row.name}</TableCell>
-                <TableCell>
-                  <Badge variant={row.active ? 'secondary' : 'outline'}>{row.active ? t('common.status.active') : t('common.status.inactive')}</Badge>
-                </TableCell>
-                <TableCell>
-                  <RowMenu
-                    label={row.name}
-                    active={row.active}
-                    onRename={() => setDialog({ row })}
-                    onToggleActive={() => toggle(row)}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      {list.isPending ? (
+        <Skeleton className="h-64 w-full" />
+      ) : list.error ? null : kind === 'unit-classes' ? (
+        <UnitCards rows={rows} menu={menu} onAdd={() => setDialog({})} />
+      ) : rows.length === 0 ? (
+        <p className="text-muted-foreground border-2 p-4">{t(`${copy}.none`)}</p>
+      ) : (
+        <PositionGroups rows={rows} menu={menu} />
+      )}
       <p className="text-muted-foreground mt-3 text-sm">
         {t(`${copy}.footnote`)}
       </p>

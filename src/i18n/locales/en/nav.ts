@@ -16,7 +16,7 @@ export const nav: Messages<typeof idNav> = {
   },
   pages: {
     dashboard: 'Dashboard',
-    overview: 'Overview',
+    overview: 'Access & activity',
     actions: 'Needs action',
     organisations: 'Organisations',
     persons: 'Workers',

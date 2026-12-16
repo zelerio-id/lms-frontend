@@ -77,6 +77,23 @@ export function useRequirements(
   });
 }
 
+/** Every Requirement of the Tenant, for the grid: it needs all rows at once. */
+export function useAllRequirements(tenantId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...root(tenantId), 'all'],
+    enabled,
+    queryFn: async () => {
+      const rows: Requirement[] = [];
+      for (let page = 1, pages = 1; page <= pages; page++) {
+        const result = await api<Requirement[]>(`/tenants/${tenantId}/requirements`, { query: { page, limit: 100 } });
+        rows.push(...result.data);
+        pages = result.meta?.totalPages ?? 1;
+      }
+      return rows;
+    },
+  });
+}
+
 /** A change to the matrix also changes every gap, and adds audit events. */
 function useInvalidate(tenantId: string) {
   const queryClient = useQueryClient();

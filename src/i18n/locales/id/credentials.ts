@@ -90,7 +90,7 @@ export const credentials = {
     endorse: 'Sahkan',
     endorseFor: 'Sahkan {{credential}} {{name}}',
     endorsed: 'Kredensial disahkan.',
-    backOverview: 'Ringkasan tenant',
+    backOverview: 'Halaman tenant',
     backPersons: 'Pekerja',
   },
 };

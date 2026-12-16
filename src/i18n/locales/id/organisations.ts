@@ -1,5 +1,6 @@
 /** The Organisation tree: IUP holder, Contractors and Subcontractors. */
 export const organisations = {
+  subcontractorCount_other: '{{count}} subkontraktor',
   types: { IUP_HOLDER: 'Pemegang IUP', CONTRACTOR: 'Kontraktor', SUBCONTRACTOR: 'Subkontraktor' },
   descriptionAll: 'Pemegang IUP {{tenant}}, kontraktornya, dan subkontraktor di bawahnya.',
   descriptionOwn: 'Organisasimu dan subkontraktor di bawahnya.',

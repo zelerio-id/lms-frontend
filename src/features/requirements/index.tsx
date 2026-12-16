@@ -2,7 +2,9 @@ import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { useRequirements, useUpdateRequirement, type Requirement } from '@/api/requirements';
+import { useAllRequirements, useRequirements, useUpdateRequirement, type Requirement } from '@/api/requirements';
+import { MatrixGrid } from './components/matrix-grid';
+import { siteGrids } from './grid';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -11,10 +13,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { canViewTenant } from '@/lib/access';
+import { isPlatformAdmin, canViewTenant } from '@/lib/access';
 import { formatDay } from '@/lib/credentials';
 import { narrowingText, REQUIREMENT_STATE_LABELS, requirementBadgeVariant } from '@/lib/requirements';
 import { useSession } from '@/lib/use-session';
+import { cn } from '@/lib/utils';
 import { RequirementDialog } from './components/requirement-dialog';
 import { useTranslation } from 'react-i18next';
 
@@ -25,6 +28,8 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
   const canManage = canViewTenant(user, tenantId);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const all = useAllRequirements(tenantId, view === 'grid');
   const list = useRequirements(tenantId, { page });
   const update = useUpdateRequirement(tenantId);
   const rows = list.data?.data ?? [];
@@ -42,7 +47,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.matrix')}</h1>
       </Header>
       <Main>
-        {canManage && (
+        {isPlatformAdmin(user) && (
           <Link
             to="/tenants/$tenantId"
             params={{ tenantId }}
@@ -56,7 +61,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
           <div>
             <p className="text-muted-foreground">{t('requirements.matrix.description')}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" asChild>
               <Link to="/tenants/$tenantId/gap-report" params={{ tenantId }}>
                 {t('nav.pages.gaps')}
@@ -77,7 +82,24 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
             )}
           </div>
         </div>
-        <ErrorBox error={list.error ?? update.error} />
+        <ErrorBox error={list.error ?? all.error ?? update.error} />
+        <div className="mb-6 flex border-b-2" role="group" aria-label={t('requirements.matrix.views.label')}>
+          {(['grid', 'list'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={view === value}
+              onClick={() => setView(value)}
+              className={cn('-mb-0.5 min-h-11 border-b-4 px-4 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring', view === value ? 'border-b-primary' : 'text-muted-foreground hover:text-foreground border-b-transparent')}
+            >
+              {t(`requirements.matrix.views.${value}`)}
+            </button>
+          ))}
+        </div>
+        {view === 'grid' ? (
+          !all.error && <MatrixGrid grids={siteGrids(all.data ?? [])} pending={all.isPending} />
+        ) : (
+        <>
         <div>
           <Table>
             <TableHeader>
@@ -131,6 +153,8 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
           </Table>
         </div>
         <Pager page={page} totalPages={list.data?.meta?.totalPages ?? 1} onPageChange={setPage} />
+        </>
+        )}
       </Main>
       <RequirementDialog tenantId={tenantId} open={creating} onClose={() => setCreating(false)} />
     </>

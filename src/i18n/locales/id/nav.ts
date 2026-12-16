@@ -14,7 +14,7 @@ export const nav = {
   },
   pages: {
     dashboard: 'Dashboard',
-    overview: 'Ringkasan',
+    overview: 'Akses & aktivitas',
     actions: 'Perlu tindakan',
     organisations: 'Organisasi',
     persons: 'Pekerja',

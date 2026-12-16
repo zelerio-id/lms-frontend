@@ -2,6 +2,8 @@ import type { Messages } from '../types';
 import type { status as idStatus } from '../id/status';
 
 export const status: Messages<typeof idStatus> = {
+  showAll: 'Show all',
+  system: 'System activity',
   description: 'Whether each worker meets the competency matrix at the site where they are placed.',
   recomputeAll: 'Recalculate all',
   recomputeStarted: 'Recalculation started.',

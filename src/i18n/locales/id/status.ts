@@ -1,5 +1,7 @@
 /** The compliance status page and the status section on a worker's page. */
 export const status = {
+  showAll: 'Tampilkan semua',
+  system: 'Aktivitas sistem',
   description: 'Apakah tiap pekerja memenuhi matriks kompetensi di site tempatnya ditempatkan.',
   recomputeAll: 'Hitung ulang semua',
   recomputeStarted: 'Perhitungan ulang dimulai.',

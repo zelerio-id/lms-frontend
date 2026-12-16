@@ -5,6 +5,9 @@ export const requirements = {
   gapGroups: { person: 'Pekerja', position: 'Posisi', organisation: 'Kontraktor', site: 'Site' },
   narrowing: { area: 'Area {{name}}', allAreas: 'Semua area', unitClass: 'kelas unit {{name}}', allUnitClasses: 'semua kelas unit' },
   matrix: {
+    views: { label: 'Tampilan', grid: 'Matriks', list: 'Daftar aturan' },
+    notRequired: 'Tidak diwajibkan',
+    narrowedOnly: 'Hanya di area atau kelas unit tertentu',
     description: 'Kredensial yang wajib dipegang tiap posisi di tiap site.',
     importExport: 'Impor / ekspor',
     addRule: 'Tambah aturan',
@@ -26,6 +29,11 @@ export const requirements = {
     },
   },
   gap: {
+    personsCount_other: '{{count}} pekerja ber-gap',
+    placementsCount_other: '{{count}} penempatan',
+    upcomingCount_other: '{{count}} akan wajib',
+    gapCount_other: '{{count}} gap',
+    clear_other: '{{count}} tanpa gap',
     description: 'Kredensial wajib yang belum dipegang pekerja yang sedang ditempatkan. Aturan yang belum berlaku ("akan wajib") tidak dihitung sebagai gap.',
     groupBy: 'Kelompokkan menurut',
     none: 'Tidak ada gap kredensial.',

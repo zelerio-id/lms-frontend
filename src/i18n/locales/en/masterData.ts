@@ -11,6 +11,8 @@ export const masterData: Messages<typeof idMasterData> = {
     timeZone: 'Time zone',
     none: 'No sites yet.',
     area: 'Area',
+    areaCount_one: '{{count}} area',
+    areaCount_other: '{{count}} areas',
     areaIn: '{{area}} in {{site}}',
     footnote: 'Sites and areas are never deleted, only deactivated. A site can be deactivated once all its areas are inactive.',
     siteHint: 'The time zone is used to work out credential validity dates at this site.',
@@ -20,6 +22,8 @@ export const masterData: Messages<typeof idMasterData> = {
     saved: '{{name}} saved.',
   },
   positions: {
+    search: 'Search positions',
+    families: { operators: 'Operators and drivers', technical: 'Mechanical and technical', supervision: 'Supervision and safety', other: 'Other' },
     description: 'Job roles that decide which credentials are required, for example haul truck operator.',
     add: 'Add position',
     edit: 'Edit position',

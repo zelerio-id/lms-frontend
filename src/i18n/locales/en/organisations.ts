@@ -2,6 +2,8 @@ import type { Messages } from '../types';
 import type { organisations as idOrganisations } from '../id/organisations';
 
 export const organisations: Messages<typeof idOrganisations> = {
+  subcontractorCount_one: '{{count}} subcontractor',
+  subcontractorCount_other: '{{count}} subcontractors',
   types: { IUP_HOLDER: 'IUP holder', CONTRACTOR: 'Contractor', SUBCONTRACTOR: 'Subcontractor' },
   descriptionAll: 'The IUP holder {{tenant}}, its contractors, and the subcontractors below them.',
   descriptionOwn: 'Your organisation and the subcontractors below it.',

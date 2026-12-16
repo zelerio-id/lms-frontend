@@ -9,18 +9,17 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Deadline, Figure, SectionTitle } from '@/components/data-parts';
+import { TabBar } from '@/components/tab-bar';
 import { StateBar, StateHeadline, StateLegend } from '@/components/state-bar';
 
 const ALL = 'all';
 
 /** Groups sorted by who may not work, so the worst place is the first row. */
-function GroupTable({ title, rows, label }: { title: string; rows: DashboardGroup[]; label: string }) {
+function GroupTable({ rows, label }: { rows: DashboardGroup[]; label: string }) {
   const { t } = useTranslation();
   const sorted = [...rows].sort((a, b) => b.counts.NON_COMPLIANT - a.counts.NON_COMPLIANT || b.total - a.total || a.name.localeCompare(b.name));
   const largest = Math.max(1, ...rows.map((row) => row.total));
   return (
-    <section className="mb-10">
-      <SectionTitle title={title} />
       <Table>
         <TableHeader className="[&_tr]:border-foreground/40">
           <TableRow>
@@ -60,7 +59,6 @@ function GroupTable({ title, rows, label }: { title: string; rows: DashboardGrou
           ))}
         </TableBody>
       </Table>
-    </section>
   );
 }
 
@@ -99,6 +97,7 @@ function PersonLink({ tenantId, person }: { tenantId: string; person: { id: stri
 export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string; tenantName: string }) {
   const { t } = useTranslation();
   const [filters, setFilters] = useState<DashboardFilters>({});
+  const [group, setGroup] = useState<'site' | 'contractor' | 'position'>('site');
   const dashboard = useDashboard(tenantId, filters);
   const sites = useMasterData(tenantId, 'sites');
   const positions = useMasterData(tenantId, 'positions');
@@ -133,11 +132,21 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
               <StateLegend counts={data.counts} total={data.total} />
             </div>
           )}
-          <GroupTable title={t('dashboard.bySite')} label={t('dashboard.filters.site')} rows={data.bySite} />
-          <GroupTable title={t('dashboard.byContractor')} label={t('dashboard.filters.contractor')} rows={data.byOrganisation} />
-          <GroupTable title={t('dashboard.byPosition')} label={t('dashboard.filters.position')} rows={data.byPosition} />
+          <section className="bg-card mb-6 border-2 p-4">
+            <TabBar
+              label={t('dashboard.columns.spread')}
+              value={group}
+              onChange={setGroup}
+              tabs={[
+                { id: 'site', label: t('dashboard.bySite') },
+                { id: 'contractor', label: t('dashboard.byContractor') },
+                { id: 'position', label: t('dashboard.byPosition') },
+              ]}
+            />
+            <GroupTable label={t(`dashboard.filters.${group}`)} rows={{ site: data.bySite, contractor: data.byOrganisation, position: data.byPosition }[group]} />
+          </section>
 
-          <section className="mb-10">
+          <section className="bg-card mb-6 border-2 p-4">
             <SectionTitle title={t('dashboard.biggestGaps')} />
             <Table>
               <TableHeader className="[&_tr]:border-foreground/40">
@@ -173,7 +182,7 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
             </Table>
           </section>
 
-          <section className="mb-10">
+          <section className="bg-card mb-6 border-2 p-4">
             <SectionTitle title={t('dashboard.expiringSoon')} count={data.expiring.total} />
             <Table>
               <TableBody>
@@ -203,8 +212,8 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
             )}
           </section>
 
-          <div className="grid gap-10 lg:grid-cols-2">
-            <section>
+          <div className="mb-6 grid gap-6 xl:grid-cols-2">
+            <section className="bg-card min-w-0 border-2 p-4">
               <SectionTitle title={t('dashboard.activeDispensations')} count={data.dispensations.total} />
               <Table>
                 <TableBody>
@@ -227,7 +236,7 @@ export function ComplianceDashboard({ tenantId, tenantName }: { tenantId: string
                 </TableBody>
               </Table>
             </section>
-            <section>
+            <section className="bg-card min-w-0 border-2 p-4">
               <SectionTitle title={t('dashboard.verificationQueue')} count={data.verificationQueue.total} />
               <p className="text-muted-foreground mb-1 text-base">
                 {t('dashboard.queueSummary', { verification: data.verificationQueue.awaitingVerification, endorsement: data.verificationQueue.awaitingEndorsement })}

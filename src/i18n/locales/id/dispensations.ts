@@ -1,4 +1,5 @@
 export const dispensations = {
+  days_other: '{{count}} hari',
   description: 'Izin sementara untuk pekerja yang belum memenuhi satu aturan matriks. Diajukan admin, diputuskan penyetuju.',
   filterLabel: 'Saring status',
   statuses: { PENDING: 'Menunggu persetujuan', APPROVED: 'Disetujui', REJECTED: 'Ditolak', WITHDRAWN: 'Dicabut', EXPIRED: 'Berakhir', inForce: 'Berlaku', notStarted: 'Disetujui, belum mulai' },

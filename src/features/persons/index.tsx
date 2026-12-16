@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { usePersonPhotoUrls } from '@/api/attachments';
 import { PersonAvatar } from '@/components/person-avatar';
-import { canManagePersons, canViewTenant } from '@/lib/access';
+import { isPlatformAdmin, canManagePersons } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { PersonDialog } from './components/person-dialog';
 import { useTranslation } from 'react-i18next';
@@ -53,7 +53,7 @@ export function Persons({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.persons')}</h1>
       </Header>
       <Main>
-        {canViewTenant(user, tenantId) && (
+        {isPlatformAdmin(user) && (
           <Link
             to="/tenants/$tenantId"
             params={{ tenantId }}

@@ -138,3 +138,33 @@ html.worker-theme {
 html.dark.worker-theme {
   --ring: oklch(0.8 0.165 80);
 }
+
+/* Muted hues to tell things apart: one per Credential type group
+   (features/credential-types/groups.ts) and `data-tone` 0 to 5 for the master data pages.
+   Red is left out: it stays for what is wrong. */
+[data-category],
+[data-tone] {
+  --cat-bg: oklch(0.915 0.05 var(--cat-h));
+  --cat-fg: oklch(0.34 0.085 var(--cat-h));
+  --cat-solid: oklch(0.46 0.105 var(--cat-h));
+  --cat-on-solid: oklch(0.99 0.005 var(--cat-h));
+}
+.dark [data-category],
+.dark [data-tone] {
+  --cat-bg: oklch(0.31 0.055 var(--cat-h));
+  --cat-fg: oklch(0.88 0.065 var(--cat-h));
+  --cat-solid: oklch(0.74 0.105 var(--cat-h));
+  --cat-on-solid: oklch(0.2 0.035 var(--cat-h));
+}
+[data-category='induction'] { --cat-h: 185; }
+[data-category='training'] { --cat-h: 255; }
+[data-category='voc'] { --cat-h: 70; }
+[data-category='permits'] { --cat-h: 310; }
+[data-category='external'] { --cat-h: 130; }
+[data-category='medical'] { --cat-h: 350; }
+[data-tone='0'] { --cat-h: 185; }
+[data-tone='1'] { --cat-h: 255; }
+[data-tone='2'] { --cat-h: 70; }
+[data-tone='3'] { --cat-h: 310; }
+[data-tone='4'] { --cat-h: 130; }
+[data-tone='5'] { --cat-h: 350; }

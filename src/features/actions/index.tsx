@@ -1,4 +1,6 @@
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { TabBar } from '@/components/tab-bar';
 import { useActions, type ActionCredential } from '@/api/actions';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
@@ -10,6 +12,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { formatDay } from '@/lib/credentials';
 import { Trans, useTranslation } from 'react-i18next';
 
+/** Most urgent first. */
+const ACTION_TABS = ['expired', 'expiring', 'pending', 'sops', 'dispensations'] as const;
+type ActionTab = (typeof ACTION_TABS)[number];
+
 function PersonLink({ tenantId, person }: { tenantId: string; person: ActionCredential['person'] }) {
   return (
     <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: person.id }} className="font-medium hover:underline">
@@ -19,11 +25,10 @@ function PersonLink({ tenantId, person }: { tenantId: string; person: ActionCred
   );
 }
 
-function Section({ title, hint, total, shown, children }: { title: string; hint?: string; total: number; shown: number; children: React.ReactNode }) {
+function Section({ hint, total, shown, children }: { hint?: string; total: number; shown: number; children: React.ReactNode }) {
   const { t } = useTranslation();
   return (
-    <section className="mb-10">
-      <SectionTitle title={title} count={total} />
+    <section className="bg-card mb-6 border-2 p-4">
       {hint && <p className="text-muted-foreground mb-1 text-base">{hint}</p>}
       <div>{children}</div>
       {total > shown && <p className="text-muted-foreground mt-1 text-sm">{t('actions.showing', { shown, total })}</p>}
@@ -86,6 +91,9 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const actions = useActions(tenantId);
   const data = actions.data;
+  const [picked, setPicked] = useState<ActionTab>();
+  // Until the user picks one, open on the most urgent list that has anything in it.
+  const tab = picked ?? (data && ACTION_TABS.find((id) => data[id].total > 0)) ?? 'expired';
   const waiting = data ? [data.pending.total > 0 && t('actions.headline.waitingCredentials', { count: data.pending.total }), data.dispensations.total > 0 && t('actions.headline.waitingDispensations', { count: data.dispensations.total }), data.sops.total > 0 && t('actions.headline.waitingSops', { count: data.sops.total })].filter(Boolean) : [];
   const empty = data && data.expiring.total + data.expired.total + data.pending.total + data.dispensations.total + data.sops.total === 0;
 
@@ -120,51 +128,33 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
               </p>
               {waiting.length > 0 && <p className="text-muted-foreground mt-1 text-lg">{t('actions.headline.waiting', { items: waiting.join(', ') })}</p>}
             </div>
-            {data.byOrganisation && data.byOrganisation.length > 0 && (
-              <Section title={t('actions.sections.byContractor')} total={data.byOrganisation.length} shown={data.byOrganisation.length}>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('common.fields.organisation')}</TableHead>
-                      <TableHead className="text-right">{t('actions.columns.expired')}</TableHead>
-                      <TableHead className="text-right">{t('actions.columns.expiring')}</TableHead>
-                      <TableHead className="text-right">{t('actions.columns.awaiting')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {data.byOrganisation.map((row) => (
-                      <TableRow key={row.organisation.id}>
-                        <TableCell>{row.organisation.name}</TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          <Figure value={row.expired} alert />
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          <Figure value={row.expiring} />
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          <Figure value={row.pending} />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Section>
-            )}
-            <Section title={t('actions.sections.expired')} total={data.expired.total} shown={data.expired.items.length}>
+            <TabBar
+              label={t('nav.pages.actions')}
+              value={tab}
+              onChange={setPicked}
+              tabs={ACTION_TABS.map((id) => ({ id, label: t(`actions.sections.${id}`), count: data[id].total, alert: id === 'expired' }))}
+            />
+            {tab === 'expired' && (
+            <Section total={data.expired.total} shown={data.expired.items.length}>
               <CredentialTable tenantId={tenantId} items={data.expired.items} />
             </Section>
+            )}
+            {tab === 'expiring' && (
             <Section
-              title={t('actions.sections.expiring')}
               hint={t('actions.sections.expiringHint')}
               total={data.expiring.total}
               shown={data.expiring.items.length}
             >
               <CredentialTable tenantId={tenantId} items={data.expiring.items} />
             </Section>
-            <Section title={t('actions.sections.pending')} total={data.pending.total} shown={data.pending.items.length}>
+            )}
+            {tab === 'pending' && (
+            <Section total={data.pending.total} shown={data.pending.items.length}>
               <CredentialTable tenantId={tenantId} items={data.pending.items} showAwaiting />
             </Section>
-            <Section title={t('actions.sections.sops')} total={data.sops.total} shown={data.sops.items.length}>
+            )}
+            {tab === 'sops' && (
+            <Section total={data.sops.total} shown={data.sops.items.length}>
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -197,7 +187,9 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                 </TableBody>
               </Table>
             </Section>
-            <Section title={t('actions.sections.dispensations')} total={data.dispensations.total} shown={data.dispensations.items.length}>
+            )}
+            {tab === 'dispensations' && (
+            <Section total={data.dispensations.total} shown={data.dispensations.items.length}>
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -233,6 +225,38 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
                 <Trans i18nKey="actions.decide" components={{ link: <Link to="/tenants/$tenantId/dispensations" params={{ tenantId }} className="underline" /> }} />
               </p>
             </Section>
+            )}
+            {data.byOrganisation && data.byOrganisation.length > 0 && (
+              <section className="bg-card mb-6 border-2 p-4">
+                <SectionTitle title={t('actions.sections.byContractor')} />
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('common.fields.organisation')}</TableHead>
+                      <TableHead className="text-right">{t('actions.columns.expired')}</TableHead>
+                      <TableHead className="text-right">{t('actions.columns.expiring')}</TableHead>
+                      <TableHead className="text-right">{t('actions.columns.awaiting')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {data.byOrganisation.map((row) => (
+                      <TableRow key={row.organisation.id}>
+                        <TableCell>{row.organisation.name}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          <Figure value={row.expired} alert />
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          <Figure value={row.expiring} />
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          <Figure value={row.pending} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </section>
+            )}
           </>
         )}
       </Main>

@@ -1,3 +1,5 @@
+import { isPlatformAdmin } from '@/lib/access';
+import { useSession } from '@/lib/use-session';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Check, FileText, X } from 'lucide-react';
 import { useState } from 'react';
@@ -18,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 /** The tenant admin's queue: Credentials entered by contractors, waiting to be checked against their scan. */
 export function CredentialVerification({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
+  const user = useSession()?.user;
   const [page, setPage] = useState(1);
   const queue = useCredentialList(tenantId, { awaiting: 'VERIFICATION', page });
   const verify = useVerifyCredential(tenantId);
@@ -32,14 +35,16 @@ export function CredentialVerification({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.verification')}</h1>
       </Header>
       <Main>
-        <Link
-          to="/tenants/$tenantId"
-          params={{ tenantId }}
-          className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          {t('credentials.queue.backOverview')}
-        </Link>
+        {isPlatformAdmin(user) && (
+          <Link
+            to="/tenants/$tenantId"
+            params={{ tenantId }}
+            className="text-muted-foreground hover:text-foreground mb-4 inline-flex items-center gap-1 text-sm"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            {t('credentials.queue.backOverview')}
+          </Link>
+        )}
         <div className="mb-6">
           <p className="text-muted-foreground">
             {t('credentials.queue.verifyDescription')}

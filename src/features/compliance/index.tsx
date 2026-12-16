@@ -1,4 +1,6 @@
 import { Link } from '@tanstack/react-router';
+import { X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -8,16 +10,25 @@ import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Pager } from '@/components/pager';
 import { Button } from '@/components/ui/button';
-import { StateBar, StateHeadline, StateLegend } from '@/components/state-bar';
+import { StateBar, StateHeadline } from '@/components/state-bar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canViewTenant } from '@/lib/access';
 import { formatDay } from '@/lib/credentials';
-import { COMPLIANCE_STATE_LABELS, COMPLIANCE_STATES, reasonText, type ComplianceState } from '@/lib/compliance';
+import { COMPLIANCE_STATE_CLASSES, COMPLIANCE_STATE_ICONS, COMPLIANCE_STATE_LABELS, COMPLIANCE_STATES, reasonText, type ComplianceState, type ReasonKind } from '@/lib/compliance';
 import { useSession } from '@/lib/use-session';
 import { StatusBadge } from './components/status-badge';
 import { intlLocale } from '@/i18n';
 import { useTranslation } from 'react-i18next';
+
+/** Which state's colour and icon a reason is drawn in. */
+const REASON_STATE: Record<ReasonKind, ComplianceState> = {
+  MISSING: 'NON_COMPLIANT',
+  PENDING: 'NON_COMPLIANT',
+  SUSPENDED: 'NON_COMPLIANT',
+  EXPIRED: 'NON_COMPLIANT',
+  DISPENSED: 'DISPENSED',
+  EXPIRING: 'EXPIRING',
+};
 
 const TIME_ZONE_LABELS: Record<string, string> = { 'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT' };
 const timeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -67,27 +78,86 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
         </div>
         <ErrorBox error={list.error ?? recompute.error} />
         {summary.data && (
-          <div className="mb-8">
+          <div className="mb-6">
             <StateHeadline counts={summary.data} total={summaryTotal} />
-            {COMPLIANCE_STATES.some((value) => summary.data[value] > 0) && (
-              <>
-                <StateBar counts={summary.data} total={summaryTotal} tall numbers />
-                <StateLegend counts={summary.data} total={summaryTotal} />
-              </>
-            )}
+            {summaryTotal > 0 && <StateBar counts={summary.data} total={summaryTotal} tall />}
           </div>
         )}
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('status.filterLabel')}>
-          <Button size="sm" variant={state === undefined ? 'default' : 'outline'} aria-pressed={state === undefined} onClick={() => { setState(undefined); setPage(1); }}>
-            {t('status.all')}
-          </Button>
-          {COMPLIANCE_STATES.map((value) => (
-            <Button key={value} size="sm" variant={state === value ? 'default' : 'outline'} aria-pressed={state === value} onClick={() => { setState(value); setPage(1); }}>
-              {COMPLIANCE_STATE_LABELS[value]}
-              {summary.data && <span className="ml-1 opacity-70">{summary.data[value]}</span>}
-            </Button>
-          ))}
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label={t('status.filterLabel')}>
+          {COMPLIANCE_STATES.map((value) => {
+            const Icon = COMPLIANCE_STATE_ICONS[value];
+            const chosen = state === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={chosen}
+                onClick={() => { setState(chosen ? undefined : value); setPage(1); }}
+                className={cn('flex min-h-24 flex-col justify-between gap-2 border-2 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring', chosen ? 'border-foreground bg-muted' : 'bg-card hover:bg-muted')}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-4xl leading-none font-semibold tabular-nums">{summary.data?.[value] ?? '–'}</span>
+                  <Icon className="text-muted-foreground size-6 shrink-0" aria-hidden />
+                </span>
+                <span className="flex items-center gap-2 font-medium">
+                  <span className={cn('size-3 shrink-0', COMPLIANCE_STATE_CLASSES[value])} aria-hidden />
+                  {COMPLIANCE_STATE_LABELS[value]}
+                </span>
+              </button>
+            );
+          })}
         </div>
+        {state !== undefined && (
+          <div className="mb-4">
+            <Button size="sm" variant="outline" onClick={() => { setState(undefined); setPage(1); }}>
+              <X />
+              {t('status.showAll')}
+            </Button>
+          </div>
+        )}
+        {list.isPending ? (
+          <Skeleton className="h-64 w-full" />
+        ) : rows.length === 0 ? (
+          !list.error && <p className="text-muted-foreground border-2 p-4">{t('status.empty')} {isAdmin ? t('status.emptyAdminHint') : ''}</p>
+        ) : (
+          <ul className="grid gap-2">
+            {rows.map((row) => (
+              <li key={row.engagementId} className="bg-card flex border-2">
+                <div className="grid min-w-0 flex-1 gap-3 p-3 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_auto] lg:items-start">
+                  <div className="min-w-0">
+                    <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: row.person.id }} className="font-semibold break-words hover:underline">
+                      {row.person.name}
+                    </Link>
+                    <p className="text-sm">{row.position.name} · {row.site.name}</p>
+                    <p className="text-muted-foreground text-sm break-words">{row.person.workerId} · {row.organisation.name}</p>
+                  </div>
+                  {row.reasons.length > 0 ? (
+                    <ul className="grid min-w-0 gap-1 text-sm">
+                      {row.reasons.map((reason) => {
+                        const tone = REASON_STATE[reason.kind];
+                        const Icon = COMPLIANCE_STATE_ICONS[tone];
+                        return (
+                          <li key={`${reason.requirementId}-${reason.kind}`} className={cn('flex items-start gap-2', tone === 'NON_COMPLIANT' ? 'text-destructive font-medium' : 'text-muted-foreground')}>
+                            <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                            {reasonText(reason)}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <span className="hidden lg:block" />
+                  )}
+                  <div><StatusBadge state={row.state} /></div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Pager page={page} totalPages={list.data?.meta?.totalPages ?? 1} onPageChange={setPage} />
+        {isAdmin && ((jobs.data?.length ?? 0) > 0 || (expiryRuns.data?.length ?? 0) > 0) && (
+          <details className="mt-8 border-2" open={running || undefined}>
+            <summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium">{t('status.system')}</summary>
+            <div className="px-3 pt-3 [&>div:last-child]:mb-3">
         {isAdmin && (jobs.data?.length ?? 0) > 0 && (
           <div className="mb-6 border-2 p-3">
             <h3 className="mb-2 text-sm font-semibold">{t('status.jobs.heading')}</h3>
@@ -124,56 +194,9 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
             </ul>
           </div>
         )}
-        <div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('status.columns.worker')}</TableHead>
-                <TableHead>{t('status.columns.positionSite')}</TableHead>
-                <TableHead>{t('status.columns.status')}</TableHead>
-                <TableHead>{t('status.columns.reasons')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {list.isPending && (
-                <TableRow>
-                  <TableCell colSpan={4}>
-                    <Skeleton className="h-5 w-full" />
-                  </TableCell>
-                </TableRow>
-              )}
-              {!list.isPending && rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground h-20 text-center">
-                    {t('status.empty')} {isAdmin ? t('status.emptyAdminHint') : ''}
-                  </TableCell>
-                </TableRow>
-              )}
-              {rows.map((row) => (
-                <TableRow key={row.engagementId}>
-                  <TableCell className="whitespace-normal">
-                    <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: row.person.id }} className="font-medium hover:underline">
-                      {row.person.name}
-                    </Link>
-                    <div className="text-muted-foreground text-sm">
-                      {row.person.workerId} · {row.organisation.name}
-                    </div>
-                  </TableCell>
-                  <TableCell className="whitespace-normal">
-                    {row.position.name} · {row.site.name}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge state={row.state} />
-                  </TableCell>
-                  <TableCell className="whitespace-normal">
-                    {row.reasons.length === 0 ? '—' : row.reasons.map((reason) => <div key={`${reason.requirementId}-${reason.kind}`}>{reasonText(reason)}</div>)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        <Pager page={page} totalPages={list.data?.meta?.totalPages ?? 1} onPageChange={setPage} />
+            </div>
+          </details>
+        )}
       </Main>
     </>
   );

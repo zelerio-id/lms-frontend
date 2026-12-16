@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
-import { canViewTenant } from '@/lib/access';
+import { isPlatformAdmin } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { useTranslation } from 'react-i18next';
 
@@ -29,7 +29,7 @@ export function PageShell({
         <h1 className="text-xl font-semibold">{title}</h1>
       </Header>
       <Main>
-        {canViewTenant(user, tenantId) && (
+        {isPlatformAdmin(user) && (
           <Link
             to="/tenants/$tenantId"
             params={{ tenantId }}

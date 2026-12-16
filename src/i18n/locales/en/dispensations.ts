@@ -2,6 +2,8 @@ import type { Messages } from '../types';
 import type { dispensations as idDispensations } from '../id/dispensations';
 
 export const dispensations: Messages<typeof idDispensations> = {
+  days_one: '{{count}} day',
+  days_other: '{{count}} days',
   description: 'Temporary permission for a worker who does not meet one matrix rule. Requested by an admin, decided by an approver.',
   filterLabel: 'Filter by status',
   statuses: { PENDING: 'Awaiting approval', APPROVED: 'Approved', REJECTED: 'Rejected', WITHDRAWN: 'Revoked', EXPIRED: 'Ended', inForce: 'In force', notStarted: 'Approved, not started' },

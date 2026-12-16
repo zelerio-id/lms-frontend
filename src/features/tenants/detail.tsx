@@ -6,6 +6,7 @@ import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Pager } from '@/components/pager';
+import { TabBar } from '@/components/tab-bar';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -49,6 +50,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
   const platformAdmin = isPlatformAdmin(user);
   const tenant = useTenant(tenantId);
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState<'access' | 'invitations' | 'history'>('access');
   const events = useTenantAuditEvents(tenantId, page);
   const meta = events.data?.meta;
   const rows = events.data?.data ?? [];
@@ -56,7 +58,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
   return (
     <>
       <Header fixed>
-        <h1 className="text-xl font-semibold">{t('nav.pages.tenants')}</h1>
+        <h1 className="text-xl font-semibold">{t(platformAdmin ? 'nav.pages.tenants' : 'nav.pages.overview')}</h1>
       </Header>
       <Main>
         {platformAdmin && (
@@ -78,35 +80,46 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                 <Badge variant={tenant.data.active ? 'secondary' : 'outline'}>
                   {tenant.data.active ? t('common.status.active') : t('common.status.inactive')}
                 </Badge>
+              </div>
+              {platformAdmin && (
+              <nav className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4" aria-label={t('tenants.detail.pages')}>
                 {TENANT_PAGES.filter(({ to }) => to !== '/tenants/$tenantId/credential-endorsement' || canEndorse(user, tenantId)).map(({ to, label, icon: Icon }) => (
                   <Link
                     key={to}
                     to={to}
                     params={{ tenantId }}
-                    className="text-foreground underline underline-offset-4 ml-2 inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                    className="bg-card hover:bg-muted flex min-h-14 min-w-0 items-center gap-3 border-2 p-2 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Icon className="size-4" aria-hidden />
-                    {t(`nav.pages.${label}`)}
+                    <span className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center">
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                    <span className="min-w-0 break-words">{t(`nav.pages.${label}`)}</span>
                   </Link>
                 ))}
-              </div>
+              </nav>
+              )}
             </>
           ) : (
             tenant.isPending && <Skeleton className="h-8 w-64" />
           )}
         </div>
 
-        {tenant.data && (
-          <>
-            <AccessSection tenantId={tenantId} tenantName={tenant.data.name} canManage={platformAdmin} />
-            <InvitationsSection
-              tenantId={tenantId}
-              tenantName={tenant.data.name}
-              canManage={invitableRoles(user, tenantId).length > 0}
-            />
-          </>
+        <TabBar
+          label={t('tenants.detail.sections')}
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: 'access', label: t('tenants.access.title') },
+            { id: 'invitations', label: t('tenants.invitations.title') },
+            { id: 'history', label: t('tenants.detail.history') },
+          ]}
+        />
+        {tenant.data && tab === 'access' && <AccessSection tenantId={tenantId} tenantName={tenant.data.name} canManage={platformAdmin} />}
+        {tenant.data && tab === 'invitations' && (
+          <InvitationsSection tenantId={tenantId} tenantName={tenant.data.name} canManage={invitableRoles(user, tenantId).length > 0} />
         )}
-
+        {tab === 'history' && (
+          <>
         <h3 className="mb-1 text-lg font-semibold">{t('tenants.detail.history')}</h3>
         <p className="text-muted-foreground mb-3 text-sm">
           {t('tenants.detail.historyHint')}
@@ -173,6 +186,8 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           </Table>
         </div>
         {meta && <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
+          </>
+        )}
       </Main>
     </>
   );

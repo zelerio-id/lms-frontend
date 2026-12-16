@@ -1,6 +1,6 @@
 export const persons = {
   list: {
-    tenantOverview: 'Ringkasan tenant',
+    tenantOverview: 'Halaman tenant',
     description: 'Karyawan dan pekerja kontraktor beserta penempatannya.',
     importPersons: 'Impor pekerja',
     importCredentials: 'Impor kredensial',

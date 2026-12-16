@@ -3,7 +3,7 @@ export const tenants = {
   description: 'Klien platform. Data tiap tenant terpisah dari tenant lain.',
   columns: { slug: 'Slug', created: 'Dibuat' },
   none: 'Belum ada tenant.',
-  overview: 'Ringkasan tenant',
+  overview: 'Halaman tenant',
   create: {
     open: 'Tambah tenant',
     description: 'Satu tenant untuk satu klien, biasanya pemegang IUP.',
@@ -14,6 +14,8 @@ export const tenants = {
     created: 'Tenant {{name}} dibuat.',
   },
   detail: {
+    pages: 'Halaman tenant',
+    sections: 'Bagian ringkasan',
     all: 'Semua tenant',
     history: 'Riwayat aktivitas',
     historyHint: 'Setiap perubahan tercatat permanen dan tidak bisa diubah atau dihapus.',

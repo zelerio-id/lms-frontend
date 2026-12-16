@@ -169,13 +169,13 @@ export function sidebarGroupsFor(user: User | undefined): NavGroup[] {
 
 /** The Tenant's pages grouped by what they are for; a group a user has no page in is dropped. */
 const SECTIONS: { title: string; pages: string[] }[] = [
-  { title: t('nav.groups.main'), pages: [t('nav.pages.overview'), t('nav.pages.actions')] },
+  { title: t('nav.groups.main'), pages: [t('nav.pages.actions')] },
   { title: t('nav.groups.workforce'), pages: [t('nav.pages.persons'), t('nav.pages.organisations')] },
   { title: t('nav.groups.compliance'), pages: [t('nav.pages.compliance'), t('nav.pages.dispensations'), t('nav.pages.gaps'), t('nav.pages.matrix')] },
   { title: t('nav.groups.learning'), pages: [t('nav.pages.courses'), t('nav.pages.classes'), t('nav.pages.assessments'), t('nav.pages.visitors'), t('nav.pages.sops')] },
   { title: t('nav.groups.credentials'), pages: [t('nav.pages.verification'), t('nav.pages.endorsement'), t('nav.pages.credentialTypes')] },
   { title: t('nav.groups.masterData'), pages: [t('nav.pages.sites'), t('nav.pages.positions'), t('nav.pages.unitClasses')] },
-  { title: t('nav.groups.auditData'), pages: [t('nav.pages.evidence'), t('nav.pages.retention')] },
+  { title: t('nav.groups.auditData'), pages: [t('nav.pages.overview'), t('nav.pages.evidence'), t('nav.pages.retention')] },
 ];
 
 function byFunction(pages: { title: string; url: NavLinkUrl; icon?: ElementType }[]): NavGroup[] {

@@ -17,10 +17,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Deadline } from '@/components/data-parts';
+import { cn } from '@/lib/utils';
 import { canDecideDispensations, canRequestDispensations, canViewTenant } from '@/lib/access';
-import { formatDay } from '@/lib/credentials';
-import { DISPENSATION_STATUSES, DISPENSATION_STATUS_LABELS, dispensationStatusLabel, withdrawLabel, type DispensationStatus } from '@/lib/dispensations';
+import { formatDay, todayInJakarta } from '@/lib/credentials';
+import { dispensationDays, DISPENSATION_STATUSES, DISPENSATION_STATUS_LABELS, dispensationStatusLabel, withdrawLabel, type DispensationStatus } from '@/lib/dispensations';
 import { useSession } from '@/lib/use-session';
 import { DispensationDecisionDialog, type DecisionKind } from './components/decision-dialog';
 import { useTranslation } from 'react-i18next';
@@ -67,95 +68,77 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
             </Button>
           ))}
         </div>
-        <div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('common.fields.worker')}</TableHead>
-                <TableHead>{t('dispensations.columns.rule')}</TableHead>
-                <TableHead>{t('common.fields.period')}</TableHead>
-                <TableHead>{t('dispensations.columns.reason')}</TableHead>
-                <TableHead>{t('common.fields.status')}</TableHead>
-                <TableHead className="text-right">{t('dispensations.columns.actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {list.isPending && (
-                <TableRow>
-                  <TableCell colSpan={6}>
-                    <Skeleton className="h-5 w-full" />
-                  </TableCell>
-                </TableRow>
-              )}
-              {!list.isPending && rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-muted-foreground h-20 text-center">
-                    {t('dispensations.none')}
-                  </TableCell>
-                </TableRow>
-              )}
-              {rows.map((row) => {
-                const withdraw = withdrawLabel(row.status, { canDecide, canRequest, isAdmin });
-                return (
-                  <TableRow key={row.id}>
-                    <TableCell className="max-w-40 break-words whitespace-normal">
-                      <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: row.person.id }} className="font-medium hover:underline">
+        {list.isPending ? (
+          <Skeleton className="h-64 w-full" />
+        ) : rows.length === 0 ? (
+          !list.error && <p className="text-muted-foreground border-2 p-4">{t('dispensations.none')}</p>
+        ) : (
+          <ul className="grid gap-4 xl:grid-cols-2">
+            {rows.map((row) => {
+              const withdraw = withdrawLabel(row.status, { canDecide, canRequest, isAdmin });
+              const total = dispensationDays(row.startDate, row.endDate);
+              const elapsed = Math.min(total, Math.max(0, dispensationDays(row.startDate, todayInJakarta())));
+              const waiting = row.status === 'PENDING';
+              return (
+                <li key={row.id} className={cn('bg-card flex flex-col border-2 border-t-[6px]', row.inForce ? 'border-t-orange-400' : waiting ? 'border-t-primary' : 'border-t-border')}>
+                  <div className="flex flex-wrap items-start justify-between gap-2 p-4">
+                    <div className="min-w-0">
+                      <Link to="/tenants/$tenantId/persons/$personId" params={{ tenantId, personId: row.person.id }} className="text-lg font-semibold break-words hover:underline">
                         {row.person.name}
                       </Link>
-                      <div className="text-muted-foreground font-mono text-sm break-all">{row.person.workerId}</div>
-                    </TableCell>
-                    <TableCell className="max-w-44 break-words whitespace-normal">
-                      {row.requirement.credentialType.name}
-                      <div className="text-muted-foreground text-sm">
-                        {row.requirement.position.name} · {row.site.name}
+                      <p className="text-muted-foreground font-mono text-sm break-all">{row.person.workerId}</p>
+                    </div>
+                    <Badge variant={waiting ? 'secondary' : 'outline'}>{dispensationStatusLabel(row.status, row.inForce)}</Badge>
+                  </div>
+                  <div className="grid gap-4 px-4 pb-4">
+                    <div>
+                      <p className="font-medium">{row.requirement.credentialType.name}</p>
+                      <p className="text-muted-foreground text-sm">{row.requirement.position.name} · {row.site.name}</p>
+                    </div>
+                    <div>
+                      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                        {row.inForce ? <Deadline date={row.endDate} /> : <span className="font-medium">{t('dispensations.days', { count: total })}</span>}
+                        <span className="text-muted-foreground">{formatDay(row.startDate)} – {formatDay(row.endDate)}</span>
                       </div>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {formatDay(row.startDate)} – {formatDay(row.endDate)}
-                    </TableCell>
-                    <TableCell className="max-w-56 break-words whitespace-normal">
-                      {row.reason}
-                      <div className="text-muted-foreground text-sm">{t('dispensations.requestedBy', { name: row.requestedBy.name })}</div>
-                      {row.decisionReason && <div className="text-muted-foreground text-sm">{t('dispensations.rejected', { reason: row.decisionReason })}</div>}
-                      {row.withdrawnReason && <div className="text-muted-foreground text-sm">{t('dispensations.revoked', { reason: row.withdrawnReason })}</div>}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={row.inForce ? 'outline' : row.status === 'PENDING' ? 'secondary' : 'outline'}>
-                        {dispensationStatusLabel(row.status, row.inForce)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex min-w-36 flex-wrap justify-end gap-1">
-                        {canDecide && row.status === 'PENDING' && (
-                          <>
-                            <Button
-                              size="sm"
-                              disabled={approve.isPending}
-                              aria-label={t('dispensations.approveFor', { name: row.person.name })}
-                              onClick={() => approve.mutate(row.id, { onSuccess: () => toast.success(t('dispensations.approved')) })}
-                            >
-                              <Check />
-                              {t('dispensations.approve')}
-                            </Button>
-                            <Button size="sm" variant="outline" aria-label={t('dispensations.rejectFor', { name: row.person.name })} onClick={() => setDeciding({ kind: 'reject', row })}>
-                              <X />
-                              {t('dispensations.reject')}
-                            </Button>
-                          </>
-                        )}
-                        {withdraw && (
-                          <Button size="sm" variant="ghost" aria-label={t('dispensations.withdrawFor', { action: t(`dispensations.withdraw.${withdraw}`), name: row.person.name })} onClick={() => setDeciding({ kind: 'withdraw', row })}>
-                            {t(`dispensations.withdraw.${withdraw}`)}
+                      {row.inForce && (
+                        <div className="bg-muted h-3" aria-hidden>
+                          <div className="h-full bg-orange-400" style={{ width: `${(elapsed / total) * 100}%` }} />
+                        </div>
+                      )}
+                    </div>
+                    <div className="bg-muted border-l-4 border-l-border p-3">
+                      <p className="break-words">{row.reason}</p>
+                      <p className="text-muted-foreground mt-1 text-sm">{t('dispensations.requestedBy', { name: row.requestedBy.name })}</p>
+                      {row.decisionReason && <p className="mt-2 text-sm">{t('dispensations.rejected', { reason: row.decisionReason })}</p>}
+                      {row.withdrawnReason && <p className="mt-2 text-sm">{t('dispensations.revoked', { reason: row.withdrawnReason })}</p>}
+                    </div>
+                  </div>
+                  {((canDecide && waiting) || withdraw) && (
+                    <div className="mt-auto flex flex-wrap justify-end gap-2 border-t-2 p-3">
+                      {withdraw && (
+                        <Button size="sm" variant="ghost" className={cn(canDecide && waiting && 'mr-auto')} aria-label={t('dispensations.withdrawFor', { action: t(`dispensations.withdraw.${withdraw}`), name: row.person.name })} onClick={() => setDeciding({ kind: 'withdraw', row })}>
+                          {t(`dispensations.withdraw.${withdraw}`)}
+                        </Button>
+                      )}
+                      {canDecide && waiting && (
+                        <>
+                          <Button size="sm" variant="outline" aria-label={t('dispensations.rejectFor', { name: row.person.name })} onClick={() => setDeciding({ kind: 'reject', row })}>
+                            <X />
+                            {t('dispensations.reject')}
                           </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+                          <Button size="sm" disabled={approve.isPending} aria-label={t('dispensations.approveFor', { name: row.person.name })} onClick={() => approve.mutate(row.id, { onSuccess: () => toast.success(t('dispensations.approved')) })}>
+                            <Check />
+                            {t('dispensations.approve')}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
         {meta && <Pager page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
         {isAdmin && <MaxDaysSetting tenantId={tenantId} />}
         <DispensationDecisionDialog tenantId={tenantId} kind={deciding?.kind ?? 'reject'} dispensation={deciding?.row ?? null} onClose={() => setDeciding(null)} />

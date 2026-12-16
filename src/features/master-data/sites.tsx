@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { MapPin, MapPinned, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -12,9 +12,7 @@ import {
 import { ErrorBox } from '@/components/error-box';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import { NameDialog } from './components/name-dialog';
@@ -38,6 +36,9 @@ export function Sites({ tenantId }: { tenantId: string }) {
   const updateArea = useUpdateMasterData(tenantId, 'areas');
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
+  // By age, not by name: a new Site must not repaint the ones already there.
+  const byAge = [...(sites.data ?? [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((site) => site.id);
+  const toneOf = (siteId: string) => byAge.indexOf(siteId) % 6;
   const areasOf = (siteId: string) => (areas.data ?? []).filter((area) => area.siteId === siteId);
 
   function toggle(row: Site | Area, kind: 'site' | 'area') {
@@ -80,89 +81,63 @@ export function Sites({ tenantId }: { tenantId: string }) {
       }
     >
       <ErrorBox error={sites.error ?? areas.error} />
-      <div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('common.fields.name')}</TableHead>
-              <TableHead>{t('masterData.sites.timeZone')}</TableHead>
-              <TableHead>{t('common.fields.status')}</TableHead>
-              <TableHead className="w-12">
-                <span className="sr-only">{t('common.actions.menu')}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sites.isPending &&
-              Array.from({ length: 3 }, (_, index) => (
-                <TableRow key={index}>
-                  <TableCell colSpan={4}>
-                    <Skeleton className="h-5 w-full" />
-                  </TableCell>
-                </TableRow>
-              ))}
-            {!sites.isPending && (sites.data ?? []).length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="text-muted-foreground h-20 text-center">
-                  {t('masterData.sites.none')}
-                </TableCell>
-              </TableRow>
-            )}
-            {(sites.data ?? []).flatMap((site) => [
-              <TableRow key={site.id} className={cn(!site.active && 'text-muted-foreground')}>
-                <TableCell className="max-w-40 font-semibold break-words whitespace-normal sm:max-w-sm">{site.name}</TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {SITE_TIME_ZONES[site.timeZone]} <span className="text-muted-foreground">· {site.timeZone}</span>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={site.active ? 'secondary' : 'outline'}>{site.active ? t('common.status.active') : t('common.status.inactive')}</Badge>
-                </TableCell>
-                <TableCell>
-                  <RowMenu
-                    label={site.name}
-                    active={site.active}
-                    extra={
-                      site.active && (
-                        <DropdownMenuItem onSelect={() => setDialog({ kind: 'area', site })}>
+      {sites.isPending || areas.isPending ? (
+        <Skeleton className="h-64 w-full" />
+      ) : (sites.data ?? []).length === 0 ? (
+        !sites.error && <p className="text-muted-foreground border-2 p-4">{t('masterData.sites.none')}</p>
+      ) : (
+        <ul className="grid gap-6">
+          {(sites.data ?? []).map((site) => {
+            const inside = areasOf(site.id);
+            return (
+              <li key={site.id} data-tone={toneOf(site.id)} className={cn('bg-card border-2 border-t-[6px] border-t-(--cat-solid)', !site.active && 'border-t-border')}>
+                <div className="flex items-center gap-3 p-4">
+                  <span className={cn('flex size-12 shrink-0 items-center justify-center', site.active ? 'bg-(--cat-solid) text-(--cat-on-solid)' : 'bg-muted text-muted-foreground')}>
+                    <MapPinned className="size-7" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-xl font-semibold break-words">
+                      {site.name}
+                      {!site.active && <Badge variant="outline" className="ml-2 align-middle">{t('common.status.inactive')}</Badge>}
+                    </h2>
+                    <p className="text-muted-foreground text-sm">
+                      {[t('masterData.sites.areaCount', { count: inside.length }), `${SITE_TIME_ZONES[site.timeZone]} (${site.timeZone})`].join(' · ')}
+                    </p>
+                  </div>
+                  <RowMenu label={site.name} active={site.active} onRename={() => setDialog({ kind: 'site', site })} onToggleActive={() => toggle(site, 'site')} />
+                </div>
+                {(inside.length > 0 || site.active) && (
+                  <ul className="grid gap-2 px-4 pb-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {inside.map((area) => (
+                      <li key={area.id} className={cn('flex min-h-14 items-center gap-2 py-1 pr-1 pl-3', area.active && site.active ? 'bg-(--cat-bg) text-(--cat-fg)' : 'bg-muted text-muted-foreground')}>
+                        <MapPin className="size-5 shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1 break-words">
+                          <span className="font-medium">{area.name}</span>
+                          {!area.active && <span className="block text-sm">{t('common.status.inactive')}</span>}
+                        </span>
+                        <RowMenu label={t('masterData.sites.areaIn', { area: area.name, site: site.name })} active={area.active} onRename={() => setDialog({ kind: 'area', site, area })} onToggleActive={() => toggle(area, 'area')} />
+                      </li>
+                    ))}
+                    {site.active && (
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => setDialog({ kind: 'area', site })}
+                          className="text-muted-foreground hover:bg-muted hover:text-foreground border-input flex min-h-14 w-full items-center gap-2 border-2 border-dashed px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <Plus className="size-5 shrink-0" aria-hidden />
                           {t('masterData.sites.addArea')}
-                        </DropdownMenuItem>
-                      )
-                    }
-                    onRename={() => setDialog({ kind: 'site', site })}
-                    onToggleActive={() => toggle(site, 'site')}
-                  />
-                </TableCell>
-              </TableRow>,
-              ...areasOf(site.id).map((area) => (
-                <TableRow key={area.id} className={cn(!area.active && 'text-muted-foreground')}>
-                  <TableCell className="max-w-40 break-words whitespace-normal sm:max-w-sm">
-                    <div className="flex items-start gap-2 pl-5">
-                      <span className="text-muted-foreground" aria-hidden>
-                        └
-                      </span>
-                      <span className="font-medium">{area.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{t('masterData.sites.area')}</TableCell>
-                  <TableCell>
-                    <Badge variant={area.active ? 'secondary' : 'outline'}>
-                      {area.active ? t('common.status.active') : t('common.status.inactive')}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <RowMenu
-                      label={t('masterData.sites.areaIn', { area: area.name, site: site.name })}
-                      active={area.active}
-                      onRename={() => setDialog({ kind: 'area', site, area })}
-                      onToggleActive={() => toggle(area, 'area')}
-                    />
-                  </TableCell>
-                </TableRow>
-              )),
-            ])}
-          </TableBody>
-        </Table>
-      </div>
+                          <span className="sr-only"> ({site.name})</span>
+                        </button>
+                      </li>
+                    )}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <p className="text-muted-foreground mt-3 text-sm">
         {t('masterData.sites.footnote')}
       </p>

@@ -5,7 +5,7 @@ export const tenants: Messages<typeof idTenants> = {
   description: 'Platform clients. Each tenant’s data is kept apart from every other tenant.',
   columns: { slug: 'Slug', created: 'Created' },
   none: 'No tenants yet.',
-  overview: 'Tenant overview',
+  overview: 'Tenant page',
   create: {
     open: 'Add tenant',
     description: 'One tenant per client, usually the IUP holder.',
@@ -16,6 +16,8 @@ export const tenants: Messages<typeof idTenants> = {
     created: 'Tenant {{name}} created.',
   },
   detail: {
+    pages: 'Tenant pages',
+    sections: 'Overview sections',
     all: 'All tenants',
     history: 'Activity history',
     historyHint: 'Every change is recorded permanently and cannot be edited or deleted.',
