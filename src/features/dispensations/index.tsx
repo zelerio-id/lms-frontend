@@ -77,7 +77,7 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
         ) : (
           <ul className="grid gap-4 xl:grid-cols-2">
             {rows.map((row) => {
-              const withdraw = withdrawLabel(row.status, { canDecide, canRequest, isAdmin });
+              const withdraw = withdrawLabel(row.status, { canDecide, canRequest, isAdmin, isOwn: row.requestedBy.id === user?.id });
               const total = dispensationDays(row.startDate, row.endDate);
               const elapsed = Math.min(total, Math.max(0, dispensationDays(row.startDate, todayInJakarta())));
               const waiting = row.status === 'PENDING';

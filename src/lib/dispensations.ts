@@ -43,9 +43,9 @@ export function liveDispensation<T extends { status: DispensationStatus; endDate
  */
 export function withdrawLabel(
   status: DispensationStatus,
-  who: { canDecide: boolean; canRequest: boolean; isAdmin: boolean },
+  who: { canDecide: boolean; canRequest: boolean; isAdmin: boolean; isOwn: boolean },
 ): 'Tarik' | 'Cabut' | null {
-  if (status === 'PENDING') return who.canRequest ? 'Tarik' : null;
+  if (status === 'PENDING') return who.isAdmin || (who.canRequest && who.isOwn) ? 'Tarik' : null;
   if (status === 'APPROVED') return who.canDecide || who.isAdmin ? 'Cabut' : null;
   return null;
 }
