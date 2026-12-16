@@ -26,6 +26,14 @@ export const COMPLIANCE_STATE_CLASSES: Record<ComplianceState, string> = {
   NON_COMPLIANT: 'bg-destructive text-white dark:text-black',
 };
 
+/** The same palette for SVG strokes (the dashboard's donut). */
+export const COMPLIANCE_STATE_STROKES: Record<ComplianceState, string> = {
+  COMPLIANT: 'stroke-emerald-200 dark:stroke-emerald-900',
+  EXPIRING: 'stroke-amber-300 dark:stroke-amber-400',
+  DISPENSED: 'stroke-orange-400',
+  NON_COMPLIANT: 'stroke-destructive',
+};
+
 /** An icon goes with every colour, so colour is never the only signal. */
 export const COMPLIANCE_STATE_ICONS: Record<ComplianceState, LucideIcon> = {
   COMPLIANT: CircleCheck,
