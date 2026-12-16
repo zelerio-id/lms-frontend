@@ -21,6 +21,7 @@ import { ErrorBox } from '@/components/error-box';
 import { ListDetail, PANEL_CLASS, StatusLine } from '@/components/list-detail';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { byRelevance } from './by-relevance';
+import { hasStarted } from './has-started';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { Button } from '@/components/ui/button';
@@ -197,6 +198,12 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
   const sheet = useDownloadSheet(tenantId);
   const cancel = useCancelClass(tenantId);
   const [scan, setScan] = useState('');
+  // Re-read the clock so the outcome buttons unlock when the class starts.
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
+  }, []);
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
   useEffect(() => {
@@ -208,6 +215,7 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
   if (detail.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={detail.error} />;
   const open = !data.cancelledAt;
+  const started = hasStarted(data.startsAt, now);
 
   const submitScan = (event: FormEvent) => {
     event.preventDefault();
@@ -282,6 +290,9 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
           )}
         </div>
       )}
+      {open && !started && data.roster.some((r) => r.outcome === 'ATTENDED') && (
+        <p className="text-muted-foreground text-sm">{t('classes.decideFrom', { time: when(data.startsAt) })}</p>
+      )}
       <ul className="grid gap-2">
         {data.roster.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">{t('classes.noParticipants')}</li>}
         {data.roster.map((r) => (
@@ -297,10 +308,10 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
             </div>
             {open && r.outcome === 'ATTENDED' && (
               <div className="flex gap-1">
-                <Button size="sm" onClick={() => decide.mutate({ personId: r.person.id, outcome: 'PASSED' })}>
+                <Button size="sm" disabled={!started} onClick={() => decide.mutate({ personId: r.person.id, outcome: 'PASSED' })}>
                   {t('classes.pass')}
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => decide.mutate({ personId: r.person.id, outcome: 'FAILED' })}>
+                <Button size="sm" variant="outline" disabled={!started} onClick={() => decide.mutate({ personId: r.person.id, outcome: 'FAILED' })}>
                   {t('classes.fail')}
                 </Button>
               </div>

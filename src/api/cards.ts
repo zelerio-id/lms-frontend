@@ -36,6 +36,8 @@ export interface PublicVerification {
   colour: VerificationColour;
   photoUrl: string | null;
   checkedAt: string;
+  /** Present on a visitor's day pass. */
+  visitor?: true;
 }
 
 export interface VerificationDetails extends PublicVerification {

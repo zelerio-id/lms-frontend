@@ -65,6 +65,7 @@ function SopReader({ sop, onBack }: { sop: WorkerSop; onBack: () => void }) {
   const file = useSopFile();
   const ack = useAcknowledgeSop();
   const [read, setRead] = useState(false);
+  const [opened, setOpened] = useState(false);
   return (
     <div className="grid gap-6">
       <Button variant="ghost" size="lg" className="h-14 justify-self-start text-lg" onClick={onBack}>
@@ -76,7 +77,7 @@ function SopReader({ sop, onBack }: { sop: WorkerSop; onBack: () => void }) {
           {t('worker.sops.due', { date: formatDay(sop.dueDate) })}
         </Chip>
       </ItemCard>
-      <Button size="lg" variant="secondary" className="h-14 text-lg" disabled={file.isPending} onClick={() => file.mutate(sop.id, { onSuccess: (link) => window.open(link.url, '_blank', 'noopener') })}>
+      <Button size="lg" variant="secondary" className="h-14 text-lg" disabled={file.isPending} onClick={() => file.mutate(sop.id, { onSuccess: (link) => { setOpened(true); window.open(link.url, '_blank', 'noopener'); } })}>
         <ClipboardCheck className="size-5" aria-hidden /> {t('worker.sops.openDocument')}
       </Button>
       <ErrorBox error={file.error ?? ack.error} />
@@ -86,8 +87,9 @@ function SopReader({ sop, onBack }: { sop: WorkerSop; onBack: () => void }) {
         </Callout>
       ) : (
         <div className="bg-card grid gap-3 border px-3 py-3">
+          {!opened && <p className="text-muted-foreground text-lg">{t('worker.sops.openFirst')}</p>}
           <label className={`flex min-h-14 items-start gap-3 border px-2 py-3 text-lg ${read ? 'border-primary bg-primary/10' : 'border-border'}`}>
-            <input type="checkbox" className="mt-0.5 size-6 shrink-0" checked={read} onChange={(e) => setRead(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 size-6 shrink-0" checked={read} disabled={!opened} onChange={(e) => setRead(e.target.checked)} />
             {t('worker.sops.readConfirm')}
           </label>
           <Button size="lg" className="h-14 text-lg" disabled={!read || ack.isPending} onClick={() => ack.mutate(sop.id)}>

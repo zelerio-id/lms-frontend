@@ -126,6 +126,7 @@ export const worker: Messages<typeof idWorker> = {
     openDocument: 'Open document',
     alreadyAcknowledged: 'You have acknowledged this',
     onDate: 'On {{date}}.',
+    openFirst: 'Open the document first, then you can acknowledge it.',
     readConfirm: 'I have read this document to the end and understand it.',
     acknowledge: 'I acknowledge',
   },
@@ -148,6 +149,7 @@ export const worker: Messages<typeof idWorker> = {
     offlineHint: 'Check the connection, then scan again or reload.',
     invalidHint: 'This card is unknown or has been revoked. Ask the worker for their new card and contact the supervisor.',
     complianceStatus: 'Compliance status',
+    visitor: { label: "Today's visitor pass", title: 'Registered visitor', hint: 'Has read the safety briefing. Not a worker: must be escorted in work areas.' },
     colours: {
       GREEN: { title: 'Eligible', hint: 'All required credentials are met.' },
       YELLOW: { title: 'Dispensation', hint: 'Temporary permission from an approver. Check the end date.' },

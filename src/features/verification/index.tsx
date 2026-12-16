@@ -20,7 +20,7 @@ export function Verification({ token }: { token: string }) {
   const { t } = useTranslation();
   const signedIn = useSession() !== null;
   const scan = usePublicVerification(token);
-  const details = useVerificationDetails(token, signedIn && scan.isSuccess);
+  const details = useVerificationDetails(token, signedIn && scan.isSuccess && !scan.data.visitor);
   const view = details.data ?? scan.data;
 
   if (scan.isPending) {
@@ -46,11 +46,11 @@ export function Verification({ token }: { token: string }) {
     );
   }
 
-  const label = VERIFICATION_LABELS[view.colour];
+  const label = view.visitor ? { title: t('worker.verify.visitor.title'), hint: t('worker.verify.visitor.hint') } : VERIFICATION_LABELS[view.colour];
   return (
     <main className="mx-auto min-h-svh max-w-md pb-10">
       <section aria-live="polite" className={`${VERIFICATION_CLASSES[view.colour]} px-6 py-8 text-center`}>
-        <p className="text-sm font-medium opacity-90">{t('worker.verify.complianceStatus')}</p>
+        <p className="text-sm font-medium opacity-90">{view.visitor ? t('worker.verify.visitor.label') : t('worker.verify.complianceStatus')}</p>
         <h1 className="mt-1 text-3xl font-bold">{label.title}</h1>
         <p className="mt-2 text-sm">{label.hint}</p>
       </section>
@@ -74,7 +74,7 @@ export function Verification({ token }: { token: string }) {
         </div>
       </section>
 
-      {!signedIn && (
+      {!signedIn && !view.visitor && (
         <p className="text-muted-foreground px-6 text-center text-sm">
           <Trans
             i18nKey="worker.verify.verifier"

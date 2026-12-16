@@ -37,4 +37,5 @@ export const classes: Messages<typeof idClasses> = {
   viaWorkerId: 'worker ID',
   pass: 'Pass',
   fail: 'Fail',
+  decideFrom: 'Pass or fail can be recorded from {{time}}.',
 };

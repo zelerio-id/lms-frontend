@@ -34,4 +34,5 @@ export const classes = {
   viaWorkerId: 'ID pekerja',
   pass: 'Lulus',
   fail: 'Tidak lulus',
+  decideFrom: 'Lulus atau tidak lulus bisa dicatat mulai {{time}}.',
 };

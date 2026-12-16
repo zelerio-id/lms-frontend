@@ -123,6 +123,7 @@ export const worker = {
     openDocument: 'Buka dokumen',
     alreadyAcknowledged: 'Sudah kamu akui',
     onDate: 'Pada {{date}}.',
+    openFirst: 'Buka dokumennya dulu, baru kamu bisa mengakui.',
     readConfirm: 'Saya sudah membaca dokumen ini sampai selesai dan memahaminya.',
     acknowledge: 'Saya mengakui',
   },
@@ -145,6 +146,7 @@ export const worker = {
     offlineHint: 'Periksa koneksi lalu pindai atau muat ulang.',
     invalidHint: 'Kartu ini tidak dikenal atau sudah dicabut. Minta pekerja menunjukkan kartu yang baru dan hubungi pengawas.',
     complianceStatus: 'Status kepatuhan',
+    visitor: { label: 'Pas tamu hari ini', title: 'Tamu terdaftar', hint: 'Sudah membaca briefing keselamatan. Bukan pekerja: wajib didampingi selama di area kerja.' },
     colours: {
       GREEN: { title: 'Memenuhi syarat', hint: 'Semua kredensial wajib terpenuhi.' },
       YELLOW: { title: 'Dispensasi', hint: 'Izin sementara dari penyetuju. Periksa batas waktunya.' },
