@@ -12,3 +12,6 @@ export const KIOSKS_ENABLED: boolean = false;
 
 /** The retention page is not needed yet: the menu entry and the page are hidden. */
 export const RETENTION_ENABLED: boolean = false;
+
+/** Practical assessments are built but not needed yet: the menu entry (the only one an Asesor has) is hidden and the page redirects. */
+export const ASSESSMENTS_ENABLED: boolean = false;
