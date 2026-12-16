@@ -3,8 +3,7 @@ import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
-import { type ComplianceFilters, useComplianceJobs, useComplianceList, useComplianceSummary, useRecomputeCompliance } from '@/api/compliance';
+import { type ComplianceFilters, useComplianceJobs, useComplianceList, useComplianceSummary } from '@/api/compliance';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -47,7 +46,6 @@ export function ComplianceList({ tenantId, view, initial = {} }: { tenantId: str
   const list = useComplianceList(tenantId, { ...scope, state, page }, listOpen);
   const summary = useComplianceSummary(tenantId);
   const jobs = useComplianceJobs(tenantId, isAdmin);
-  const recompute = useRecomputeCompliance(tenantId);
   const summaryTotal = summary.data ? COMPLIANCE_STATES.reduce((sum, value) => sum + (summary.data?.[value] ?? 0), 0) : 0;
   const rows = list.data?.data ?? [];
   const running = jobs.data?.some((job) => job.status === 'QUEUED' || job.status === 'RUNNING') ?? false;
@@ -65,20 +63,8 @@ export function ComplianceList({ tenantId, view, initial = {} }: { tenantId: str
       </Header>
       <Main>
         <TenantBackLink tenantId={tenantId} />
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
-          <div>{summary.data && <StateHeadline counts={summary.data} total={summaryTotal} />}</div>
-          {isAdmin && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={recompute.isPending || running}
-              onClick={() => recompute.mutate(undefined, { onSuccess: () => toast.success(t('status.recomputeStarted')) })}
-            >
-              {t('status.recomputeAll')}
-            </Button>
-          )}
-        </div>
-        <ErrorBox error={list.error ?? recompute.error} />
+        <div className="mb-6">{summary.data && <StateHeadline counts={summary.data} total={summaryTotal} />}</div>
+        <ErrorBox error={list.error} />
         <TabBar
           label={t('status.views.label')}
           value={view}
@@ -156,7 +142,7 @@ export function ComplianceList({ tenantId, view, initial = {} }: { tenantId: str
         {list.isPending ? (
           <Skeleton className="h-64 w-full" />
         ) : rows.length === 0 ? (
-          !list.error && <p className="text-muted-foreground border-2 p-4">{t('status.empty')} {isAdmin ? t('status.emptyAdminHint') : ''}</p>
+          !list.error && <p className="text-muted-foreground border-2 p-4">{t('status.empty')}</p>
         ) : (
           <ul className="grid gap-2">
             {rows.map((row) => (

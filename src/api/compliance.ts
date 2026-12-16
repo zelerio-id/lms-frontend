@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { ComplianceState, ReasonKind } from '@/lib/compliance';
 
@@ -83,10 +83,3 @@ export function useComplianceJobs(tenantId: string, enabled: boolean) {
   });
 }
 
-export function useRecomputeCompliance(tenantId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async () => (await api<ComplianceJob>(`/tenants/${tenantId}/compliance/recompute`, { method: 'POST' })).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tenants', 'detail', tenantId] }),
-  });
-}
