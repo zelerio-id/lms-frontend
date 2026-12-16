@@ -3,7 +3,9 @@ import { workerApi } from '@/lib/worker-api';
 import type { LessonType } from './courses';
 
 export interface WorkerCourseRow {
+  coverUrl: string | null;
   enrolmentId: string;
+  courseId: string;
   title: string;
   description: string | null;
   version: number;
@@ -17,6 +19,7 @@ export interface WorkerCourseRow {
 }
 
 export interface WorkerCourse {
+  coverUrl: string | null;
   enrolmentId: string;
   title: string;
   description: string | null;
@@ -112,6 +115,7 @@ export function useSubmitAttempt(enrolmentId: string) {
 }
 
 export interface WorkerCatalogRow {
+  coverUrl: string | null;
   courseId: string;
   title: string;
   description: string | null;

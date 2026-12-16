@@ -88,6 +88,8 @@ export interface CourseDetail {
   selfEnrolment: boolean;
   /** The day everyone on the course should have finished by. */
   dueOn: string | null;
+  /** A short-lived link to the picture on the course's card. */
+  coverUrl: string | null;
   prerequisites: { id: string; title: string }[];
   targets: { site: { id: string; name: string } | null; position: { id: string; name: string } | null }[];
   createdAt: string;
@@ -181,6 +183,12 @@ export function useSetCourseDueOn(tenantId: string, courseId: string) {
   );
 }
 
+export function useSetCourseCover(tenantId: string, courseId: string) {
+  return useChange(tenantId, async (coverId: string | null) =>
+    (await api<CourseDetail>(`${base(tenantId)}/${courseId}`, { method: 'PATCH', body: { coverId } })).data,
+  );
+}
+
 export function useStartVersion(tenantId: string, courseId: string) {
   return useChange(tenantId, async () => (await api<CourseVersion>(`${base(tenantId)}/${courseId}/versions`, { method: 'POST' })).data);
 }
@@ -195,6 +203,23 @@ export function useDiscardDraft(tenantId: string, courseId: string) {
       client.removeQueries({ queryKey: [...root(tenantId), 'version', versionId] });
       return client.invalidateQueries({ queryKey: ['tenants', 'detail', tenantId], predicate: (query) => !query.queryKey.includes(versionId) });
     },
+  });
+}
+
+/** A new, unpublished course with this one's lessons and quiz; answers with its draft. */
+export function useDuplicateCourse(tenantId: string, courseId: string) {
+  return useChange(tenantId, async (title: string) =>
+    (await api<CourseVersion>(`${base(tenantId)}/${courseId}/duplicate`, { method: 'POST', body: { title } })).data,
+  );
+}
+
+/** Deletes a course that was never published. The list is read again; the course's own queries are dropped. */
+export function useDeleteCourse(tenantId: string, courseId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await api<{ id: string }>(`${base(tenantId)}/${courseId}`, { method: 'DELETE' })).data,
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: ['tenants', 'detail', tenantId], predicate: (query) => !query.queryKey.includes(courseId) }),
   });
 }
 

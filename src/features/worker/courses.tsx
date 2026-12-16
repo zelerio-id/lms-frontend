@@ -1,6 +1,7 @@
-import { ArrowLeft, HardHat, CalendarClock, CheckCircle2, CircleCheck, Circle, ClipboardCheck, Film, Lock, SquarePlay, Type, Wrench } from 'lucide-react';
+import { ArrowLeft, ChevronRight, type LucideIcon, HardHat, CalendarClock, CheckCircle2, CircleCheck, ClipboardCheck, Film, ListTodo, Lock, SquarePlay, Type, Wrench } from 'lucide-react';
 import { useState } from 'react';
-import { useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
+import { cn } from '@/lib/utils';
+import { type WorkerCatalogRow, type WorkerCourseRow, useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,14 +16,22 @@ import { useTranslation } from 'react-i18next';
 const icons = { TEXT: Type, PDF: ClipboardCheck, VIDEO: Film, YOUTUBE: SquarePlay } as const;
 
 /** "Kursusku" on a worker's page: what was assigned, how far along they are, and what they may sign up for. */
-export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
+export function WorkerCourseList({ onOpen, all: showAll, onAllChange }: { onOpen: (enrolmentId: string) => void; all: boolean; onAllChange: (all: boolean) => void }) {
   const { t } = useTranslation();
   const list = useWorkerCourses();
-  const rows = list.data ?? [];
+  const catalog = useWorkerCatalog();
+  const signUp = useSignUpForCourse();
+  // One card per course: a retake hides the earlier completion, and of several completions only the newest shows.
+  const rows = (list.data ?? []).filter((row, index, all) => {
+    if (!row.completedOn) return true;
+    return !all.some((other, at) => other.courseId === row.courseId && (!other.completedOn || other.completedOn > row.completedOn! || (other.completedOn === row.completedOn && at < index)));
+  });
+  const mine = new Set(rows.map((row) => row.courseId));
+  const offered = catalog.data ?? [];
+  const take = (courseId: string) => signUp.mutate(courseId, { onSuccess: (done) => onOpen(done.enrolmentId) });
   if (list.isLoading) return <Skeleton className="h-16 w-full" />;
   if (list.error) return <ErrorBox error={list.error} />;
-  return (
-    <div className="grid gap-6">
+  const section = (shown: WorkerCourseRow[]) => (
       <section className="grid gap-3">
         <SectionHeading icon={HardHat} count={rows.length}>
           {t('worker.courses.mine')}
@@ -31,30 +40,242 @@ export function WorkerCourseList({ onOpen }: { onOpen: (enrolmentId: string) => 
           <p className="text-muted-foreground text-lg">{t('worker.courses.none')}</p>
         ) : (
           <ul className="grid gap-3">
-            {rows.map((row) => (
+            {shown.map((row) => (
               <li key={row.enrolmentId}>
-                <ItemCard
-                  icon={row.completedOn ? CheckCircle2 : HardHat}
-                  tone={row.completedOn ? 'ok' : row.waitingFor.length > 0 ? 'neutral' : 'info'}
-                  title={row.title}
-                  meta={row.completedOn ? t('worker.courses.completedOn', { date: formatDay(row.completedOn) }) : progressText(row.lessonsDone, row.lessonsTotal)}
-                  onClick={() => onOpen(row.enrolmentId)}
-                  locked={row.waitingFor.length > 0}
-                >
-                  {!row.completedOn && <ProgressBar done={row.lessonsDone} total={row.lessonsTotal} />}
-                  {!row.completedOn && row.dueOn && <DueChip dueOn={row.dueOn} />}
-                  {row.waitingFor.length > 0 && (
-                    <Chip icon={Lock} tone="warn">
-                      {t('worker.courses.doFirst', { items: row.waitingFor.join(', ') })}
-                    </Chip>
-                  )}
-                </ItemCard>
+                <CourseCard course={row} onOpen={() => onOpen(row.enrolmentId)} />
               </li>
             ))}
           </ul>
         )}
+        {shown.length < rows.length && (
+          <Button variant="ghost" className="h-11! min-h-11! justify-self-center px-3 text-base! underline underline-offset-4" onClick={() => onAllChange(true)}>
+            {t('worker.courses.showAll')}
+          </Button>
+        )}
       </section>
-      <WorkerCatalog onOpen={onOpen} />
+  );
+  if (showAll)
+    return (
+      <div className="grid gap-4">
+        <Button variant="ghost" size="lg" className="h-14 justify-self-start text-lg" onClick={() => onAllChange(false)}>
+          <ArrowLeft className="size-4" aria-hidden /> {t('worker.courses.back')}
+        </Button>
+        {section(rows)}
+      </div>
+    );
+  return (
+    <div className="grid gap-6">
+      {signUp.error && <ErrorBox error={signUp.error} />}
+      {section(rows.slice(0, 3))}
+      {catalog.isLoading ? (
+        <Skeleton className="h-16 w-full" />
+      ) : catalog.error ? (
+        <ErrorBox error={catalog.error} />
+      ) : (
+        <WorkerCatalog rows={offered.filter((c) => !mine.has(c.courseId))} disabled={signUp.isPending} onSignUp={take} />
+      )}
+    </div>
+  );
+}
+
+/**
+ * The courses on the worker's home page, the first thing it is for: the one to
+ * continue as a large card, the other unfinished ones under it. A course that
+ * can be opened now comes before a locked one, then the nearest deadline, then
+ * the one already begun.
+ */
+export function WorkerHomeCourses({ onOpen, onShowAll }: { onOpen: (enrolmentId: string) => void; onShowAll: () => void }) {
+  const { t } = useTranslation();
+  const list = useWorkerCourses();
+  if (list.isLoading) return <Skeleton className="h-48 w-full" />;
+  if (list.error) return <ErrorBox error={list.error} />;
+  const open = (list.data ?? [])
+    .filter((row) => !row.completedOn)
+    .sort(
+      (a, b) =>
+        Number(a.waitingFor.length > 0) - Number(b.waitingFor.length > 0) ||
+        (a.dueOn ?? '9999').localeCompare(b.dueOn ?? '9999') ||
+        b.lessonsDone - a.lessonsDone,
+    );
+  const [first, ...rest] = open;
+  if (!first)
+    return (
+      <section className="grid gap-3">
+        <ItemCard icon={CheckCircle2} tone="ok" title={t('worker.courses.noneOpen')} meta={t('worker.courses.noneOpenHint')} />
+        <Button variant="ghost" className="h-11! min-h-11! justify-self-center px-3 text-base! underline underline-offset-4" onClick={onShowAll}>
+          {t('worker.courses.showAll')}
+        </Button>
+      </section>
+    );
+  return (
+    <>
+      <section className="grid gap-3">
+        <SectionHeading icon={HardHat}>{t(first.lessonsDone > 0 ? 'worker.courses.continueTitle' : 'worker.courses.startTitle')}</SectionHeading>
+        <ContinueCard course={first} onOpen={() => onOpen(first.enrolmentId)} />
+      </section>
+      <section className="grid gap-3">
+        {rest.length > 0 && (
+          <>
+            <SectionHeading icon={ListTodo} count={rest.length}>
+              {t('worker.courses.others')}
+            </SectionHeading>
+            <ul className="grid gap-3">
+              {rest.slice(0, 3).map((row) => (
+                <li key={row.enrolmentId}>
+                  <CourseCard course={row} onOpen={() => onOpen(row.enrolmentId)} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <Button variant="ghost" className="h-11! min-h-11! justify-self-center px-3 text-base! underline underline-offset-4" onClick={onShowAll}>
+          {t('worker.courses.showAll')}
+        </Button>
+      </section>
+    </>
+  );
+}
+
+const BAND = {
+  open: 'bg-stone-800 text-stone-50 dark:bg-stone-700',
+  done: 'bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-50',
+  locked: 'bg-muted text-muted-foreground',
+};
+
+/** The top of a card for a course without a picture: a large icon on a block of the state's colour, with the state in words. */
+function CardBand({ icon: Icon, look, label }: { icon: LucideIcon; look: keyof typeof BAND; label: string }) {
+  return (
+    <span className={cn('flex h-20 items-center justify-between gap-3 px-3', BAND[look])}>
+      <Icon className="size-12 shrink-0" strokeWidth={1.5} aria-hidden />
+      <span className="text-right text-base font-semibold">{label}</span>
+    </span>
+  );
+}
+
+/**
+ * The course's picture, if it has one that loads (a link can have expired, or
+ * there is no signal); otherwise the plain card is drawn.
+ */
+function usePicture(url: string | null) {
+  const [broken, setBroken] = useState<string | null>(null);
+  return { picture: url && url !== broken ? url : null, onBroken: () => setBroken(url) };
+}
+
+/**
+ * A course's picture as a rounded card: the state in the top corner, title and
+ * progress over a dark fade at the bottom. Buttons and chips go under it.
+ */
+function PictureFace({ src, onBroken, icon: Icon, label, title, meta, progress }: { src: string; onBroken: () => void; icon: LucideIcon; label?: string; title: string; meta: string; progress?: { done: number; total: number } }) {
+  return (
+    <span className="relative isolate flex aspect-[2/1] w-full flex-col justify-end overflow-hidden rounded-[14px] text-left text-white">
+      <img src={src} alt="" loading="lazy" onError={onBroken} className="absolute inset-0 -z-20 size-full object-cover" />
+      <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/50 to-black/5" aria-hidden />
+      {label && (
+        <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-base font-semibold">
+          <Icon className="size-5 shrink-0" aria-hidden />
+          {label}
+        </span>
+      )}
+      <span className="grid gap-1.5 p-3">
+        <span className="line-clamp-2 text-xl leading-snug font-semibold break-words">{title}</span>
+        <span className="text-base text-white/85">{meta}</span>
+        {progress && <ProgressBar {...progress} />}
+      </span>
+    </span>
+  );
+}
+
+/** One of the worker's courses as a card; the whole card opens it, unless it is still locked. */
+function CourseCard({ course, onOpen }: { course: WorkerCourseRow; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const done = course.completedOn !== null;
+  const locked = !done && course.waitingFor.length > 0;
+  const state = done ? 'done' : locked ? 'locked' : course.lessonsDone > 0 ? 'started' : 'fresh';
+  const action = { done: 'view', locked: null, started: 'continueCourse', fresh: 'startCourse' } as const;
+  const key = action[state];
+  const { picture, onBroken } = usePicture(course.coverUrl);
+  const icon = done ? CheckCircle2 : locked ? Lock : HardHat;
+  const look = done ? 'done' : locked ? 'locked' : 'open';
+  const label = t(`worker.courses.states.${state}`);
+  const meta = done ? t('worker.courses.completedOn', { date: formatDay(course.completedOn!) }) : progressText(course.lessonsDone, course.lessonsTotal);
+  const progress = done ? undefined : { done: course.lessonsDone, total: course.lessonsTotal };
+  const extras = (
+    <>
+      {!done && course.dueOn && <DueChip dueOn={course.dueOn} />}
+      {locked && (
+        <Chip icon={Lock} tone="warn" className="justify-self-start">
+          {t('worker.courses.doFirst', { items: course.waitingFor.join(', ') })}
+        </Chip>
+      )}
+    </>
+  );
+  if (picture)
+    return (
+      <button type="button" disabled={locked} onClick={onOpen} className="focus-visible:ring-ring grid w-full gap-2 rounded-[14px] text-left outline-none focus-visible:ring-2">
+        <PictureFace src={picture} onBroken={onBroken} icon={icon} label={label} title={course.title} meta={meta} progress={progress} />
+        {extras}
+      </button>
+    );
+  return (
+    <button type="button" disabled={locked} onClick={onOpen} className="bg-card border-border focus-visible:ring-ring grid w-full border text-left outline-none focus-visible:ring-2">
+      <CardBand icon={icon} look={look} label={label} />
+      <span className="grid gap-3 px-3 py-3">
+        <span className="text-xl leading-snug font-semibold break-words">{course.title}</span>
+        <span className="grid gap-2">
+          <span className="text-muted-foreground text-lg">{meta}</span>
+          {progress && <ProgressBar {...progress} />}
+        </span>
+        {extras}
+      </span>
+      {key && (
+        <span className="flex min-h-14 items-center justify-between border-t px-3 text-lg font-semibold">
+          {t(`worker.courses.${key}`)}
+          <ChevronRight className="size-7" aria-hidden />
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** The course to continue, the first thing on the home page. */
+function ContinueCard({ course, onOpen }: { course: WorkerCourseRow; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const { picture, onBroken } = usePicture(course.coverUrl);
+  const locked = course.waitingFor.length > 0;
+  const extras = (
+    <>
+      {course.dueOn && <DueChip dueOn={course.dueOn} />}
+      {locked && (
+        <Chip icon={Lock} tone="warn" className="justify-self-start">
+          {t('worker.courses.doFirst', { items: course.waitingFor.join(', ') })}
+        </Chip>
+      )}
+    </>
+  );
+  const open = (className: string) => (
+    <Button className={className} onClick={onOpen}>
+      {t(locked ? 'worker.courses.view' : course.lessonsDone > 0 ? 'worker.courses.continueCourse' : 'worker.courses.startCourse')}
+    </Button>
+  );
+  if (picture)
+    return (
+      <div className="grid gap-2">
+        <div className="relative">
+          <PictureFace src={picture} onBroken={onBroken} icon={HardHat} title={course.title} meta={progressText(course.lessonsDone, course.lessonsTotal)} progress={{ done: course.lessonsDone, total: course.lessonsTotal }} />
+          {open(CORNER_BUTTON)}
+        </div>
+        {extras}
+      </div>
+    );
+  return (
+    <div className="bg-card border-l-primary grid gap-4 border border-l-4 px-3 py-4">
+      <h3 className="text-2xl leading-tight font-semibold break-words">{course.title}</h3>
+      <div className="grid gap-2">
+        <p className="text-lg">{progressText(course.lessonsDone, course.lessonsTotal)}</p>
+        <ProgressBar done={course.lessonsDone} total={course.lessonsTotal} />
+      </div>
+      {extras}
+      {open('h-14 text-lg font-semibold')}
     </div>
   );
 }
@@ -70,39 +291,59 @@ function DueChip({ dueOn }: { dueOn: string }) {
 }
 
 /** Courses the worker may take up on their own. */
-function WorkerCatalog({ onOpen }: { onOpen: (enrolmentId: string) => void }) {
+function WorkerCatalog({ rows, disabled, onSignUp }: { rows: WorkerCatalogRow[]; disabled: boolean; onSignUp: (courseId: string) => void }) {
   const { t } = useTranslation();
-  const catalog = useWorkerCatalog();
-  const signUp = useSignUpForCourse();
-  const rows = catalog.data ?? [];
-  if (catalog.isLoading) return <Skeleton className="h-16 w-full" />;
-  if (catalog.error) return <ErrorBox error={catalog.error} />;
   if (rows.length === 0) return null;
   return (
     <section className="grid gap-3">
       <SectionHeading icon={Wrench}>{t('worker.courses.available')}</SectionHeading>
-      {signUp.error && <ErrorBox error={signUp.error} />}
       <ul className="grid gap-3">
         {rows.map((row) => (
           <li key={row.courseId}>
-            <ItemCard icon={Wrench} title={row.title} meta={`${t('worker.courses.lessons', { count: row.lessonsTotal })}${row.hasQuiz ? t('worker.courses.withQuiz') : ''}`}>
-              {row.prerequisites.length > 0 && (
-                <Chip icon={Lock} tone="warn">
-                  {t('worker.courses.doFirst', { items: row.prerequisites.join(', ') })}
-                </Chip>
-              )}
-              <Button
-                className="mt-3 h-11 min-h-11! w-full text-base!"
-                disabled={signUp.isPending || row.prerequisites.length > 0}
-                onClick={() => signUp.mutate(row.courseId, { onSuccess: (done) => onOpen(done.enrolmentId) })}
-              >
-                {t('worker.courses.signUp')}
-              </Button>
-            </ItemCard>
+            <CatalogCard course={row} disabled={disabled} onSignUp={() => onSignUp(row.courseId)} />
           </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+const CORNER_BUTTON = 'absolute top-2 right-2 h-11! min-h-11! rounded-[10px] px-3 text-base!';
+
+/** A course the worker may take up, as a card with its sign-up button. */
+function CatalogCard({ course, disabled, onSignUp }: { course: WorkerCatalogRow; disabled: boolean; onSignUp: () => void }) {
+  const { t } = useTranslation();
+  const { picture, onBroken } = usePicture(course.coverUrl);
+  const label = t('worker.courses.lessons', { count: course.lessonsTotal }) + (course.hasQuiz ? t('worker.courses.withQuiz') : '');
+  const waiting = course.prerequisites.length > 0 && (
+    <Chip icon={Lock} tone="warn" className="justify-self-start">
+      {t('worker.courses.doFirst', { items: course.prerequisites.join(', ') })}
+    </Chip>
+  );
+  const signUp = (className: string) => (
+    <Button className={className} disabled={disabled || course.prerequisites.length > 0} onClick={onSignUp}>
+      {t('worker.courses.signUp')}
+    </Button>
+  );
+  if (picture)
+    return (
+      <article className="grid gap-2">
+        <div className="relative">
+          <PictureFace src={picture} onBroken={onBroken} icon={Wrench} title={course.title} meta={label} />
+          {signUp(CORNER_BUTTON)}
+        </div>
+        {waiting}
+      </article>
+    );
+  return (
+    <article className="bg-card border-border border">
+      <CardBand icon={Wrench} look="open" label={label} />
+      <div className="grid gap-3 px-3 py-3">
+        <h4 className="text-xl leading-snug font-semibold break-words">{course.title}</h4>
+        {waiting}
+        {signUp('h-14 w-full text-lg')}
+      </div>
+    </article>
   );
 }
 
@@ -157,7 +398,6 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
                 meta={l.completed ? t('worker.courses.lessonDone') : t(`worker.courses.lessonTypes.${l.type}`)}
                 onClick={() => setOpenId(l.id)}
                 locked={data.waitingFor.length > 0 && !l.completed}
-                trailing={l.completed ? <CheckCircle2 className="size-6 shrink-0 text-emerald-700 dark:text-emerald-400" aria-label={t('worker.courses.lessonDone')} /> : <Circle className="text-muted-foreground size-6 shrink-0" aria-label={t('worker.courses.lessonNotDone')} />}
               />
             </li>
           ))}
@@ -174,9 +414,9 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
 /** A thin bar under a course title; the words carry the number, the bar only helps the eye. */
 function ProgressBar({ done, total }: { done: number; total: number }) {
   return (
-    <div className="bg-muted h-2 w-full overflow-hidden" aria-hidden>
-      <div className="bg-primary h-full" style={{ width: `${total === 0 ? 0 : Math.round((done / total) * 100)}%` }} />
-    </div>
+    <span className="bg-muted block h-2 w-full overflow-hidden" aria-hidden>
+      <span className="bg-primary block h-full" style={{ width: `${total === 0 ? 0 : Math.round((done / total) * 100)}%` }} />
+    </span>
   );
 }
 

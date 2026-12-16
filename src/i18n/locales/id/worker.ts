@@ -1,7 +1,7 @@
 /** The worker's own pages (phone and kiosk), and the public QR and visit pages. */
 export const worker = {
   menu: 'Menu pekerja',
-  tabs: { home: 'Beranda', courses: 'Kursus', sops: 'SOP', credentials: 'Kredensial', qr: 'QR' },
+  tabs: { home: 'Beranda', courses: 'Kursus', sops: 'SOP', profile: 'Profil' },
   signIn: {
     title: 'Masuk sebagai pekerja',
     description: 'Masukkan ID pekerja dan PIN dari admin kontraktormu.',
@@ -31,6 +31,9 @@ export const worker = {
     toDo: 'Perlu diurus',
     openCourse: 'Buka kursus: {{title}}',
     askAssign: 'Kursus {{title}}: minta admin menugaskan',
+    credentialCount_other: '{{count}} kredensial',
+    allCredentials: 'Lihat semua kredensial',
+    backToProfile: 'Kembali ke profil',
     myCredentials: 'Kredensialku',
     noCredentials: 'Belum ada kredensial tercatat.',
     number: 'No. {{number}}',
@@ -66,6 +69,16 @@ export const worker = {
     },
   },
   courses: {
+    states: { fresh: 'Belum mulai', started: 'Sedang berjalan', done: 'Selesai', locked: 'Terkunci' },
+    continueTitle: 'Lanjutkan belajar',
+    startTitle: 'Mulai belajar',
+    continueCourse: 'Lanjutkan',
+    startCourse: 'Mulai kursus',
+    view: 'Lihat kursus',
+    others: 'Kursus lainnya',
+    showAll: 'Lihat semua kursus',
+    noneOpen: 'Tidak ada kursus yang perlu diselesaikan',
+    noneOpenHint: 'Kursus baru akan muncul di sini.',
     mine: 'Kursusku',
     none: 'Belum ada kursus.',
     completedOn: 'Selesai {{date}}',
@@ -84,7 +97,6 @@ export const worker = {
     continue: 'Lanjut',
     lessonTypes: { TEXT: 'Bacaan', PDF: 'Dokumen PDF', VIDEO: 'Video', YOUTUBE: 'Video YouTube' },
     lessonDone: 'Selesai',
-    lessonNotDone: 'Belum',
     openPdf: 'Buka PDF',
     youtubeFallback: 'Tidak tampil? Buka di YouTube',
     playVideo: 'Putar video',

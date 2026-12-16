@@ -15,6 +15,9 @@ export const errors: Messages<typeof idErrors> = {
   WORKER_LOGIN_NOT_FOUND: 'This worker has no PIN yet.',
 
   // Courses
+  COURSE_PUBLISHED: "A course that was published cannot be deleted. Switch it off instead.",
+  COURSE_IN_USE: "A credential type, another course's prerequisites or a class still uses this course. Remove that first.",
+  COURSE_COVER_INVALID: "A course picture must be a JPEG, PNG or WebP image.",
   COURSE_NOT_FOUND: 'Course not found.',
   COURSE_VERSION_NOT_FOUND: 'Course version not found.',
   LESSON_NOT_FOUND: 'Lesson not found.',

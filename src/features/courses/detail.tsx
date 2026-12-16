@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowUp, CalendarClock, FileText, Film, Pencil, SquarePlay, Trash2, Type } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { ArrowDown, ArrowUp, CalendarClock, Copy, FileText, Film, ImagePlus, Pencil, SquarePlay, Trash2, Type } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   useAddLesson,
@@ -7,11 +8,14 @@ import {
   useCourse,
   useCourseEnrolments,
   useCourseVersion,
+  useDeleteCourse,
   useDiscardDraft,
+  useDuplicateCourse,
   usePublishVersion,
   useReorderLessons,
   useRemoveLesson,
   useSetCourseActive,
+  useSetCourseCover,
   useSetCourseDueOn,
   useStartVersion,
   useUpdateLesson,
@@ -21,6 +25,7 @@ import {
   type Lesson,
   type LessonType,
 } from '@/api/courses';
+import { useUploadAttachment } from '@/api/attachments';
 import { usePersons } from '@/api/persons';
 import { RulesPanel } from './rules-panel';
 import { QuizPanel } from './quiz-panel';
@@ -87,13 +92,16 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
                   {t('courses.admin.edit')}
                 </Button>
               )}
+              {canManage && version.data && <Duplicate tenantId={tenantId} courseId={courseId} title={(published ?? version.data).title} />}
               {canManage && (
                 <Button size="sm" variant="ghost" disabled={setActive.isPending} onClick={() => setActive.mutate(!course.data.active)}>
                   {course.data.active ? t('courses.admin.deactivateCourse') : t('courses.admin.activateCourse')}
                 </Button>
               )}
+              {canManage && !published && <DeleteCourse tenantId={tenantId} courseId={courseId} title={latest?.title ?? ''} />}
               {!course.data.active && <Badge variant="outline">{t('credentialTypes.list.inactive')}</Badge>}
             </div>
+            <Cover tenantId={tenantId} courseId={courseId} url={course.data.coverUrl} canManage={canManage} />
             {published && <DueDate tenantId={tenantId} courseId={courseId} dueOn={course.data.dueOn} canManage={canManage} />}
             {version.data && <VersionPanel tenantId={tenantId} courseId={courseId} version={version.data} canManage={canManage} active={course.data.active} published={published !== undefined} />}
             {canManage && <RulesPanel key={JSON.stringify([course.data.prerequisites, course.data.targets, course.data.visitorBriefing, course.data.selfEnrolment])} tenantId={tenantId} course={course.data} />}
@@ -102,6 +110,167 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
         )}
       </Main>
     </>
+  );
+}
+
+function Duplicate({ tenantId, courseId, title }: { tenantId: string; courseId: string; title: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState('');
+  const duplicate = useDuplicateCourse(tenantId, courseId);
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          setValue(t('courses.admin.duplicate.defaultTitle', { title }).slice(0, 200));
+          duplicate.reset();
+          setOpen(true);
+        }}
+      >
+        <Copy className="size-4" aria-hidden />
+        {t('courses.admin.duplicate.action')}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              duplicate.mutate(value.trim(), {
+                onSuccess: (copy) => {
+                  setOpen(false);
+                  toast.success(t('courses.admin.duplicate.done'));
+                  void navigate({ to: '/tenants/$tenantId/courses/$courseId', params: { tenantId, courseId: copy.courseId } });
+                },
+              });
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>{t('courses.admin.duplicate.title')}</DialogTitle>
+              <DialogDescription>{t('courses.admin.duplicate.hint')}</DialogDescription>
+            </DialogHeader>
+            <ErrorBox error={duplicate.error} />
+            <div className="grid gap-2">
+              <Label htmlFor="duplicate-title">{t('courses.admin.duplicate.label')}</Label>
+              <Input id="duplicate-title" value={value} onChange={(e) => setValue(e.target.value)} required minLength={2} maxLength={200} />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                {t('common.actions.cancel')}
+              </Button>
+              <Button type="submit" disabled={duplicate.isPending || value.trim().length < 2}>
+                {t('courses.admin.duplicate.submit')}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function DeleteCourse({ tenantId, courseId, title }: { tenantId: string; courseId: string; title: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const remove = useDeleteCourse(tenantId, courseId);
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="text-destructive"
+        onClick={() => {
+          remove.reset();
+          setOpen(true);
+        }}
+      >
+        <Trash2 className="size-4" aria-hidden />
+        {t('courses.admin.remove.action')}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('courses.admin.remove.title')}</DialogTitle>
+            <DialogDescription>{t('courses.admin.remove.body', { title })}</DialogDescription>
+          </DialogHeader>
+          <ErrorBox error={remove.error} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {t('common.actions.cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={remove.isPending || remove.isSuccess}
+              onClick={() =>
+                remove.mutate(undefined, {
+                  onSuccess: () => {
+                    toast.success(t('courses.admin.remove.done'));
+                    void navigate({ to: '/tenants/$tenantId/courses', params: { tenantId }, replace: true });
+                  },
+                })
+              }
+            >
+              {t('courses.admin.remove.confirm')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** The picture on the course's card in the worker app. Like the deadline, it is not part of an edit: it applies at once. */
+function Cover({ tenantId, courseId, url, canManage }: { tenantId: string; courseId: string; url: string | null; canManage: boolean }) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const upload = useUploadAttachment(tenantId);
+  const save = useSetCourseCover(tenantId, courseId);
+  const busy = upload.isPending || save.isPending;
+  if (!url && !canManage) return null;
+  return (
+    <section className="mb-6 flex flex-wrap items-center gap-3 border-2 p-3">
+      {url ? (
+        <img src={url} alt="" className="aspect-[856/540] w-40 border object-cover" />
+      ) : (
+        <span className="bg-muted text-muted-foreground flex aspect-[856/540] w-40 items-center justify-center border">
+          <ImagePlus className="size-8" aria-hidden />
+        </span>
+      )}
+      <div className="min-w-48 flex-1">
+        <p className="font-medium">{t('courses.admin.cover.title')}</p>
+        <p className="text-muted-foreground text-sm">{t('courses.admin.cover.hint')}</p>
+        {canManage && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+              {busy ? t('courses.admin.uploading') : url ? t('courses.admin.cover.change') : t('courses.admin.cover.add')}
+            </Button>
+            {url && (
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => save.mutate(null)}>
+                {t('courses.admin.cover.remove')}
+              </Button>
+            )}
+            <input
+              ref={input}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(event) => {
+                const picked = event.target.files?.[0];
+                event.target.value = '';
+                if (!picked) return;
+                save.reset();
+                upload.mutate(picked, { onSuccess: (file) => save.mutate(file.id, { onSuccess: () => toast.success(t('courses.admin.cover.saved')) }) });
+              }}
+            />
+          </div>
+        )}
+        <ErrorBox error={upload.error ?? save.error} />
+      </div>
+    </section>
   );
 }
 

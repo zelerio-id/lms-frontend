@@ -15,7 +15,7 @@ export const audit: Messages<typeof idAudit> = {
     credential: { created: 'Credential added', verified: 'Credential verified', rejected: 'Credential rejected', endorsed: 'Credential endorsed', suspended: 'Credential suspended', reinstated: 'Credential reinstated', revoked: 'Credential revoked', superseded: 'Credential replaced by a renewal' },
     worker: { pin_issued: 'Worker PIN issued', pin_reset: 'Worker PIN reset', pin_changed: 'Worker changed their PIN', signed_in: 'Worker signed in', locked: 'Worker login locked', unlocked: 'Worker login unlocked' },
     kiosk: { registered: 'Kiosk registered', updated: 'Kiosk changed', key_reset: 'Kiosk key replaced', session_started: 'Worker signed in at a kiosk' },
-    course: { created: 'Course created', updated: 'Course changed', version_started: 'Course editing started', version_discarded: 'Course changes discarded', published: 'Course published' },
+    course: { deleted: 'Course deleted', created: 'Course created', updated: 'Course changed', version_started: 'Course editing started', version_discarded: 'Course changes discarded', published: 'Course published' },
     enrolment: { created: 'Worker assigned to a course', completed: 'Worker completed a course' },
     quiz: { attempt_submitted: 'Worker submitted quiz answers', passed: 'Worker passed a quiz', failed: 'Worker failed a quiz' },
     class: { created: 'Class scheduled', cancelled: 'Class cancelled', enrolled: 'Participant enrolled in a class', attended: 'Class attendance recorded', decided: 'Class result recorded' },

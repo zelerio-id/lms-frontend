@@ -13,6 +13,9 @@ export const errors = {
   WORKER_LOGIN_NOT_FOUND: 'Pekerja ini belum punya PIN.',
 
   // Courses
+  COURSE_PUBLISHED: "Kursus yang sudah pernah terbit tidak bisa dihapus. Nonaktifkan saja.",
+  COURSE_IN_USE: "Kursus ini masih dipakai jenis kredensial, syarat kursus lain, atau kelas. Lepaskan dulu.",
+  COURSE_COVER_INVALID: "Gambar kursus harus JPEG, PNG, atau WebP.",
   COURSE_NOT_FOUND: 'Kursus tidak ditemukan.',
   COURSE_VERSION_NOT_FOUND: 'Versi kursus tidak ditemukan.',
   LESSON_NOT_FOUND: 'Pelajaran tidak ditemukan.',
