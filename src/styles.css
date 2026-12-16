@@ -168,3 +168,29 @@ html.dark.worker-theme {
 [data-tone='3'] { --cat-h: 310; }
 [data-tone='4'] { --cat-h: 130; }
 [data-tone='5'] { --cat-h: 350; }
+
+/*
+ * Anything that can be clicked shows the hand. Tailwind's preflight gives
+ * buttons the arrow and shadcn's menu and select items set `cursor-default`,
+ * so this is unlayered to win over both. A disabled control keeps the arrow.
+ */
+:where(
+    a[href],
+    button,
+    summary,
+    select,
+    label:has(input:is([type='checkbox'], [type='radio'])),
+    input:is([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='file']),
+    [role='button'],
+    [role='tab'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [cmdk-item]
+  ):not(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])) {
+  cursor: pointer;
+}
