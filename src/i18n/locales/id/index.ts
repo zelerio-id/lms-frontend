@@ -1,5 +1,6 @@
 import { actions } from './actions';
 import { assessments } from './assessments';
+import { audit } from './audit';
 import { auth } from './auth';
 import { cards } from './cards';
 import { classes } from './classes';
@@ -28,4 +29,4 @@ import { tenants } from './tenants';
 import { visitors } from './visitors';
 
 /** Indonesian is the source: every key here has an English counterpart (see `../en`). */
-export const id = { actions, assessments, auth, cards, classes, common, compliance, credentials, courses, credentialTypes, dashboard, dispensations, errors, nav, persons, requirements, sops, status, ui, worker, evidence, imports, kiosks, masterData, organisations, retention, tenants, visitors };
+export const id = { actions, assessments, audit, auth, cards, classes, common, compliance, credentials, courses, credentialTypes, dashboard, dispensations, errors, nav, persons, requirements, sops, status, ui, worker, evidence, imports, kiosks, masterData, organisations, retention, tenants, visitors };

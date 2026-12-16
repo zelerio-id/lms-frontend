@@ -2,108 +2,14 @@ import { formatBytes } from './attachments';
 import { roleLabel } from './access';
 import { COMPLIANCE_STATE_LABELS, type ComplianceState } from './compliance';
 import { categoryLabel, durationText } from './credential-types';
-import { intlLocale } from '@/i18n';
+import { intlLocale, t } from '@/i18n';
 
-/** Labels for the backend's audit actions (`src/audit/audit-actions.ts` there). */
-const AUDIT_ACTION_LABELS: Record<string, string> = {
-  'tenant.created': 'Tenant dibuat',
-  'role.granted': 'Akses diberikan',
-  'role.revoked': 'Akses dicabut',
-  'invitation.sent': 'Undangan dikirim',
-  'invitation.accepted': 'Undangan diterima',
-  'invitation.cancelled': 'Undangan dibatalkan',
-  'invitation.resent': 'Undangan dikirim ulang',
-  'user.password_reset': 'Kata sandi diatur ulang',
-  'organisation.created': 'Organisasi ditambahkan',
-  'organisation.updated': 'Organisasi diubah',
-  'person.created': 'Pekerja didaftarkan',
-  'person.updated': 'Data pekerja diubah',
-  'engagement.created': 'Penempatan ditambahkan',
-  'engagement.updated': 'Penempatan diubah',
-  'engagement.ended': 'Penempatan diakhiri',
-  'import.persons': 'Impor pekerja',
-  'import.credentials': 'Impor kredensial',
-  'import.matrix': 'Impor matriks kompetensi',
-  'export.workbook': 'Ekspor bukti audit (Excel)',
-  'export.person_pdf': 'Ekspor riwayat kompetensi (PDF)',
-  'credential.created': 'Kredensial ditambahkan',
-  'credential.verified': 'Kredensial diverifikasi',
-  'credential.rejected': 'Kredensial ditolak',
-  'credential.endorsed': 'Kredensial disahkan',
-  'credential.suspended': 'Kredensial ditangguhkan',
-  'credential.reinstated': 'Kredensial diaktifkan kembali',
-  'credential.revoked': 'Kredensial dicabut',
-  'credential.superseded': 'Kredensial digantikan perpanjangan',
-  'worker.pin_issued': 'PIN pekerja diterbitkan',
-  'worker.pin_reset': 'PIN pekerja diatur ulang',
-  'worker.pin_changed': 'Pekerja mengganti PIN',
-  'worker.signed_in': 'Pekerja masuk',
-  'worker.locked': 'Login pekerja dikunci',
-  'kiosk.registered': 'Kiosk didaftarkan',
-  'kiosk.updated': 'Kiosk diubah',
-  'kiosk.key_reset': 'Kunci kiosk diganti',
-  'kiosk.session_started': 'Pekerja masuk lewat kiosk',
-  'worker.unlocked': 'Kunci login pekerja dibuka',
-  'course.created': 'Kursus dibuat',
-  'course.updated': 'Kursus diubah',
-  'course.version_started': 'Versi kursus berikutnya dimulai',
-  'course.published': 'Kursus diterbitkan',
-  'enrolment.created': 'Pekerja ditugaskan ke kursus',
-  'enrolment.completed': 'Pekerja menyelesaikan kursus',
-  'quiz.attempt_submitted': 'Pekerja mengirim jawaban kuis',
-  'quiz.passed': 'Pekerja lulus kuis',
-  'quiz.failed': 'Pekerja tidak lulus kuis',
-  'class.created': 'Kelas dijadwalkan',
-'class.cancelled': 'Kelas dibatalkan',
-'class.enrolled': 'Peserta didaftarkan ke kelas',
-'class.attended': 'Kehadiran kelas dicatat',
-'class.decided': 'Hasil kelas dicatat',
-'assessment.template_set': 'Daftar periksa asesmen disimpan',
-'assessment.assessor_authorised': 'Wewenang asesor diberikan',
-'assessment.assessor_deauthorised': 'Wewenang asesor dicabut',
-'assessment.signed': 'Asesmen praktik ditandatangani',
-'sop.created': 'SOP dibuat',
-  'sop.version_published': 'Versi SOP baru diterbitkan',
-  'sop.updated': 'SOP diubah',
-  'sop.acknowledged': 'Pekerja mengakui SOP',
-  'visitor.created': 'Kunjungan tamu didaftarkan',
-  'visitor.briefed': 'Tamu selesai membaca briefing',
-  'visitor.cancelled': 'Kunjungan tamu dibatalkan',
-  'visitor.purged': 'Data tamu lama dihapus',
-  'card.issued': 'Kartu QR diterbitkan',
-  'card.replaced': 'Kartu QR diganti',
-  'card.revoked': 'Kartu QR dicabut',
-  'dispensation.requested': 'Dispensasi diajukan',
-  'dispensation.approved': 'Dispensasi disetujui',
-  'dispensation.rejected': 'Dispensasi ditolak',
-  'dispensation.withdrawn': 'Dispensasi dicabut',
-  'dispensation.expired': 'Dispensasi berakhir',
-  'dispensation.settings_updated': 'Batas dispensasi diubah',
-  'privacy.notice_accepted': 'Pemberitahuan privasi disetujui',
-  'retention.settings_updated': 'Masa retensi diubah',
-  'compliance.status_changed': 'Status kepatuhan berubah',
-  'compliance.recompute_requested': 'Hitung ulang status kepatuhan diminta',
-  'requirement.created': 'Aturan matriks ditambah',
-  'requirement.updated': 'Aturan matriks diubah',
-  'credential_type.created': 'Jenis kredensial ditambahkan',
-  'credential_type.updated': 'Jenis kredensial diubah',
-  'validity_policy.created': 'Aturan masa berlaku ditambahkan',
-  'attachment.uploaded': 'Lampiran diunggah',
-  'attachment.downloaded': 'Lampiran dibuka',
-  'attachment.photos_viewed': 'Foto pekerja dibuka di daftar',
-  'site.created': 'Site ditambahkan',
-  'site.updated': 'Site diubah',
-  'area.created': 'Area ditambahkan',
-  'area.updated': 'Area diubah',
-  'position.created': 'Posisi ditambahkan',
-  'position.updated': 'Posisi diubah',
-  'unit_class.created': 'Kelas unit ditambahkan',
-  'unit_class.updated': 'Kelas unit diubah',
-};
-
-/** An unknown action (from a newer backend) shows as its raw code. */
+/**
+ * Label of one of the backend's audit actions (`src/audit/audit-actions.ts` there), from the `audit`
+ * messages. An unknown action (from a newer backend) shows as its raw code.
+ */
 export function auditActionLabel(action: string): string {
-  return AUDIT_ACTION_LABELS[action] ?? action;
+  return t(`audit.actions.${action}`, { defaultValue: action });
 }
 
 interface RoleSnapshot {
@@ -138,10 +44,10 @@ interface EngagementSnapshot {
   endDate?: string | null;
 }
 
-/** "2026-01-01 – 2026-03-31", or "mulai 2026-01-01" when open-ended. */
+/** "2026-01-01 – 2026-03-31", or "from 2026-01-01" when open-ended. */
 function periodText(period: EngagementSnapshot): string {
   if (!period.startDate) return '';
-  return period.endDate ? `${period.startDate} – ${period.endDate}` : `mulai ${period.startDate}`;
+  return period.endDate ? `${period.startDate} – ${period.endDate}` : t('audit.detail.period.since', { date: period.startDate });
 }
 
 const TIME_ZONE_LABELS: Record<string, string> = {
@@ -183,7 +89,7 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   }
   if (event.action === 'attachment.photos_viewed') {
     const after = (event.after ?? {}) as { count?: number };
-    return after.count !== undefined ? `${after.count} foto` : '';
+    return after.count !== undefined ? t('audit.detail.photos', { count: after.count }) : '';
   }
   if (event.action.startsWith('card.')) {
     const after = (event.after ?? {}) as { person?: string; reason?: string };
@@ -191,15 +97,15 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   }
   if (event.action === 'privacy.notice_accepted') {
     const after = (event.after ?? {}) as { version?: number };
-    return after.version ? `Versi ${after.version}` : '';
+    return after.version ? t('audit.detail.version', { version: after.version }) : '';
   }
   if (event.action === 'retention.settings_updated') {
     const after = (event.after ?? {}) as { years?: number };
-    return after.years ? `${after.years} tahun` : '';
+    return after.years ? t('audit.detail.years', { count: after.years }) : '';
   }
   if (event.action === 'dispensation.settings_updated') {
     const after = (event.after ?? {}) as { maxDays?: number };
-    return after.maxDays ? `Paling lama ${after.maxDays} hari` : '';
+    return after.maxDays ? t('audit.detail.maxDays', { count: after.maxDays }) : '';
   }
   if (event.action.startsWith('dispensation.')) {
     const after = (event.after ?? {}) as { person?: string; credentialType?: string; startDate?: string; endDate?: string; reason?: string };
@@ -210,12 +116,12 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'compliance.status_changed') {
     const before = (event.before ?? {}) as { state?: ComplianceState | null };
     const after = (event.after ?? {}) as { person?: string | null; state?: ComplianceState | null };
-    const label = (state?: ComplianceState | null) => (state ? COMPLIANCE_STATE_LABELS[state] : 'tanpa status');
+    const label = (state?: ComplianceState | null) => (state ? COMPLIANCE_STATE_LABELS[state] : t('audit.detail.noStatus'));
     return [after.person, `${label(before.state)} → ${label(after.state)}`].filter(Boolean).join(' · ');
   }
   if (event.action.startsWith('requirement.')) {
     const after = (event.after ?? {}) as { position?: string; site?: string; credentialType?: string; effectiveDate?: string; active?: boolean };
-    return [after.position, after.site, after.credentialType, after.effectiveDate, after.active === false && 'nonaktif'].filter(Boolean).join(' · ');
+    return [after.position, after.site, after.credentialType, after.effectiveDate, after.active === false && t('audit.detail.inactive')].filter(Boolean).join(' · ');
   }
   if (event.action === 'person.created') {
     const after = (event.after ?? {}) as { workerId?: string; name?: string; organisation?: string };
@@ -224,13 +130,13 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'person.updated') {
     const before = (event.before ?? {}) as Record<string, unknown>;
     const after = (event.after ?? {}) as Record<string, unknown>;
-    const fields: Record<string, string> = { name: 'Nama', badgeNumber: 'Nomor badge', nik: 'NIK', photoId: 'Foto' };
+    const fields: Record<string, string> = { name: t('audit.detail.personFields.name'), badgeNumber: t('audit.detail.personFields.badgeNumber'), nik: t('audit.detail.personFields.nik'), photoId: t('audit.detail.personFields.photoId') };
     return Object.keys(after)
       .map((key) => {
         const label = fields[key] ?? key;
         // The NIK and the photo's id are not worth printing.
         if (key === 'name' || key === 'badgeNumber') return `${label}: ${before[key] ?? '–'} → ${after[key] ?? '–'}`;
-        return `${label} ${after[key] === null ? 'dihapus' : before[key] === null ? 'ditambahkan' : 'diganti'}`;
+        return t(after[key] === null ? 'audit.detail.fieldRemoved' : before[key] === null ? 'audit.detail.fieldAdded' : 'audit.detail.fieldReplaced', { field: label });
       })
       .join(' · ');
   }
@@ -240,7 +146,7 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   }
   if (event.action === 'export.workbook') {
     const after = (event.after ?? {}) as { counts?: Record<string, number>; workers?: number };
-    return `${after.workers ?? 0} pekerja · ${Object.entries(after.counts ?? {}).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(', ')}`;
+    return `${t('audit.detail.workers', { count: after.workers ?? 0 })} · ${Object.entries(after.counts ?? {}).map(([k, v]) => `${v} ${k.toLowerCase()}`).join(', ')}`;
   }
   if (event.action === 'export.person_pdf') {
     const after = (event.after ?? {}) as { workerId?: string };
@@ -248,18 +154,18 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   }
   if (event.action === 'import.matrix') {
     const after = (event.after ?? {}) as { file?: string; add?: number; change?: number; remove?: number; error?: number };
-    return `${after.file ?? 'berkas'} · ${after.add ?? 0} baru, ${after.change ?? 0} diubah, ${after.remove ?? 0} dinonaktifkan, ${after.error ?? 0} gagal`;
+    return t('audit.detail.importMatrix', { file: after.file ?? t('audit.detail.file'), add: after.add ?? 0, change: after.change ?? 0, remove: after.remove ?? 0, error: after.error ?? 0 });
   }
   if (event.action === 'import.persons' || event.action === 'import.credentials') {
     const after = (event.after ?? {}) as { file?: string; rows?: number; create?: number; update?: number; unchanged?: number; error?: number };
-    return `${after.file ?? 'berkas'} · ${after.rows ?? 0} baris: ${after.create ?? 0} baru, ${after.update ?? 0} diperbarui, ${after.unchanged ?? 0} tetap, ${after.error ?? 0} gagal`;
+    return t('audit.detail.importRows', { file: after.file ?? t('audit.detail.file'), rows: after.rows ?? 0, create: after.create ?? 0, update: after.update ?? 0, unchanged: after.unchanged ?? 0, error: after.error ?? 0 });
   }
   if (event.action === 'engagement.ended') {
     const after = (event.after ?? {}) as EngagementSnapshot & { revokedCredentials?: number; cardRevoked?: boolean };
     return [
       after.person,
-      `${after.revokedCredentials ?? 0} kredensial dicabut`,
-      after.cardRevoked ? 'kartu QR dinonaktifkan' : null,
+      t('audit.detail.revokedCredentials', { count: after.revokedCredentials ?? 0 }),
+      after.cardRevoked ? t('audit.detail.cardRevoked') : null,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -268,9 +174,9 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     const before = (event.before ?? {}) as EngagementSnapshot;
     const after = (event.after ?? {}) as EngagementSnapshot;
     const parts: string[] = [];
-    if (after.position !== undefined) parts.push(`Posisi ${before.position ?? '?'} → ${after.position}`);
-    if (after.startDate !== undefined) parts.push(`Mulai ${before.startDate ?? '?'} → ${after.startDate}`);
-    if ('endDate' in after) parts.push(`Selesai ${before.endDate ?? 'terbuka'} → ${after.endDate ?? 'terbuka'}`);
+    if (after.position !== undefined) parts.push(t('audit.detail.position', { from: before.position ?? '?', to: after.position }));
+    if (after.startDate !== undefined) parts.push(t('audit.detail.start', { from: before.startDate ?? '?', to: after.startDate }));
+    if ('endDate' in after) parts.push(t('audit.detail.end', { from: before.endDate ?? t('audit.detail.open'), to: after.endDate ?? t('audit.detail.open') }));
     return [after.person, ...parts].filter(Boolean).join(' · ');
   }
   if (
@@ -295,10 +201,10 @@ export function auditEventDetail(event: { action: string; before: unknown; after
       after.credentialType,
       event.action === 'credential.created' && after.expiryDate !== undefined
         ? after.expiryDate
-          ? `kedaluwarsa ${after.expiryDate}`
-          : 'tanpa kedaluwarsa'
+          ? t('audit.detail.expires', { date: after.expiryDate })
+          : t('audit.detail.noExpiry')
         : false,
-      after.reason && `alasan: ${after.reason}`,
+      after.reason && t('audit.detail.reason', { reason: after.reason }),
     ]
       .filter(Boolean)
       .join(' · ');
@@ -310,22 +216,22 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'credential_type.updated') {
     const before = (event.before ?? {}) as Record<string, unknown>;
     const after = (event.after ?? {}) as Record<string, unknown>;
-    const yesNo = (value: unknown) => (value ? 'ya' : 'tidak');
+    const yesNo = (value: unknown) => (value ? t('audit.detail.yes') : t('audit.detail.no'));
     const flags: Record<string, string> = {
-      needsVerification: 'Butuh verifikasi',
-      needsEndorsement: 'Butuh pengesahan',
-      employerBound: 'Terikat pemberi kerja',
+      needsVerification: t('audit.detail.flags.needsVerification'),
+      needsEndorsement: t('audit.detail.flags.needsEndorsement'),
+      employerBound: t('audit.detail.flags.employerBound'),
     };
     const parts: string[] = [];
     if (after['name'] !== undefined) parts.push(`${before['name'] ?? '?'} → ${after['name']}`);
     if (after['category'] !== undefined) {
-      parts.push(`Kategori ${categoryLabel(String(before['category']))} → ${categoryLabel(String(after['category']))}`);
+      parts.push(t('audit.detail.category', { from: categoryLabel(String(before['category'])), to: categoryLabel(String(after['category'])) }));
     }
-    if (after['issuer'] !== undefined) parts.push(`Penerbit ${before['issuer'] ?? '–'} → ${after['issuer'] ?? '–'}`);
+    if (after['issuer'] !== undefined) parts.push(t('audit.detail.issuer', { from: before['issuer'] ?? '–', to: after['issuer'] ?? '–' }));
     for (const [key, label] of Object.entries(flags)) {
-      if (after[key] !== undefined) parts.push(`${label}: ${yesNo(before[key])} → ${yesNo(after[key])}`);
+      if (after[key] !== undefined) parts.push(t('audit.detail.flagChange', { flag: label, from: yesNo(before[key]), to: yesNo(after[key]) }));
     }
-    if (after['active'] !== undefined) parts.push(after['active'] ? 'Diaktifkan lagi' : 'Dinonaktifkan');
+    if (after['active'] !== undefined) parts.push(after['active'] ? t('audit.detail.reactivated') : t('audit.detail.deactivated'));
     return parts.join(' · ');
   }
   if (event.action === 'validity_policy.created') {
@@ -337,9 +243,9 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     };
     return [
       after.credentialType,
-      after.version !== undefined && `versi ${after.version}`,
+      after.version !== undefined && t('audit.detail.policyVersion', { version: after.version }),
       after.durationMonths !== undefined && durationText(after.durationMonths),
-      after.effectiveDate && `berlaku ${after.effectiveDate}`,
+      after.effectiveDate && t('audit.detail.effective', { date: after.effectiveDate }),
     ]
       .filter(Boolean)
       .join(' · ');
@@ -357,9 +263,9 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     if (after.name !== undefined) parts.push(`${before.name ?? '?'} → ${after.name}`);
     if (after.timeZone !== undefined) {
       const label = (zone?: string) => (zone && (TIME_ZONE_LABELS[zone] ?? zone)) || '?';
-      parts.push(`Zona waktu ${label(before.timeZone)} → ${label(after.timeZone)}`);
+      parts.push(t('audit.detail.timeZone', { from: label(before.timeZone), to: label(after.timeZone) }));
     }
-    if (after.active !== undefined) parts.push(after.active ? 'Diaktifkan lagi' : 'Dinonaktifkan');
+    if (after.active !== undefined) parts.push(after.active ? t('audit.detail.reactivated') : t('audit.detail.deactivated'));
     return parts.join(' · ');
   }
   return '';

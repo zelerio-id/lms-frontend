@@ -2,6 +2,7 @@ import type { Messages } from '../types';
 import type { id } from '../id';
 import { actions } from './actions';
 import { assessments } from './assessments';
+import { audit } from './audit';
 import { auth } from './auth';
 import { cards } from './cards';
 import { classes } from './classes';
@@ -29,4 +30,4 @@ import { retention } from './retention';
 import { tenants } from './tenants';
 import { visitors } from './visitors';
 
-export const en: Messages<typeof id> = { actions, assessments, auth, cards, classes, common, compliance, credentials, courses, credentialTypes, dashboard, dispensations, errors, nav, persons, requirements, sops, status, ui, worker, evidence, imports, kiosks, masterData, organisations, retention, tenants, visitors };
+export const en: Messages<typeof id> = { actions, assessments, audit, auth, cards, classes, common, compliance, credentials, courses, credentialTypes, dashboard, dispensations, errors, nav, persons, requirements, sops, status, ui, worker, evidence, imports, kiosks, masterData, organisations, retention, tenants, visitors };
