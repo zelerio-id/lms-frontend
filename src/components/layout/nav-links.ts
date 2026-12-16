@@ -1,3 +1,4 @@
+import { CLASSES_ENABLED, KIOSKS_ENABLED, RETENTION_ENABLED, VISITORS_ENABLED } from '@/lib/features';
 import type { LinkProps } from '@tanstack/react-router';
 import {
   Archive,
@@ -116,11 +117,11 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), visitors(tenant.id), kiosks(tenant.id), sops(tenant.id), classes(tenant.id), assessments(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), retention(tenant.id)]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), ...(VISITORS_ENABLED ? [visitors(tenant.id)] : []), ...(KIOSKS_ENABLED ? [kiosks(tenant.id)] : []), sops(tenant.id), ...(CLASSES_ENABLED ? [classes(tenant.id)] : []), assessments(tenant.id), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), ...(RETENTION_ENABLED ? [retention(tenant.id)] : [])]
             : canViewOrganisations(user, tenant.id)
               ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id)]
               : hasRoleIn(user, tenant.id, ['INSTRUCTOR']) && !canViewPersons(user, tenant.id)
-                ? [classes(tenant.id)]
+                ? (CLASSES_ENABLED ? [classes(tenant.id)] : [])
                 : hasRoleIn(user, tenant.id, ['ASSESSOR']) && !canViewPersons(user, tenant.id)
                 ? [assessments(tenant.id)]
                 : canExportEvidence(user, tenant.id) && !canViewPersons(user, tenant.id)

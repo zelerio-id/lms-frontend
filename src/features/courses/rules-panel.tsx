@@ -1,3 +1,4 @@
+import { VISITORS_ENABLED } from '@/lib/features';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useCourses, useSetCourseRules, type CourseDetail } from '@/api/courses';
@@ -58,10 +59,12 @@ export function RulesPanel({ tenantId, course }: { tenantId: string; course: Cou
           {t('courses.admin.rules.addRule')}
         </Button>
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={briefing} onChange={(e) => setBriefing(e.target.checked)} />
-        {t('courses.admin.rules.briefing')}
-      </label>
+      {VISITORS_ENABLED && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={briefing} onChange={(e) => setBriefing(e.target.checked)} />
+          {t('courses.admin.rules.briefing')}
+        </label>
+      )}
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={selfEnrolment} onChange={(e) => setSelfEnrolment(e.target.checked)} />
         {t('courses.admin.rules.selfEnrol')}
