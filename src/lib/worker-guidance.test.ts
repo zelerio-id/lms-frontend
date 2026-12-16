@@ -9,6 +9,11 @@ describe('nextStep', () => {
     expect(nextStep('PENDING')).toContain('tidak perlu berbuat apa-apa');
     expect(nextStep('MISSING')).toContain('admin kontraktormu');
   });
+
+  it('points to the course when the worker has one to finish', () => {
+    for (const kind of ['MISSING', 'EXPIRED', 'EXPIRING'] as const) expect(nextStep(kind, true), kind).toContain('kursus di bawah');
+    expect(nextStep('PENDING', true)).toBe(nextStep('PENDING'));
+  });
 });
 
 describe('bannerText', () => {

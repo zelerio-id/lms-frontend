@@ -52,6 +52,11 @@ export const worker = {
       EXPIRING: 'Segera berakhir. Siapkan perpanjangannya dan serahkan ke admin kontraktormu.',
       DISPENSED: 'Kamu mendapat dispensasi sementara. Pastikan perpanjangannya selesai sebelum berakhir.',
     },
+    nextWithCourse: {
+      MISSING: 'Belum punya. Selesaikan kursus di bawah ini untuk mendapatkannya.',
+      EXPIRED: 'Sudah kedaluwarsa. Selesaikan kursus di bawah ini untuk memperpanjangnya.',
+      EXPIRING: 'Segera berakhir. Selesaikan kursus di bawah ini untuk memperpanjangnya.',
+    },
     banner: {
       COMPLIANT: { title: 'Kamu boleh bekerja', detail: 'Semua kredensial yang diwajibkan berlaku.' },
       EXPIRING: { title: 'Kamu boleh bekerja', detail: 'Ada kredensial yang segera berakhir. Urus perpanjangannya.' },

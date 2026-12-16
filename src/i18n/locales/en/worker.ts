@@ -54,6 +54,11 @@ export const worker: Messages<typeof idWorker> = {
       EXPIRING: 'Ending soon. Prepare the renewal and hand it to your contractor admin.',
       DISPENSED: 'You have a temporary dispensation. Make sure the renewal is done before it ends.',
     },
+    nextWithCourse: {
+      MISSING: 'You do not have this yet. Finish the course below to get it.',
+      EXPIRED: 'Already expired. Finish the course below to renew it.',
+      EXPIRING: 'Ending soon. Finish the course below to renew it.',
+    },
     banner: {
       COMPLIANT: { title: 'You may work', detail: 'All required credentials are valid.' },
       EXPIRING: { title: 'You may work', detail: 'A credential ends soon. Take care of the renewal.' },

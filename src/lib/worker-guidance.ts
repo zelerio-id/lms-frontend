@@ -2,7 +2,8 @@ import { t } from '@/i18n';
 import type { ComplianceState, ReasonKind } from './compliance';
 
 /** What a worker should do about one reason on their page. Kept plain: no jargon, one next step. */
-export function nextStep(kind: ReasonKind): string {
+export function nextStep(kind: ReasonKind, hasCourse = false): string {
+  if (hasCourse && (kind === 'MISSING' || kind === 'EXPIRED' || kind === 'EXPIRING')) return t(`worker.guidance.nextWithCourse.${kind}`);
   switch (kind) {
     case 'MISSING':
       return t('worker.guidance.next.MISSING');

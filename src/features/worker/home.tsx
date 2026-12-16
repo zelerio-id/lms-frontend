@@ -68,7 +68,7 @@ export function WorkerHome() {
               <ul className="grid gap-3">
                 {status.reasons.map((reason) => (
                   <li key={`${reason.credentialType.id}-${reason.kind}`}>
-                    <ItemCard icon={REASON_ICON[reason.kind]} tone={REASON_TONE[reason.kind]} title={reasonText(reason)} meta={nextStep(reason.kind)}>
+                    <ItemCard icon={REASON_ICON[reason.kind]} tone={REASON_TONE[reason.kind]} title={reasonText(reason)} meta={nextStep(reason.kind, Boolean(reason.course?.enrolmentId))}>
                       {reason.course &&
                         (reason.course.enrolmentId ? (
                           <Button size="lg" variant="secondary" className="h-14 w-full text-lg" onClick={() => openCourse(reason.course?.enrolmentId ?? '')}>

@@ -88,7 +88,8 @@ export function useCompleteLesson(enrolmentId: string) {
         `/worker/courses/${enrolmentId}/lessons/${lessonId}/complete`,
         { method: 'POST' },
       )).data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['worker', 'courses'] }),
+    // A finished course can issue a Credential, so the worker's status and Credentials change too.
+    onSuccess: () => client.invalidateQueries({ queryKey: ['worker'] }),
   });
 }
 
@@ -103,7 +104,8 @@ export function useSubmitAttempt(enrolmentId: string) {
   return useMutation({
     mutationFn: async ({ attemptId, answers }: { attemptId: string; answers: Record<string, string[]> }) =>
       (await workerApi<AttemptResult>(`/worker/courses/${enrolmentId}/quiz/attempts/${attemptId}/submit`, { method: 'POST', body: { answers } })).data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['worker', 'courses'] }),
+    // A finished course can issue a Credential, so the worker's status and Credentials change too.
+    onSuccess: () => client.invalidateQueries({ queryKey: ['worker'] }),
   });
 }
 
