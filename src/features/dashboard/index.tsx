@@ -6,6 +6,9 @@ import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { canViewOrganisations, canViewTenant, roleLabel, tenantsWhere } from '@/lib/access';
 import { ComplianceDashboard } from './compliance-dashboard';
+import { LearningStart } from './learning-start';
+import { COMPLIANCE_STAGE, stageOf } from '@/lib/feature-stage';
+import { useSession } from '@/lib/use-session';
 import { accessPeriodText } from '@/lib/audit-actions';
 import { api } from '@/lib/api';
 import type { User } from '@/lib/session';
@@ -13,6 +16,8 @@ import type { User } from '@/lib/session';
 /** Reads the profile from the API, which also proves the stored token works. */
 export function Dashboard() {
   const { t } = useTranslation();
+  // The session's copy, which a stage change updates at once.
+  const sessionUser = useSession()?.user;
   const me = useQuery({
     queryKey: ['me'],
     queryFn: async () => (await api<User>('/users/me')).data,
@@ -24,11 +29,15 @@ export function Dashboard() {
         <h1 className="text-xl font-semibold">{t('nav.pages.dashboard')}</h1>
       </Header>
       <Main>
-        <h2 className="sr-only">{t('dashboard.summary')}</h2>
+        <h2 className="sr-only">{t('nav.pages.dashboard')}</h2>
         <ErrorBox error={me.error} />
         {tenantsWhere(me.data, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']).map((tenant) => (
           <section key={tenant.id} className="mb-12">
-            <ComplianceDashboard tenantId={tenant.id} tenantName={tenant.name} />
+            {stageOf(sessionUser, tenant.id) >= COMPLIANCE_STAGE ? (
+              <ComplianceDashboard tenantId={tenant.id} tenantName={tenant.name} />
+            ) : (
+              canViewOrganisations(me.data, tenant.id) && <LearningStart tenantId={tenant.id} tenantName={tenant.name} />
+            )}
           </section>
         ))}
         {me.data && (

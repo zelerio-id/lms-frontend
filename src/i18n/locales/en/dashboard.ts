@@ -3,6 +3,19 @@ import type { dashboard as idDashboard } from '../id/dashboard';
 
 export const dashboard: Messages<typeof idDashboard> = {
   summary: 'Compliance summary',
+  start: {
+    title: 'Start online training',
+    progress: '{{done}} of {{total}} steps done',
+    done: 'Done',
+    completed: '{{completed}} of {{assigned}} assignments completed.',
+    steps: {
+      course: { title: 'Create and publish the first course', hint: 'For example a safety induction: material, then a quiz' },
+      certificate: { title: 'Choose its certificate', hint: 'On a credential type, pick the course that issues it. One course per certificate, as many certificates as you need' },
+      workers: { title: 'Add workers', hint: 'One by one or imported from Excel, then give them a PIN' },
+      assign: { title: 'Assign the course', hint: 'Pick the workers who must take it' },
+      results: { title: 'See who has passed', hint: 'Fills in once the first worker finishes a course' },
+    },
+  },
   filters: { site: 'Site', contractor: 'Contractor', position: 'Position', all: 'All' },
   columns: {
     spread: 'Distribution',

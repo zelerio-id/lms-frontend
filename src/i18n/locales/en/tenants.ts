@@ -15,6 +15,19 @@ export const tenants: Messages<typeof idTenants> = {
     slugRule: 'Slug of 3–40 characters: lower-case letters, digits and hyphens, not starting or ending with a hyphen.',
     created: 'Tenant {{name}} created.',
   },
+  stage: {
+    title: 'Feature stage',
+    hint: 'Open features in stages so the team is not overwhelmed. Only the menus change; no data is lost.',
+    current: 'In use',
+    open: 'Open up to here',
+    reduce: 'Simplify to here',
+    levels: {
+      '1': { name: '1. Online learning', includes: 'Courses, quizzes, automatic certificates, worker records' },
+      '2': { name: '2. Classroom learning', includes: 'Plus classes, practical assessments, SOPs' },
+      '3': { name: '3. Keep competencies valid', includes: 'Plus compliance status, matrix, verification, evidence export' },
+      '4': { name: '4. All features', includes: 'Plus QR cards at the gate, dispensations, visitors, kiosks' },
+    },
+  },
   detail: {
     pages: 'Tenant pages',
     sections: 'Overview sections',

@@ -1,7 +1,7 @@
 /** Labels and detail lines for the backend's audit actions. Action codes nest: `role.granted` is `actions.role.granted`. */
 export const audit = {
   actions: {
-    tenant: { created: 'Tenant dibuat' },
+    tenant: { created: 'Tenant dibuat', feature_stage_changed: 'Tahap fitur diubah' },
     role: { granted: 'Akses diberikan', revoked: 'Akses dicabut' },
     invitation: { sent: 'Undangan dikirim', accepted: 'Undangan diterima', cancelled: 'Undangan dibatalkan', resent: 'Undangan dikirim ulang' },
     user: { password_reset: 'Kata sandi diatur ulang' },

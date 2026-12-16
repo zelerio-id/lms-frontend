@@ -22,6 +22,7 @@ import { auditActionLabel, auditEventDetail } from '@/lib/audit-actions';
 import { useSession } from '@/lib/use-session';
 import { AccessSection } from './components/access-section';
 import { InvitationsSection } from './components/invitations-section';
+import { FeatureStageSection } from './components/feature-stage-section';
 import { intlLocale } from '@/i18n';
 import { useTranslation } from 'react-i18next';
 
@@ -50,7 +51,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
   const platformAdmin = isPlatformAdmin(user);
   const tenant = useTenant(tenantId);
   const [page, setPage] = useState(1);
-  const [tab, setTab] = useState<'access' | 'invitations' | 'history'>('access');
+  const [tab, setTab] = useState<'access' | 'invitations' | 'stage' | 'history'>('access');
   const events = useTenantAuditEvents(tenantId, page);
   const meta = events.data?.meta;
   const rows = events.data?.data ?? [];
@@ -111,6 +112,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           tabs={[
             { id: 'access', label: t('tenants.access.title') },
             { id: 'invitations', label: t('tenants.invitations.title') },
+            { id: 'stage', label: t('tenants.stage.title') },
             { id: 'history', label: t('tenants.detail.history') },
           ]}
         />
@@ -118,6 +120,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
         {tenant.data && tab === 'invitations' && (
           <InvitationsSection tenantId={tenantId} tenantName={tenant.data.name} canManage={invitableRoles(user, tenantId).length > 0} />
         )}
+        {tenant.data && tab === 'stage' && <FeatureStageSection tenant={tenant.data} />}
         {tab === 'history' && (
           <>
         <h3 className="mb-1 text-lg font-semibold">{t('tenants.detail.history')}</h3>

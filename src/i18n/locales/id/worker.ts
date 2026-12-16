@@ -26,6 +26,9 @@ export const worker = {
   },
   logout: 'Keluar',
   home: {
+    learnTitle: 'Waktunya belajar',
+    learnHint: 'Selesaikan kursus dari perusahaan Anda. Lulus, sertifikat masuk ke Kredensial.',
+    startLearning: 'Mulai belajar',
     id: 'ID {{workerId}}',
     nothingToDo: 'Tidak ada yang perlu diurus',
     toDo: 'Perlu diurus',

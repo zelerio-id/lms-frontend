@@ -3,7 +3,7 @@ import type { audit as idAudit } from '../id/audit';
 
 export const audit: Messages<typeof idAudit> = {
   actions: {
-    tenant: { created: 'Tenant created' },
+    tenant: { created: 'Tenant created', feature_stage_changed: 'Feature stage changed' },
     role: { granted: 'Access granted', revoked: 'Access revoked' },
     invitation: { sent: 'Invitation sent', accepted: 'Invitation accepted', cancelled: 'Invitation cancelled', resent: 'Invitation resent' },
     user: { password_reset: 'Password reset' },

@@ -1,11 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { setSessionFeatureStage } from '@/lib/session';
 
 export interface Tenant {
   id: string;
   name: string;
   slug: string;
   active: boolean;
+  featureStage: number;
   createdAt: string;
 }
 
@@ -61,6 +63,18 @@ export function useCreateTenant() {
     mutationFn: async (input: CreateTenantInput) =>
       (await api<Tenant>('/tenants', { method: 'POST', body: input })).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tenants'] }),
+  });
+}
+
+export function useSetFeatureStage(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (featureStage: number) =>
+      (await api<Tenant>(`/tenants/${id}/feature-stage`, { method: 'PATCH', body: { featureStage } })).data,
+    onSuccess: (tenant) => {
+      setSessionFeatureStage(id, tenant.featureStage);
+      return queryClient.invalidateQueries({ queryKey: ['tenants'] });
+    },
   });
 }
 

@@ -1,5 +1,18 @@
 export const dashboard = {
   summary: 'Ringkasan kepatuhan',
+  start: {
+    title: 'Mulai pelatihan online',
+    progress: '{{done}} dari {{total}} langkah selesai',
+    done: 'Selesai',
+    completed: '{{completed}} dari {{assigned}} penugasan sudah selesai dipelajari.',
+    steps: {
+      course: { title: 'Buat dan terbitkan kursus pertama', hint: 'Misalnya Induksi K3: materi, lalu kuis' },
+      certificate: { title: 'Tentukan sertifikatnya', hint: 'Di jenis kredensial, pilih kursus yang menerbitkannya. Satu kursus per sertifikat, boleh banyak sertifikat' },
+      workers: { title: 'Masukkan pekerja', hint: 'Satu per satu atau impor dari Excel, lalu beri PIN' },
+      assign: { title: 'Tugaskan kursus', hint: 'Pilih pekerja yang harus belajar' },
+      results: { title: 'Lihat siapa yang sudah lulus', hint: 'Terisi setelah pekerja pertama menyelesaikan kursus' },
+    },
+  },
   filters: { site: 'Site', contractor: 'Kontraktor', position: 'Posisi', all: 'Semua' },
   columns: {
     spread: 'Sebaran',

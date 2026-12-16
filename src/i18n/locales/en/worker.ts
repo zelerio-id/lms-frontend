@@ -28,6 +28,9 @@ export const worker: Messages<typeof idWorker> = {
   },
   logout: 'Sign out',
   home: {
+    learnTitle: 'Time to learn',
+    learnHint: 'Finish the courses from your company. Once you pass, the certificate appears under Credentials.',
+    startLearning: 'Start learning',
     id: 'ID {{workerId}}',
     nothingToDo: 'Nothing to take care of',
     toDo: 'To take care of',

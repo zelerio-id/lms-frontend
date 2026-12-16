@@ -16,6 +16,7 @@ import { WorkerSopList } from './sops';
 import { StatusBanner } from './status-banner';
 import { Chip, ItemCard, SectionHeading, type Tone } from './cards';
 import { useTranslation } from 'react-i18next';
+import { ALL_FEATURES, COMPLIANCE_STAGE } from '@/lib/feature-stage';
 
 /** "Halaman saya" (release 2, ticket 02): may I work, why not, my Credentials, and my QR. For a phone. */
 export function WorkerHome() {
@@ -29,6 +30,8 @@ export function WorkerHome() {
   if (home.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={home.error} />;
   const firstCourse = firstOpenCourse(data.statuses);
+  const stage = data.tenant.featureStage ?? ALL_FEATURES;
+  const compliance = stage >= COMPLIANCE_STAGE;
 
   const openCourse = (id: string) => {
     setCourse(id);
@@ -53,9 +56,19 @@ export function WorkerHome() {
         </div>
       </div>
 
-      <StatusBanner state={data.state} course={firstCourse} onOpenCourse={openCourse} />
+      {compliance ? (
+        <StatusBanner state={data.state} course={firstCourse} onOpenCourse={openCourse} />
+      ) : (
+        <section className="grid gap-4">
+          <SectionHeading icon={HardHat}>{t('worker.home.learnTitle')}</SectionHeading>
+          <p className="text-muted-foreground text-lg">{t('worker.home.learnHint')}</p>
+          <Button size="lg" className="h-16 text-xl" onClick={() => choose('courses')}>
+            {t('worker.home.startLearning')}
+          </Button>
+        </section>
+      )}
 
-      {data.statuses.map((status) => (
+      {compliance && data.statuses.map((status) => (
         <section key={status.engagementId} className="grid gap-4">
           <ItemCard icon={Pickaxe} title={status.position.name} meta={`${status.site.name} · ${status.organisation.name}`} />
           {status.reasons.length === 0 ? (
@@ -144,7 +157,7 @@ export function WorkerHome() {
       </section>
 
       )}
-      <BottomNav tab={tab} onChoose={choose} />
+      <BottomNav tab={tab} stage={stage} onChoose={choose} />
     </div>
   );
 }
@@ -161,21 +174,23 @@ const REASON_ICON: Record<ReasonKind, LucideIcon> = { MISSING: OctagonX, EXPIRED
 
 type TabId = 'home' | 'courses' | 'sops' | 'credentials' | 'qr';
 
-const TABS: { id: TabId; icon: LucideIcon }[] = [
+/** `from`: the first feature stage that shows the tab. */
+const TABS: { id: TabId; icon: LucideIcon; from?: number }[] = [
   { id: 'home', icon: Gauge },
   { id: 'courses', icon: HardHat },
-  { id: 'sops', icon: ClipboardCheck },
+  { id: 'sops', icon: ClipboardCheck, from: 2 },
   { id: 'credentials', icon: IdCard },
-  { id: 'qr', icon: QrCode },
+  { id: 'qr', icon: QrCode, from: 4 },
 ];
 
 /** Fixed to the bottom of the phone, where a thumb reaches. */
-function BottomNav({ tab, onChoose }: { tab: TabId; onChoose: (id: TabId) => void }) {
+function BottomNav({ tab, stage, onChoose }: { tab: TabId; stage: number; onChoose: (id: TabId) => void }) {
   const { t } = useTranslation();
+  const tabs = TABS.filter((item) => (item.from ?? 1) <= stage);
   return (
     <nav aria-label={t('worker.menu')} className="bg-background border-border fixed inset-x-0 bottom-0 z-40 border-t pb-[max(0.25rem,env(safe-area-inset-bottom))]">
-      <ul className="mx-auto grid max-w-md grid-cols-5">
-        {TABS.map(({ id, icon: Icon }) => (
+      <ul className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        {tabs.map(({ id, icon: Icon }) => (
           <li key={id}>
             <button
               type="button"

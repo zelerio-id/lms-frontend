@@ -27,6 +27,7 @@ import {
 import type { ElementType } from 'react';
 import { canExportEvidence, canViewOrganisations, canViewPersons, canViewTenant, hasRole, hasRoleIn, isPlatformAdmin, tenantsWhere } from '@/lib/access';
 import { t } from '@/i18n';
+import { pageInStage, stageOf } from '@/lib/feature-stage';
 import type { User } from '@/lib/session';
 import { sidebarData } from './data/sidebar-data';
 import type { NavGroup, NavItem } from './types';
@@ -130,7 +131,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
                 : [actions(tenant.id), persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), gaps(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
           // An approver endorses; the entry sits beside the workers.
           ...(hasRoleIn(user, tenant.id, ['APPROVER']) ? [endorsement(tenant.id)] : []),
-        ],
+        ].filter((item) => pageInStage(String(item.url), stageOf(user, tenant.id))),
       })),
     },
   ];

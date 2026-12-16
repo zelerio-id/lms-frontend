@@ -13,6 +13,19 @@ export const tenants = {
     slugRule: 'Slug 3–40 karakter: huruf kecil, angka, dan tanda hubung, tidak diawali atau diakhiri tanda hubung.',
     created: 'Tenant {{name}} dibuat.',
   },
+  stage: {
+    title: 'Tahap fitur',
+    hint: 'Buka fitur bertahap supaya tim tidak kewalahan. Yang berubah hanya menu yang tampil, data tidak ada yang hilang.',
+    current: 'Sedang dipakai',
+    open: 'Buka sampai sini',
+    reduce: 'Sederhanakan ke sini',
+    levels: {
+      '1': { name: '1. Belajar online', includes: 'Kursus, kuis, sertifikat otomatis, data pekerja' },
+      '2': { name: '2. Belajar tatap muka', includes: 'Ditambah kelas, asesmen praktik, SOP' },
+      '3': { name: '3. Jaga kompetensi', includes: 'Ditambah status kepatuhan, matriks, verifikasi, ekspor bukti' },
+      '4': { name: '4. Semua fitur', includes: 'Ditambah kartu QR di gate, dispensasi, tamu, kiosk' },
+    },
+  },
   detail: {
     pages: 'Halaman tenant',
     sections: 'Bagian ringkasan',

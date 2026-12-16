@@ -7,7 +7,8 @@ type Named = { id: string; name: string };
 
 export interface WorkerHome {
   person: { id: string; workerId: string; name: string; organisation: Named };
-  tenant: { id: string; name: string; slug: string };
+  /** `featureStage` is absent from a backend older than the field. */
+  tenant: { id: string; name: string; slug: string; featureStage?: number };
   state: ComplianceState | null;
   statuses: {
     engagementId: string;

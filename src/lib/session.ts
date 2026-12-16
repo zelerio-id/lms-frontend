@@ -17,7 +17,8 @@ export interface UserRole {
   role: Role;
   scopeType: ScopeType;
   /** Null at PLATFORM scope. */
-  tenant: { id: string; name: string; slug: string } | null;
+  /** `featureStage` is absent in sessions stored before it existed. */
+  tenant: { id: string; name: string; slug: string; featureStage?: number } | null;
   scopeId: string | null;
   /** At ORGANISATION scope, the Organisation scopeId names. Absent in sessions stored before it existed. */
   organisation?: { id: string; name: string } | null;
@@ -107,6 +108,17 @@ export function saveSession(payload: SessionPayload): Session {
   write(JSON.stringify(session));
   listeners.forEach((listener) => listener());
   return session;
+}
+
+/** Replaces the signed-in User's copy of one Tenant's stage, so the menus follow a change at once. */
+export function setSessionFeatureStage(tenantId: string, featureStage: number): void {
+  const session = loadSession();
+  if (!session) return;
+  const roles = session.user.roles.map((grant) =>
+    grant.tenant?.id === tenantId ? { ...grant, tenant: { ...grant.tenant, featureStage } } : grant,
+  );
+  write(JSON.stringify({ ...session, user: { ...session.user, roles } }));
+  listeners.forEach((listener) => listener());
 }
 
 export function clearSession(): void {

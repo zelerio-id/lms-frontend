@@ -78,7 +78,7 @@ export function canManageAllOrganisations(user: User | undefined, tenantId: stri
 
 /** The Tenants where the user holds one of `roles`, once each, in grant order. */
 export function tenantsWhere(user: User | undefined, roles: readonly Role[]) {
-  const seen = new Map<string, { id: string; name: string; slug: string }>();
+  const seen = new Map<string, { id: string; name: string; slug: string; featureStage?: number }>();
   for (const grant of user?.roles ?? []) {
     if (grant.tenant && roles.includes(grant.role)) seen.set(grant.tenant.id, grant.tenant);
   }
