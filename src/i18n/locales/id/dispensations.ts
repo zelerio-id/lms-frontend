@@ -5,6 +5,8 @@ export const dispensations = {
   statuses: { PENDING: 'Menunggu persetujuan', APPROVED: 'Disetujui', REJECTED: 'Ditolak', WITHDRAWN: 'Dicabut', EXPIRED: 'Berakhir', inForce: 'Berlaku', notStarted: 'Disetujui, belum mulai' },
   columns: { rule: 'Aturan', reason: 'Alasan', actions: 'Aksi' },
   none: 'Tidak ada dispensasi.',
+  nonePending: 'Tidak ada yang menunggu persetujuan.',
+  noneWithStatus: 'Tidak ada dispensasi dengan status {{status}}.',
   requestedBy: 'Diajukan {{name}}',
   rejected: 'Ditolak: {{reason}}',
   revoked: 'Dicabut: {{reason}}',
@@ -26,7 +28,7 @@ export const dispensations = {
   },
   request: {
     title: 'Ajukan dispensasi',
-    hint: 'Selama berlaku, pekerja tampil kuning (Dispensasi) dan bukan hijau. Penyetuju yang memutuskan.',
+    hint: 'Selama berlaku, pekerja tampil oranye (Dispensasi) dan bukan hijau. Penyetuju yang memutuskan.',
     reason: 'Alasan',
     reasonPlaceholder: 'Mis. sertifikat sedang diperpanjang',
     start: 'Mulai',

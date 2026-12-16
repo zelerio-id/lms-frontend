@@ -7,6 +7,7 @@ import { useCredentialList, useEndorseCredential } from '@/api/credentials';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
+import { TenantBackLink } from '@/components/tenant-back-link';
 import { Pager } from '@/components/pager';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -30,6 +31,7 @@ export function CredentialEndorsement({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.endorsement')}</h1>
       </Header>
       <Main>
+        <TenantBackLink tenantId={tenantId} />
         <Link
           to="/tenants/$tenantId/persons"
           params={{ tenantId }}

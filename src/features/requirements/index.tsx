@@ -156,7 +156,7 @@ export function CompetencyMatrix({ tenantId }: { tenantId: string }) {
         </>
         )}
       </Main>
-      <RequirementDialog tenantId={tenantId} open={creating} onClose={() => setCreating(false)} />
+      {canManage && <RequirementDialog tenantId={tenantId} open={creating} onClose={() => setCreating(false)} />}
     </>
   );
 }

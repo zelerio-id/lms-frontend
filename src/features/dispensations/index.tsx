@@ -12,6 +12,7 @@ import {
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
+import { TenantBackLink } from '@/components/tenant-back-link';
 import { Pager } from '@/components/pager';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,7 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.dispensations')}</h1>
       </Header>
       <Main>
+        <TenantBackLink tenantId={tenantId} />
         <div className="mb-6">
           <p className="text-muted-foreground">
             {t('dispensations.description')}
@@ -71,7 +73,7 @@ export function DispensationList({ tenantId }: { tenantId: string }) {
         {list.isPending ? (
           <Skeleton className="h-64 w-full" />
         ) : rows.length === 0 ? (
-          !list.error && <p className="text-muted-foreground border-2 p-4">{t('dispensations.none')}</p>
+          !list.error && <p className="text-muted-foreground border-2 p-4">{status === undefined ? t('dispensations.none') : status === 'PENDING' ? t('dispensations.nonePending') : t('dispensations.noneWithStatus', { status: DISPENSATION_STATUS_LABELS[status] })}</p>
         ) : (
           <ul className="grid gap-4 xl:grid-cols-2">
             {rows.map((row) => {

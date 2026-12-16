@@ -9,6 +9,8 @@ export const dispensations: Messages<typeof idDispensations> = {
   statuses: { PENDING: 'Awaiting approval', APPROVED: 'Approved', REJECTED: 'Rejected', WITHDRAWN: 'Revoked', EXPIRED: 'Ended', inForce: 'In force', notStarted: 'Approved, not started' },
   columns: { rule: 'Rule', reason: 'Reason', actions: 'Actions' },
   none: 'No dispensations.',
+  nonePending: 'Nothing is waiting for approval.',
+  noneWithStatus: 'No dispensations with status {{status}}.',
   requestedBy: 'Requested by {{name}}',
   rejected: 'Rejected: {{reason}}',
   revoked: 'Revoked: {{reason}}',
@@ -30,7 +32,7 @@ export const dispensations: Messages<typeof idDispensations> = {
   },
   request: {
     title: 'Request a dispensation',
-    hint: 'While in force, the worker shows yellow (Dispensation) instead of green. An approver decides.',
+    hint: 'While in force, the worker shows orange (Dispensation) instead of green. An approver decides.',
     reason: 'Reason',
     reasonPlaceholder: 'E.g. the certificate is being renewed',
     start: 'Start',

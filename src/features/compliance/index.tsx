@@ -8,6 +8,7 @@ import { useComplianceJobs, useExpiryRuns, useComplianceList, useComplianceSumma
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
+import { TenantBackLink } from '@/components/tenant-back-link';
 import { Pager } from '@/components/pager';
 import { Button } from '@/components/ui/button';
 import { StateBar, StateHeadline } from '@/components/state-bar';
@@ -61,6 +62,7 @@ export function ComplianceList({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.compliance')}</h1>
       </Header>
       <Main>
+        <TenantBackLink tenantId={tenantId} />
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-muted-foreground">{t('status.description')}</p>

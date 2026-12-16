@@ -5,6 +5,7 @@ import { useGapLines, useGapSummary, type GapGroupRow } from '@/api/requirements
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
+import { TenantBackLink } from '@/components/tenant-back-link';
 import { Pager } from '@/components/pager';
 import { SectionTitle } from '@/components/data-parts';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ export function GapReport({ tenantId }: { tenantId: string }) {
         <h1 className="text-xl font-semibold">{t('nav.pages.gaps')}</h1>
       </Header>
       <Main>
+        <TenantBackLink tenantId={tenantId} />
         <div className="mb-6">
           <p className="text-muted-foreground">
             {t('requirements.gap.description')}
