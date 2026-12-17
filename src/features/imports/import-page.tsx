@@ -19,13 +19,27 @@ const OUTCOME_VARIANTS: Record<ImportOutcome, 'default' | 'secondary' | 'outline
 };
 const SHOWN = 200;
 
-/** The column of the file that holds each kind's second field: the template's own (Indonesian) header. */
-const SECOND_HEADERS: Record<ImportKind, string> = { persons: 'Nama', credentials: 'Jenis kredensial' };
+/** The two columns of the file shown for each row, by the template's own (Indonesian) header. */
+const SHOWN_HEADERS: Record<ImportKind, [string, string]> = {
+  persons: ['Nomor induk', 'Nama'],
+  credentials: ['Nomor induk', 'Jenis kredensial'],
+  competencies: ['Kode', 'Nama'],
+  'course-competencies': ['Kode kompetensi', 'Kursus'],
+  'training-history': ['ID pekerja', 'Nama training'],
+};
+/** Where "back" leads: the list the imported rows end up in. */
+const LISTS = {
+  persons: { to: '/tenants/$tenantId/persons', label: 'nav.pages.persons' },
+  credentials: { to: '/tenants/$tenantId/persons', label: 'nav.pages.persons' },
+  competencies: { to: '/tenants/$tenantId/competencies', label: 'nav.pages.competencies' },
+  'course-competencies': { to: '/tenants/$tenantId/courses', label: 'nav.pages.courses' },
+  'training-history': { to: '/tenants/$tenantId/persons', label: 'nav.pages.persons' },
+} as const;
 
-/** Import of workers and placements from the fixed template (PRD R13): check first, then import. */
+/** A spreadsheet import (workers, credentials or competencies): check first, then import. */
 export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportKind }) {
   const { t } = useTranslation();
-  const secondHeader = SECOND_HEADERS[kind];
+  const [firstHeader, secondHeader] = SHOWN_HEADERS[kind];
   const [file, setFile] = useState<File | undefined>();
   const [result, setResult] = useState<PersonsImportResult | undefined>();
   const input = useRef<HTMLInputElement>(null);
@@ -44,8 +58,8 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
         <h1 className="text-xl font-semibold">{t(`imports.${kind}.title`)}</h1>
       </Header>
       <Main>
-        <Link to="/tenants/$tenantId/persons" params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">
-          ← {t('nav.pages.persons')}
+        <Link to={LISTS[kind].to} params={{ tenantId }} className="text-muted-foreground hover:text-foreground mb-4 inline-block text-sm">
+          ← {t(LISTS[kind].label)}
         </Link>
         <p className="text-muted-foreground mb-6">{t(`imports.${kind}.intro`)}</p>
 
@@ -116,7 +130,7 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-16">{t('imports.columns.line')}</TableHead>
-                    <TableHead>{t('imports.columns.memberNumber')}</TableHead>
+                    <TableHead>{t(`imports.${kind}.firstLabel`)}</TableHead>
                     <TableHead>{t(`imports.${kind}.secondLabel`)}</TableHead>
                     <TableHead>{t('imports.columns.result')}</TableHead>
                     <TableHead>{t('imports.columns.note')}</TableHead>
@@ -124,9 +138,12 @@ export function ImportPage({ tenantId, kind }: { tenantId: string; kind: ImportK
                 </TableHeader>
                 <TableBody>
                   {result.rows.slice(0, SHOWN).map((row) => (
-                    <TableRow key={row.line}>
-                      <TableCell>{row.line}</TableCell>
-                      <TableCell className="font-mono text-sm">{row.cells['Nomor induk']}</TableCell>
+                    <TableRow key={`${row.cells.Tab ?? ''}:${row.line}`}>
+                      <TableCell>
+                        {row.line}
+                        {row.cells.Tab && <span className="text-muted-foreground block text-sm">{row.cells.Tab}</span>}
+                      </TableCell>
+                      <TableCell className="font-mono text-sm">{row.cells[firstHeader]}</TableCell>
                       <TableCell className="whitespace-normal">{row.cells[secondHeader]}</TableCell>
                       <TableCell>
                         <Badge variant={OUTCOME_VARIANTS[row.outcome]}>{t(`imports.outcome.${row.outcome}`)}</Badge>

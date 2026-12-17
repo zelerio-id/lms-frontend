@@ -1,3 +1,4 @@
+import { CREDENTIALS_ENABLED, COMPETENCIES_ENABLED } from '@/lib/features';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Plus, Search, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -13,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { usePersonPhotoUrls } from '@/api/attachments';
 import { PersonAvatar } from '@/components/person-avatar';
-import { isPlatformAdmin, canManagePersons } from '@/lib/access';
+import { canViewTenant, isPlatformAdmin, canManagePersons } from '@/lib/access';
 import { useSession } from '@/lib/use-session';
 import { PersonDialog } from './components/person-dialog';
 import { useTranslation } from 'react-i18next';
@@ -76,12 +77,20 @@ export function Persons({ tenantId }: { tenantId: string }) {
                   {t('persons.list.importPersons')}
                 </Link>
               </Button>
-              <Button size="sm" variant="outline" asChild>
+              {CREDENTIALS_ENABLED && (<Button size="sm" variant="outline" asChild>
                 <Link to="/tenants/$tenantId/credentials-import" params={{ tenantId }}>
                   <Upload />
                   {t('persons.list.importCredentials')}
                 </Link>
-              </Button>
+              </Button>)}
+              {COMPETENCIES_ENABLED && canViewTenant(user, tenantId) && (
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/tenants/$tenantId/training-history-import" params={{ tenantId }}>
+                    <Upload />
+                    {t('persons.list.importTrainingHistory')}
+                  </Link>
+                </Button>
+              )}
               <Button size="sm" onClick={() => setCreating(true)}>
                 <Plus />
                 {t('persons.list.register')}

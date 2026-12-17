@@ -1,3 +1,4 @@
+import { CREDENTIALS_ENABLED } from '@/lib/features';
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { ComplianceList } from '@/features/compliance';
 import { canViewPersons } from '@/lib/access';
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/_authenticated/tenants/$tenantId_/complia
   }),
   beforeLoad: ({ params }) => {
     if (!isUuid(params.tenantId)) throw notFound();
+    if (!CREDENTIALS_ENABLED) throw redirect({ to: '/' });
     if (!canViewPersons(loadSession()?.user, params.tenantId)) throw redirect({ to: '/' });
   },
   component: function ComplianceRoute() {

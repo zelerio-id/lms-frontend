@@ -25,6 +25,22 @@ export interface CourseVersion {
   createdAt: string;
   lessons: Lesson[];
   quiz: Quiz | null;
+  /** Asked before the lessons; null without one. */
+  preQuiz: Quiz | null;
+  competencies: CourseCompetency[];
+}
+
+/** A Competency the course version teaches. `level` overrides `competencyLevel` in this course. */
+export interface CourseCompetency {
+  competencyId: string;
+  code: string;
+  name: string;
+  group: string;
+  active: boolean;
+  competencyLevel: string | null;
+  level: string | null;
+  units: string[];
+  targetGrades: string[];
 }
 
 export type QuestionKind = 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE';
@@ -34,7 +50,7 @@ export interface QuizQuestion {
   position: number;
   kind: QuestionKind;
   text: string;
-  options: { id: string; text: string; correct: boolean }[];
+  options: { id: string; text: string; correct: boolean; imageId: string | null; imageUrl: string | null }[];
 }
 
 export interface Quiz {
@@ -51,10 +67,12 @@ export interface Quiz {
 
 export type QuizSettings = Omit<Quiz, 'id' | 'questions'>;
 
+export type QuizKind = 'PRE' | 'POST';
+
 export interface QuestionInput {
   kind: QuestionKind;
   text: string;
-  options?: { text: string; correct: boolean }[];
+  options?: { text: string; imageId?: string | null; correct: boolean }[];
   answer?: boolean;
 }
 
@@ -75,7 +93,9 @@ export interface CourseSummary {
   published: { id: string; version: number } | null;
   /** The Credential type finishing it earns, or null. */
   earns: { id: string; name: string } | null;
+  code: string | null;
   lessonCount: number;
+  competencyCount: number;
   enrolments: number;
   completed: number;
   createdAt: string;
@@ -84,6 +104,10 @@ export interface CourseSummary {
 export interface CourseDetail {
   id: string;
   active: boolean;
+  code: string | null;
+  hours: number | null;
+  category: string | null;
+  track: string | null;
   visitorBriefing: boolean;
   selfEnrolment: boolean;
   /** The day everyone on the course should have finished by. */
@@ -115,6 +139,11 @@ export interface EnrolmentRow {
   lessonsDone: number;
   lessonsTotal: number;
   completedOn: string | null;
+  preScore: number | null;
+  /** The best submitted post-test. */
+  postScore: number | null;
+  /** `(post - pre) / pre` in percent; null without both scores or with a pre-test of 0. */
+  effectiveness: number | null;
 }
 
 export interface LessonInput {
@@ -186,6 +215,24 @@ export function useSetCourseDueOn(tenantId: string, courseId: string) {
 export function useSetCourseCover(tenantId: string, courseId: string) {
   return useChange(tenantId, async (coverId: string | null) =>
     (await api<CourseDetail>(`${base(tenantId)}/${courseId}`, { method: 'PATCH', body: { coverId } })).data,
+  );
+}
+
+export function useSetCourseInfo(tenantId: string, courseId: string) {
+  return useChange(tenantId, async (input: Pick<CourseDetail, 'code' | 'hours' | 'category' | 'track'>) =>
+    (await api<CourseDetail>(`${base(tenantId)}/${courseId}`, { method: 'PATCH', body: input })).data,
+  );
+}
+
+export function useSaveCourseCompetency(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async ({ competencyId, add, ...input }: { competencyId: string; add: boolean; units: string[]; targetGrades: string[]; level: string | null }) =>
+    (await api<CourseVersion>(`${base(tenantId)}/${courseId}/versions/${versionId}/competencies/${competencyId}`, { method: add ? 'POST' : 'PATCH', body: input })).data,
+  );
+}
+
+export function useRemoveCourseCompetency(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async (competencyId: string) =>
+    (await api<CourseVersion>(`${base(tenantId)}/${courseId}/versions/${versionId}/competencies/${competencyId}`, { method: 'DELETE' })).data,
   );
 }
 
@@ -276,7 +323,19 @@ export function useUploadLessonFile(tenantId: string) {
   });
 }
 
-const quizBase = (tenantId: string, courseId: string, versionId: string) => `${base(tenantId)}/${courseId}/versions/${versionId}/quiz`;
+const quizBase = (tenantId: string, courseId: string, versionId: string, kind: QuizKind = 'POST') =>
+  `${base(tenantId)}/${courseId}/versions/${versionId}/${kind === 'PRE' ? 'pre-quiz' : 'quiz'}`;
+
+export function useSetPreQuiz(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async (title: string) =>
+    (await api<CourseVersion>(quizBase(tenantId, courseId, versionId, 'PRE'), { method: 'POST', body: { title } })).data,
+  );
+}
+
+/** Fills an empty pre-test (made if needed) with the post-test's questions. */
+export function useCopyPreQuiz(tenantId: string, courseId: string, versionId: string) {
+  return useChange(tenantId, async () => (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId, 'PRE')}/copy`, { method: 'POST' })).data);
+}
 
 export function useSetQuiz(tenantId: string, courseId: string, versionId: string) {
   return useChange(tenantId, async (input: QuizSettings) =>
@@ -284,25 +343,25 @@ export function useSetQuiz(tenantId: string, courseId: string, versionId: string
   );
 }
 
-export function useRemoveQuiz(tenantId: string, courseId: string, versionId: string) {
-  return useChange(tenantId, async () => (await api<CourseVersion>(quizBase(tenantId, courseId, versionId), { method: 'DELETE' })).data);
+export function useRemoveQuiz(tenantId: string, courseId: string, versionId: string, kind: QuizKind = 'POST') {
+  return useChange(tenantId, async () => (await api<CourseVersion>(quizBase(tenantId, courseId, versionId, kind), { method: 'DELETE' })).data);
 }
 
-export function useAddQuestion(tenantId: string, courseId: string, versionId: string) {
+export function useAddQuestion(tenantId: string, courseId: string, versionId: string, kind: QuizKind = 'POST') {
   return useChange(tenantId, async (input: QuestionInput) =>
-    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId)}/questions`, { method: 'POST', body: input })).data,
+    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId, kind)}/questions`, { method: 'POST', body: input })).data,
   );
 }
 
-export function useUpdateQuestion(tenantId: string, courseId: string, versionId: string) {
+export function useUpdateQuestion(tenantId: string, courseId: string, versionId: string, kind: QuizKind = 'POST') {
   return useChange(tenantId, async ({ questionId, ...input }: QuestionInput & { questionId: string }) =>
-    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId)}/questions/${questionId}`, { method: 'PATCH', body: input })).data,
+    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId, kind)}/questions/${questionId}`, { method: 'PATCH', body: input })).data,
   );
 }
 
-export function useRemoveQuestion(tenantId: string, courseId: string, versionId: string) {
+export function useRemoveQuestion(tenantId: string, courseId: string, versionId: string, kind: QuizKind = 'POST') {
   return useChange(tenantId, async (questionId: string) =>
-    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId)}/questions/${questionId}`, { method: 'DELETE' })).data,
+    (await api<CourseVersion>(`${quizBase(tenantId, courseId, versionId, kind)}/questions/${questionId}`, { method: 'DELETE' })).data,
   );
 }
 

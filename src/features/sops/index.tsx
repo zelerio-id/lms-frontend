@@ -1,3 +1,4 @@
+import { CREDENTIALS_ENABLED } from '@/lib/features';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import type { Attachment } from '@/api/attachments';
@@ -99,7 +100,7 @@ function SopPanel({ tenantId, sop }: { tenantId: string; sop: SopSummary }) {
       <p className="text-muted-foreground mt-1 text-sm">
         {[`v${sop.version}`, [sop.site?.name, sop.position?.name, sop.organisation?.name].filter(Boolean).join(' · ') || t('sops.allWorkers')].join(' · ')}
       </p>
-      {sop.earns && <p className="text-muted-foreground text-sm">{t('sops.earns', { name: sop.earns.name })}</p>}
+      {CREDENTIALS_ENABLED && sop.earns && <p className="text-muted-foreground text-sm">{t('sops.earns', { name: sop.earns.name })}</p>}
       <p className="mt-3">
         {t('sops.columns.due')}: <Deadline date={sop.dueDate} />
       </p>
@@ -190,7 +191,7 @@ function NewSop({ tenantId, onCreated }: { tenantId: string; onCreated: (id: str
         <Label htmlFor="sop-org">{t('sops.organisation')}</Label>
         <ChoiceSelect id="sop-org" value={form.organisationId} onChange={(organisationId) => setForm({ ...form, organisationId })} emptyLabel={t('sops.allOrganisations')} options={(organisations.data ?? []).filter((o) => o.active).map((o) => ({ value: o.id, label: o.name }))} />
       </div>
-      <div className="grid gap-1">
+      <div className={CREDENTIALS_ENABLED ? 'grid gap-1' : 'hidden'}>
         <Label htmlFor="sop-earns">{t('sops.earnsOptional')}</Label>
         <ChoiceSelect id="sop-earns" value={form.earns} onChange={(earns) => setForm({ ...form, earns })} emptyLabel={t('sops.none2')} options={(types.data ?? []).filter((type) => type.active && !type.earnedByCourse && !type.earnedBySop).map((type) => ({ value: type.id, label: type.name }))} />
       </div>

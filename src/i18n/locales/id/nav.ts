@@ -22,7 +22,7 @@ export const nav = {
     compliance: 'Kepatuhan',
     dispensations: 'Dispensasi',
     evidence: 'Ekspor bukti audit',
-    courses: 'Kursus',
+    courses: 'Training',
     visitors: 'Tamu',
     kiosks: 'Kiosk',
     sops: 'SOP',
@@ -35,6 +35,7 @@ export const nav = {
     sites: 'Site dan area',
     positions: 'Posisi',
     unitClasses: 'Kelas unit',
+    competencies: 'Kompetensi',
     tenants: 'Tenant',
   },
 };

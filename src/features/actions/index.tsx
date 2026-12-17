@@ -1,3 +1,4 @@
+import { CREDENTIALS_ENABLED } from '@/lib/features';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { TabBar } from '@/components/tab-bar';
@@ -14,8 +15,9 @@ import { formatDay } from '@/lib/credentials';
 import { Trans, useTranslation } from 'react-i18next';
 
 /** Most urgent first. */
-const ACTION_TABS = ['expired', 'expiring', 'pending', 'courses', 'sops', 'dispensations'] as const;
-type ActionTab = (typeof ACTION_TABS)[number];
+const ALL_TABS = ['expired', 'expiring', 'pending', 'courses', 'sops', 'dispensations'] as const;
+type ActionTab = (typeof ALL_TABS)[number];
+const ACTION_TABS: readonly ActionTab[] = CREDENTIALS_ENABLED ? ALL_TABS : ['courses', 'sops'];
 
 function PersonLink({ tenantId, person }: { tenantId: string; person: ActionCredential['person'] }) {
   return (
@@ -96,9 +98,9 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
   const data = actions.data;
   const [picked, setPicked] = useState<ActionTab>();
   // Until the user picks one, open on the most urgent list that has anything in it.
-  const tab = picked ?? (data && ACTION_TABS.find((id) => data[id].total > 0)) ?? 'expired';
-  const waiting = data ? [data.pending.total > 0 && t('actions.headline.waitingCredentials', { count: data.pending.total }), data.dispensations.total > 0 && t('actions.headline.waitingDispensations', { count: data.dispensations.total }), data.courses.total > 0 && t('actions.headline.waitingCourses', { count: data.courses.total }), data.sops.total > 0 && t('actions.headline.waitingSops', { count: data.sops.total })].filter(Boolean) : [];
-  const empty = data && data.expiring.total + data.expired.total + data.pending.total + data.dispensations.total + data.sops.total + data.courses.total === 0;
+  const tab = picked ?? (data && ACTION_TABS.find((id) => data[id].total > 0)) ?? ACTION_TABS[0]!;
+  const waiting = data ? [CREDENTIALS_ENABLED && data.pending.total > 0 && t('actions.headline.waitingCredentials', { count: data.pending.total }), CREDENTIALS_ENABLED && data.dispensations.total > 0 && t('actions.headline.waitingDispensations', { count: data.dispensations.total }), data.courses.total > 0 && t('actions.headline.waitingCourses', { count: data.courses.total }), data.sops.total > 0 && t('actions.headline.waitingSops', { count: data.sops.total })].filter(Boolean) : [];
+  const empty = data && ACTION_TABS.every((id) => data[id].total === 0);
 
   return (
     <>
@@ -108,7 +110,7 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
       <Main>
         <div className="mb-6">
           <p className="text-muted-foreground">
-            {t('actions.description')}
+            {t(CREDENTIALS_ENABLED ? 'actions.description' : 'actions.descriptionTraining')}
           </p>
         </div>
         <ErrorBox error={actions.error} />
@@ -118,7 +120,9 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
           <>
             <div className="mb-8">
               <p className="text-[1.75rem] leading-tight font-semibold">
-                {data.expired.total > 0 ? (
+                {!CREDENTIALS_ENABLED ? (
+                  t('actions.headline.training', { count: data.courses.total + data.sops.total })
+                ) : data.expired.total > 0 ? (
                   <>
                     <Trans i18nKey="actions.headline.expired" values={{ count: data.expired.total }} components={{ red: <span className="text-destructive" /> }} />
                     {data.expiring.total > 0 ? t('actions.headline.withExpiring', { count: data.expiring.total }) : t('actions.headline.end')}
@@ -272,7 +276,7 @@ export function ActionsPage({ tenantId }: { tenantId: string }) {
               </p>
             </Section>
             )}
-            {data.byOrganisation && data.byOrganisation.length > 0 && (
+            {CREDENTIALS_ENABLED && data.byOrganisation && data.byOrganisation.length > 0 && (
               <section className="bg-card mb-6 border-2 p-4">
                 <SectionTitle title={t('actions.sections.byContractor')} />
                 <Table>

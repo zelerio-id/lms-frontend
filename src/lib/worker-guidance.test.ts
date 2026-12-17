@@ -11,7 +11,7 @@ describe('nextStep', () => {
   });
 
   it('points to the course when the worker has one to finish', () => {
-    for (const kind of ['MISSING', 'EXPIRED', 'EXPIRING'] as const) expect(nextStep(kind, true), kind).toContain('kursus di bawah');
+    for (const kind of ['MISSING', 'EXPIRED', 'EXPIRING'] as const) expect(nextStep(kind, true), kind).toContain('training di bawah');
     expect(nextStep('PENDING', true)).toBe(nextStep('PENDING'));
   });
 });

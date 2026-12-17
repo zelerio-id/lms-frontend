@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// The full menu; what the flag hides is covered by the routes.
+vi.mock('@/lib/features', async (original) => ({ ...(await original<object>()), CREDENTIALS_ENABLED: true, ASSESSMENTS_ENABLED: true }));
 import type { User, UserRole } from '@/lib/session';
 import { navTargets, sidebarGroupsFor, soleTenantName, tenantGroup, visibleGroups } from './nav-links';
 
@@ -92,8 +95,10 @@ describe('tenantGroup', () => {
           { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
           { label: 'PT A › Kepatuhan', url: '/tenants/a/compliance' },
           { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
-          { label: 'PT A › Kursus', url: '/tenants/a/courses' },
+          { label: 'PT A › Training', url: '/tenants/a/courses' },
+          { label: 'PT A › Kompetensi', url: '/tenants/a/competencies' },
           { label: 'PT A › SOP', url: '/tenants/a/sops' },
+          { label: 'PT A › Kelas', url: '/tenants/a/classes' },
           { label: 'PT A › Asesmen praktik', url: '/tenants/a/assessments' },
           { label: 'PT A › Verifikasi kredensial', url: '/tenants/a/credential-verification' },
           { label: 'PT A › Jenis kredensial', url: '/tenants/a/credential-types' },
@@ -123,7 +128,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Matriks kompetensi', url: '/tenants/a/competency-matrix' },
           { label: 'PT A › Kepatuhan', url: '/tenants/a/compliance' },
           { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
-          { label: 'PT A › Kursus', url: '/tenants/a/courses' },
+          { label: 'PT A › Training', url: '/tenants/a/courses' },
         ],
       },
     ]);

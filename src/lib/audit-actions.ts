@@ -130,12 +130,12 @@ export function auditEventDetail(event: { action: string; before: unknown; after
   if (event.action === 'person.updated') {
     const before = (event.before ?? {}) as Record<string, unknown>;
     const after = (event.after ?? {}) as Record<string, unknown>;
-    const fields: Record<string, string> = { name: t('audit.detail.personFields.name'), badgeNumber: t('audit.detail.personFields.badgeNumber'), nik: t('audit.detail.personFields.nik'), photoId: t('audit.detail.personFields.photoId') };
+    const fields: Record<string, string> = { name: t('audit.detail.personFields.name'), badgeNumber: t('audit.detail.personFields.badgeNumber'), grade: t('audit.detail.personFields.grade'), nik: t('audit.detail.personFields.nik'), photoId: t('audit.detail.personFields.photoId') };
     return Object.keys(after)
       .map((key) => {
         const label = fields[key] ?? key;
         // The NIK and the photo's id are not worth printing.
-        if (key === 'name' || key === 'badgeNumber') return `${label}: ${before[key] ?? '–'} → ${after[key] ?? '–'}`;
+        if (key === 'name' || key === 'badgeNumber' || key === 'grade') return `${label}: ${before[key] ?? '–'} → ${after[key] ?? '–'}`;
         return t(after[key] === null ? 'audit.detail.fieldRemoved' : before[key] === null ? 'audit.detail.fieldAdded' : 'audit.detail.fieldReplaced', { field: label });
       })
       .join(' · ');
@@ -156,7 +156,7 @@ export function auditEventDetail(event: { action: string; before: unknown; after
     const after = (event.after ?? {}) as { file?: string; add?: number; change?: number; remove?: number; error?: number };
     return t('audit.detail.importMatrix', { file: after.file ?? t('audit.detail.file'), add: after.add ?? 0, change: after.change ?? 0, remove: after.remove ?? 0, error: after.error ?? 0 });
   }
-  if (event.action === 'import.persons' || event.action === 'import.credentials') {
+  if (event.action === 'import.persons' || event.action === 'import.credentials' || event.action === 'import.competencies' || event.action === 'import.course_competencies' || event.action === 'import.training_history') {
     const after = (event.after ?? {}) as { file?: string; rows?: number; create?: number; update?: number; unchanged?: number; error?: number };
     return t('audit.detail.importRows', { file: after.file ?? t('audit.detail.file'), rows: after.rows ?? 0, create: after.create ?? 0, update: after.update ?? 0, unchanged: after.unchanged ?? 0, error: after.error ?? 0 });
   }
@@ -248,6 +248,20 @@ export function auditEventDetail(event: { action: string; before: unknown; after
       after.effectiveDate && t('audit.detail.effective', { date: after.effectiveDate }),
     ]
       .filter(Boolean)
+      .join(' · ');
+  }
+  if (event.action === 'competency.created') {
+    const after = (event.after ?? {}) as { code?: string; name?: string };
+    return [after.code, after.name].filter(Boolean).join(' · ');
+  }
+  if (event.action === 'competency.updated') {
+    const before = (event.before ?? {}) as Record<string, unknown>;
+    const after = (event.after ?? {}) as Record<string, unknown>;
+    return Object.entries(after)
+      .map(([field, value]) => {
+        if (field === 'active') return t(value ? 'audit.detail.reactivated' : 'audit.detail.deactivated');
+        return `${before[field] ?? '–'} → ${value ?? '–'}`;
+      })
       .join(' · ');
   }
   // Organisations, Sites, Areas, Positions and Unit classes: a name, and what changed.

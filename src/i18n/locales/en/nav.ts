@@ -24,7 +24,7 @@ export const nav: Messages<typeof idNav> = {
     compliance: 'Compliance',
     dispensations: 'Dispensations',
     evidence: 'Audit evidence export',
-    courses: 'Courses',
+    courses: 'Trainings',
     visitors: 'Visitors',
     kiosks: 'Kiosks',
     sops: 'SOPs',
@@ -37,6 +37,7 @@ export const nav: Messages<typeof idNav> = {
     sites: 'Sites and areas',
     positions: 'Positions',
     unitClasses: 'Unit classes',
+    competencies: 'Competencies',
     tenants: 'Tenants',
   },
 };

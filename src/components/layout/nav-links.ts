@@ -1,4 +1,4 @@
-import { ASSESSMENTS_ENABLED, CLASSES_ENABLED, KIOSKS_ENABLED, RETENTION_ENABLED, VISITORS_ENABLED } from '@/lib/features';
+import { ASSESSMENTS_ENABLED, CREDENTIALS_ENABLED, CLASSES_ENABLED, COMPETENCIES_ENABLED, KIOSKS_ENABLED, RETENTION_ENABLED, VISITORS_ENABLED } from '@/lib/features';
 import type { LinkProps } from '@tanstack/react-router';
 import {
   Archive,
@@ -11,6 +11,7 @@ import {
   FileSpreadsheet,
   Gauge,
   GraduationCap,
+  Wrench,
   MapPin,
   Network,
   ShieldAlert,
@@ -94,6 +95,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
   const dispensations = page(t('nav.pages.dispensations'), 'dispensations', ShieldAlert);
   const evidence = page(t('nav.pages.evidence'), 'evidence-export', FileSpreadsheet);
   const courses = page(t('nav.pages.courses'), 'courses', GraduationCap);
+  const competencies = page(t('nav.pages.competencies'), 'competencies', Wrench);
   const visitors = page(t('nav.pages.visitors'), 'visitors', UserCheck);
   const kiosks = page(t('nav.pages.kiosks'), 'kiosks', MonitorSmartphone);
   const sops = page(t('nav.pages.sops'), 'sops', ScrollText);
@@ -109,6 +111,8 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
     page(t('nav.pages.positions'), 'positions', Briefcase),
     page(t('nav.pages.unitClasses'), 'unit-classes', Truck),
   ];
+  const credentialPaths = /\/(competency-matrix|compliance|dispensations|credential-verification|credential-endorsement|credential-types)$/;
+  const shown = (link: { url: LinkProps['to'] }) => CREDENTIALS_ENABLED || !credentialPaths.test(String(link.url));
   return [
     {
       title: t('nav.groups.tenant'),
@@ -117,7 +121,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
         icon: Building2,
         items: [
           ...(canViewTenant(user, tenant.id)
-            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), ...(VISITORS_ENABLED ? [visitors(tenant.id)] : []), ...(KIOSKS_ENABLED ? [kiosks(tenant.id)] : []), sops(tenant.id), ...(CLASSES_ENABLED ? [classes(tenant.id)] : []), ...(ASSESSMENTS_ENABLED ? [assessments(tenant.id)] : []), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), ...(RETENTION_ENABLED ? [retention(tenant.id)] : [])]
+            ? [overview(tenant.id), actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id), ...(COMPETENCIES_ENABLED ? [competencies(tenant.id)] : []), ...(VISITORS_ENABLED ? [visitors(tenant.id)] : []), ...(KIOSKS_ENABLED ? [kiosks(tenant.id)] : []), sops(tenant.id), ...(CLASSES_ENABLED ? [classes(tenant.id)] : []), ...(ASSESSMENTS_ENABLED ? [assessments(tenant.id)] : []), ...masterData.map((link) => link(tenant.id)), evidence(tenant.id), ...(RETENTION_ENABLED ? [retention(tenant.id)] : [])]
             : canViewOrganisations(user, tenant.id)
               ? [actions(tenant.id), organisations(tenant.id), persons(tenant.id), matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id), courses(tenant.id)]
               : hasRoleIn(user, tenant.id, ['INSTRUCTOR']) && !canViewPersons(user, tenant.id)
@@ -129,7 +133,7 @@ export function tenantGroup(user: User | undefined): NavGroup[] {
                 : [actions(tenant.id), persons(tenant.id), ...(canViewPersons(user, tenant.id) ? [matrix(tenant.id), compliance(tenant.id), dispensations(tenant.id)] : [])]),
           // An approver endorses; the entry sits beside the workers.
           ...(hasRoleIn(user, tenant.id, ['APPROVER']) ? [endorsement(tenant.id)] : []),
-        ],
+        ].filter(shown),
       })),
     },
   ];
@@ -171,7 +175,7 @@ const SECTIONS: { title: string; pages: string[] }[] = [
   { title: t('nav.groups.main'), pages: [t('nav.pages.actions')] },
   { title: t('nav.groups.workforce'), pages: [t('nav.pages.persons'), t('nav.pages.organisations')] },
   { title: t('nav.groups.compliance'), pages: [t('nav.pages.compliance'), t('nav.pages.dispensations'), t('nav.pages.matrix')] },
-  { title: t('nav.groups.learning'), pages: [t('nav.pages.courses'), t('nav.pages.classes'), t('nav.pages.assessments'), t('nav.pages.visitors'), t('nav.pages.sops')] },
+  { title: t('nav.groups.learning'), pages: [t('nav.pages.courses'), t('nav.pages.competencies'), t('nav.pages.classes'), t('nav.pages.assessments'), t('nav.pages.visitors'), t('nav.pages.sops')] },
   { title: t('nav.groups.credentials'), pages: [t('nav.pages.verification'), t('nav.pages.endorsement'), t('nav.pages.credentialTypes')] },
   { title: t('nav.groups.masterData'), pages: [t('nav.pages.sites'), t('nav.pages.positions'), t('nav.pages.unitClasses')] },
   { title: t('nav.groups.auditData'), pages: [t('nav.pages.overview'), t('nav.pages.evidence'), t('nav.pages.retention')] },

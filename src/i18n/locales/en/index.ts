@@ -7,6 +7,7 @@ import { auth } from './auth';
 import { cards } from './cards';
 import { classes } from './classes';
 import { common } from './common';
+import { competencies } from './competencies';
 import { compliance } from './compliance';
 import { credentials } from './credentials';
 import { courses } from './courses';
@@ -30,4 +31,4 @@ import { retention } from './retention';
 import { tenants } from './tenants';
 import { visitors } from './visitors';
 
-export const en: Messages<typeof id> = { actions, assessments, audit, auth, cards, classes, common, compliance, credentials, courses, credentialTypes, dashboard, dispensations, errors, nav, persons, requirements, sops, status, ui, worker, evidence, imports, kiosks, masterData, organisations, retention, tenants, visitors };
+export const en: Messages<typeof id> = { actions, assessments, audit, auth, cards, classes, common, competencies, compliance, credentials, courses, credentialTypes, dashboard, dispensations, errors, nav, persons, requirements, sops, status, ui, worker, evidence, imports, kiosks, masterData, organisations, retention, tenants, visitors };

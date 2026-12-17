@@ -1,14 +1,16 @@
 import { ArrowLeft, ChevronRight, type LucideIcon, HardHat, CalendarClock, CheckCircle2, CircleCheck, ClipboardCheck, Film, ListTodo, Lock, SquarePlay, Type, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { type WorkerCatalogRow, type WorkerCourseRow, useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
+import { type WorkerCatalogRow, type WorkerCourse, type WorkerCourseRow, useCompleteLesson, useLessonFile, useSignUpForCourse, useWorkerCatalog, useWorkerCourse, useWorkerCourses } from '@/api/worker-courses';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { LessonType } from '@/api/courses';
-import { progressText, youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/courses';
+import { effectivenessText, progressText, youtubeEmbedUrl, youtubeWatchUrl } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
-import { WorkerQuiz } from './quiz';
+import { WorkerPreTest, WorkerQuiz } from './quiz';
+import { WorkerFeedback } from './feedback';
+import { COMPETENCIES_ENABLED } from '@/lib/features';
 import { Callout, Chip, ItemCard, SectionHeading } from './cards';
 import { todayInJakarta } from '@/lib/credentials';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +28,7 @@ export function WorkerCourseList({ onOpen, all: showAll, onAllChange }: { onOpen
     if (!row.completedOn) return true;
     return !all.some((other, at) => other.courseId === row.courseId && (!other.completedOn || other.completedOn > row.completedOn! || (other.completedOn === row.completedOn && at < index)));
   });
-  const mine = new Set(rows.map((row) => row.courseId));
+  const mine = new Set(rows.filter((row) => !row.classroom || row.completedOn).map((row) => row.courseId));
   const offered = catalog.data ?? [];
   const take = (courseId: string) => signUp.mutate(courseId, { onSuccess: (done) => onOpen(done.enrolmentId) });
   if (list.isLoading) return <Skeleton className="h-16 w-full" />;
@@ -203,8 +205,8 @@ function CourseCard({ course, onOpen }: { course: WorkerCourseRow; onOpen: () =>
   const icon = done ? CheckCircle2 : locked ? Lock : HardHat;
   const look = done ? 'done' : locked ? 'locked' : 'open';
   const label = t(`worker.courses.states.${state}`);
-  const meta = done ? t('worker.courses.completedOn', { date: formatDay(course.completedOn!) }) : progressText(course.lessonsDone, course.lessonsTotal);
-  const progress = done ? undefined : { done: course.lessonsDone, total: course.lessonsTotal };
+  const meta = done ? t('worker.courses.completedOn', { date: formatDay(course.completedOn!) }) : course.classroom ? t('worker.classroom.label') : progressText(course.lessonsDone, course.lessonsTotal);
+  const progress = done || course.classroom ? undefined : { done: course.lessonsDone, total: course.lessonsTotal };
   const extras = (
     <>
       {!done && course.dueOn && <DueChip dueOn={course.dueOn} />}
@@ -267,7 +269,7 @@ function ContinueCard({ course, onOpen }: { course: WorkerCourseRow; onOpen: () 
     return (
       <div className="grid gap-2">
         <div className="relative">
-          <PictureFace src={picture} onBroken={onBroken} icon={HardHat} title={course.title} meta={progressText(course.lessonsDone, course.lessonsTotal)} progress={{ done: course.lessonsDone, total: course.lessonsTotal }} />
+          <PictureFace src={picture} onBroken={onBroken} icon={HardHat} title={course.title} meta={course.classroom ? t('worker.classroom.label') : progressText(course.lessonsDone, course.lessonsTotal)} progress={course.classroom ? undefined : { done: course.lessonsDone, total: course.lessonsTotal }} />
           {open(CORNER_BUTTON)}
         </div>
         {extras}
@@ -276,10 +278,14 @@ function ContinueCard({ course, onOpen }: { course: WorkerCourseRow; onOpen: () 
   return (
     <div className="bg-card border-l-primary grid gap-4 border border-l-4 px-3 py-4">
       <h3 className="text-2xl leading-tight font-semibold break-words">{course.title}</h3>
-      <div className="grid gap-2">
-        <p className="text-lg">{progressText(course.lessonsDone, course.lessonsTotal)}</p>
-        <ProgressBar done={course.lessonsDone} total={course.lessonsTotal} />
-      </div>
+      {course.classroom ? (
+        <p className="text-lg">{t('worker.classroom.label')}</p>
+      ) : (
+        <div className="grid gap-2">
+          <p className="text-lg">{progressText(course.lessonsDone, course.lessonsTotal)}</p>
+          <ProgressBar done={course.lessonsDone} total={course.lessonsTotal} />
+        </div>
+      )}
       {extras}
       {open('h-14 text-lg font-semibold')}
     </div>
@@ -358,23 +364,25 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
   const course = useWorkerCourse(enrolmentId);
   const [openId, setOpenId] = useState<string | null>(null);
   const [taking, setTaking] = useState(false);
+  const [takingPre, setTakingPre] = useState(false);
   const data = course.data;
   if (course.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={course.error} />;
   const done = data.lessons.filter((l) => l.completed).length;
   const lesson = data.lessons.find((l) => l.id === openId) ?? null;
   const next = data.lessons.find((l) => !l.completed) ?? null;
+  const preTestFirst = data.preTest?.required === true && data.waitingFor.length === 0;
 
   return (
     <div className="grid gap-6">
-      <div className={taking ? 'hidden' : 'contents'}>
+      <div className={taking || takingPre ? 'hidden' : 'contents'}>
       <Button variant="ghost" size="lg" className="h-14 justify-self-start text-lg" onClick={lesson ? () => setOpenId(null) : onBack}>
         <ArrowLeft className="size-4" aria-hidden /> {lesson ? t('worker.courses.lessonList') : t('worker.courses.back')}
       </Button>
       <div className="grid gap-2">
         <h2 className="text-2xl font-semibold">{data.title}</h2>
-        <p className="text-muted-foreground text-lg">{data.completedOn ? t('worker.courses.completedOn', { date: formatDay(data.completedOn) }) : progressText(done, data.lessons.length)}</p>
-        {!data.completedOn && <ProgressBar done={done} total={data.lessons.length} />}
+        <p className="text-muted-foreground text-lg">{data.completedOn ? t('worker.courses.completedOn', { date: formatDay(data.completedOn) }) : data.classroom ? t('worker.classroom.label') : progressText(done, data.lessons.length)}</p>
+        {!data.completedOn && !data.classroom && <ProgressBar done={done} total={data.lessons.length} />}
         {!data.completedOn && data.dueOn && <DueChip dueOn={data.dueOn} />}
       </div>
       {data.waitingFor.length > 0 && (
@@ -385,7 +393,10 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
       {data.completedOn && (
         <Callout icon={CircleCheck} tone="ok" title={t('worker.courses.finished')} />
       )}
-      {!lesson && next && data.waitingFor.length === 0 && (
+      {COMPETENCIES_ENABLED && data.completedOn && !lesson && <WorkerFeedback enrolmentId={enrolmentId} />}
+      {(data.scores.pre !== null || (data.classroom && data.scores.post !== null)) && !lesson && <Scores scores={data.scores} />}
+      {data.classroom && !data.completedOn && !lesson && <ClassroomStatus course={data} />}
+      {!lesson && next && data.waitingFor.length === 0 && !preTestFirst && !data.classroom && (
         <Button size="lg" className="h-14 text-lg" onClick={() => setOpenId(next.id)}>
           {done === 0 ? t('worker.courses.start') : t('worker.courses.continue')}: {next.title}
         </Button>
@@ -402,17 +413,61 @@ export function WorkerCoursePlayer({ enrolmentId, onBack }: { enrolmentId: strin
                 title={`${index + 1}. ${l.title}`}
                 meta={l.completed ? t('worker.courses.lessonDone') : t(`worker.courses.lessonTypes.${l.type}`)}
                 onClick={() => setOpenId(l.id)}
-                locked={data.waitingFor.length > 0 && !l.completed}
+                locked={(data.waitingFor.length > 0 || preTestFirst) && !l.completed}
               />
             </li>
           ))}
         </ol>
       )}
       </div>
-      {!lesson && data.quiz && (
+      {preTestFirst && <WorkerPreTest enrolmentId={enrolmentId} onTakingChange={setTaking} />}
+      {/* Kept while an attempt is on screen, so the instructor closing the test does not take the questions away. */}
+      {data.classroom && !lesson && !taking && (takingPre || (data.preTest && data.classroom.preTestOpen && data.scores.pre === null && !data.completedOn && !data.quiz?.open && !data.quiz?.attempts.length)) && (
+        <WorkerPreTest enrolmentId={enrolmentId} onTakingChange={setTakingPre} />
+      )}
+      {data.classroom && !lesson && !takingPre && data.quiz && (taking || data.classroom.postTestOpen || data.quiz.open || data.quiz.attempts.length > 0) && (
+        <WorkerQuiz enrolmentId={enrolmentId} quiz={data.quiz} lessonsDone completed={data.completedOn !== null} closed={!data.classroom.postTestOpen && !data.quiz.open} onTakingChange={setTaking} />
+      )}
+      {!data.classroom && !lesson && !preTestFirst && data.quiz && (
         <WorkerQuiz enrolmentId={enrolmentId} quiz={data.quiz} lessonsDone={done === data.lessons.length} completed={data.completedOn !== null} onTakingChange={setTaking} />
       )}
     </div>
+  );
+}
+
+/** Where a classroom attendee stands: what the instructor has opened, and the practical result. */
+function ClassroomStatus({ course }: { course: WorkerCourse }) {
+  const { t } = useTranslation();
+  const room = course.classroom!;
+  const preWaits = course.preTest !== null && course.scores.pre === null && !room.preTestOpen && !course.quiz?.attempts.length && !room.postTestOpen;
+  const postWaits = course.quiz !== null && !room.postTestOpen && !course.quiz.open && course.quiz.attempts.length === 0 && !preWaits && !(course.preTest && room.preTestOpen && course.scores.pre === null);
+  return (
+    <>
+      {room.practical && <Callout icon={room.practical === 'C' ? CircleCheck : Wrench} tone={room.practical === 'C' ? 'ok' : 'warn'} title={t(`worker.classroom.practical.${room.practical}`)} />}
+      {(preWaits || postWaits) && <ItemCard icon={Lock} tone="neutral" title={t(preWaits ? 'worker.classroom.preWaits' : 'worker.classroom.postWaits')} meta={t('worker.classroom.waitsHint')} />}
+    </>
+  );
+}
+
+/** How the worker scored before and after the course. */
+function Scores({ scores }: { scores: { pre: number | null; post: number | null; effectiveness: number | null } }) {
+  const { t } = useTranslation();
+  const items = [
+    [t('worker.scores.pre'), scores.pre === null ? '–' : String(scores.pre)],
+    [t('worker.scores.post'), scores.post === null ? '–' : String(scores.post)],
+    [t('worker.scores.effectiveness'), effectivenessText(scores.effectiveness)],
+  ];
+  return (
+    <section className="bg-card border px-3 py-3" aria-label={t('worker.scores.heading')}>
+      <dl className="grid gap-2">
+        {items.map(([label, value]) => (
+          <div key={label} className="flex items-baseline justify-between gap-3 text-lg">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

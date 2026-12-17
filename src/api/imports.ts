@@ -42,7 +42,7 @@ export function saveBlob(blob: Blob, filename: string) {
 }
 
 /** Which spreadsheet import: the path under `.../imports/` and the file the template is saved as. */
-export type ImportKind = 'persons' | 'credentials';
+export type ImportKind = 'persons' | 'credentials' | 'competencies' | 'course-competencies' | 'training-history';
 
 export function useDownloadTemplate(tenantId: string, kind: ImportKind) {
   return useMutation({

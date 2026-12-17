@@ -1,3 +1,4 @@
+import { CREDENTIALS_ENABLED } from '@/lib/features';
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { useRoleAssignments } from '@/api/access';
@@ -8,11 +9,17 @@ import {
   useClasses,
   useCreateClass,
   useDecide,
-  useDownloadSheet,
+  useDownloadClassFile,
   useEnrolGaps,
   useEnrolInClass,
+  usePractical,
+  useSetTests,
+  type ClassDetail,
   type ClassOutcome,
 } from '@/api/classes';
+import { useCourses } from '@/api/courses';
+import { effectivenessText } from '@/lib/courses';
+import { formatDay } from '@/lib/credentials';
 import { useCredentialTypes } from '@/api/credential-types';
 import { useMasterData } from '@/api/master-data';
 import { usePersons } from '@/api/persons';
@@ -41,6 +48,7 @@ const OUTCOME_LABELS: Record<ClassOutcome, string> = {
   FAILED: t('classes.outcomes.FAILED'),
 };
 const when = (iso: string) => new Date(iso).toLocaleString(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
+const period = (c: { startsAt: string; endsOn: string | null }) => (c.endsOn ? t('classes.period', { start: when(c.startsAt), end: formatDay(c.endsOn) }) : when(c.startsAt));
 
 /** Classroom sessions: admins schedule and enrol; the instructor takes attendance and records who passed. */
 export function Classes({ tenantId }: { tenantId: string }) {
@@ -79,7 +87,7 @@ export function Classes({ tenantId }: { tenantId: string }) {
               badge: c.cancelledAt ? t('classes.cancelled') : undefined,
               status: (
                 <>
-                  <StatusLine tone="quiet">{when(c.startsAt)}</StatusLine>
+                  <StatusLine tone="quiet">{period(c)}</StatusLine>
                   <StatusLine tone="quiet">{t('classes.seats', { enrolled: c.enrolled, capacity: c.capacity })}</StatusLine>
                 </>
               ),
@@ -111,10 +119,12 @@ function NewClass({ tenantId, onCreated }: { tenantId: string; onCreated: (id: s
   const { t } = useTranslation();
   const sites = useMasterData(tenantId, 'sites');
   const types = useCredentialTypes(tenantId);
+  const courses = useCourses(tenantId);
+  const taught = (courses.data ?? []).filter((c) => c.active && c.published);
   const access = useRoleAssignments(tenantId, 1);
   const create = useCreateClass(tenantId);
   const instructors = (access.data?.data ?? []).filter((r) => r.role === 'INSTRUCTOR');
-  const [form, setForm] = useState({ title: '', siteId: '', instructorId: '', startsAt: '', capacity: '20', typeId: '' });
+  const [form, setForm] = useState({ title: '', courseId: '', siteId: '', instructorId: '', startsAt: '', endsOn: '', capacity: '20', typeId: '' });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     create.mutate(
@@ -124,20 +134,35 @@ function NewClass({ tenantId, onCreated }: { tenantId: string; onCreated: (id: s
         instructorId: form.instructorId || instructors[0]?.user.id || '',
         startsAt: new Date(form.startsAt).toISOString(),
         capacity: Number(form.capacity),
-        ...(form.typeId ? { credentialTypeId: form.typeId } : {}),
+        ...(form.endsOn ? { endsOn: form.endsOn } : {}),
+        ...(form.courseId ? { courseId: form.courseId } : form.typeId ? { credentialTypeId: form.typeId } : {}),
       },
       { onSuccess: (created) => { toast.success(t('classes.scheduled')); onCreated(created.id); } },
     );
   };
   return (
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-      <div className="grid gap-1">
+      <div className="grid gap-1 sm:col-span-2">
+        <Label htmlFor="class-course">{t('classes.course')}</Label>
+        <ChoiceSelect
+          id="class-course"
+          value={form.courseId}
+          onChange={(courseId) => setForm({ ...form, courseId, title: form.title || (taught.find((c) => c.id === courseId)?.title ?? '') })}
+          emptyLabel={t('classes.noCourse')}
+          options={taught.map((c) => ({ value: c.id, label: c.title }))}
+        />
+      </div>
+      <div className="grid gap-1 sm:col-span-2">
         <Label htmlFor="class-title">{t('classes.title')}</Label>
         <Input id="class-title" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
       </div>
       <div className="grid gap-1">
         <Label htmlFor="class-start">{t('classes.startsAt')}</Label>
         <Input id="class-start" type="datetime-local" required value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
+      </div>
+      <div className="grid gap-1">
+        <Label htmlFor="class-end">{t('classes.endsOn')}</Label>
+        <Input id="class-end" type="date" min={form.startsAt.slice(0, 10)} value={form.endsOn} onChange={(e) => setForm({ ...form, endsOn: e.target.value })} />
       </div>
       <div className="grid gap-1">
         <Label htmlFor="class-site">{t('common.fields.site')}</Label>
@@ -163,7 +188,7 @@ function NewClass({ tenantId, onCreated }: { tenantId: string; onCreated: (id: s
         <Label htmlFor="class-cap">{t('classes.capacity')}</Label>
         <Input id="class-cap" type="number" min={1} max={1000} required value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} />
       </div>
-      <div className="grid gap-1">
+      <div className={form.courseId || !CREDENTIALS_ENABLED ? 'hidden' : 'grid gap-1'}>
         <Label htmlFor="class-type">{t('classes.credentialOnPass')}</Label>
         <ChoiceSelect
           id="class-type"
@@ -195,7 +220,10 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
   const decide = useDecide(tenantId, classId);
   const enrol = useEnrolInClass(tenantId, classId);
   const gaps = useEnrolGaps(tenantId, classId);
-  const sheet = useDownloadSheet(tenantId);
+  const sheet = useDownloadClassFile(tenantId, 'sheet');
+  const report = useDownloadClassFile(tenantId, 'report');
+  const tests = useSetTests(tenantId, classId);
+  const practical = usePractical(tenantId, classId);
   const cancel = useCancelClass(tenantId);
   const [scan, setScan] = useState('');
   // Re-read the clock so the outcome buttons unlock when the class starts.
@@ -229,10 +257,11 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
     <section aria-label={data.title} className={`${PANEL_CLASS} grid gap-5`}>
       <div>
         <h2 className="text-xl font-semibold">{data.title}</h2>
-        <p className="mt-1">{when(data.startsAt)}</p>
+        <p className="mt-1">{period(data)}</p>
         <p className="text-muted-foreground text-sm">
           {data.site.name}
-          {data.credentialType && t('classes.grants', { name: data.credentialType.name })}
+          {data.course && ` · ${data.course.title}`}
+          {CREDENTIALS_ENABLED && data.credentialType && t('classes.grants', { name: data.credentialType.name })}
         </p>
         <p className="text-muted-foreground text-sm">
           {t('classes.summary', { instructor: data.instructor.name, enrolled: data.enrolled, capacity: data.capacity, attended: data.attended, passed: data.passed })}
@@ -241,6 +270,11 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
           <Button variant="outline" disabled={sheet.isPending} onClick={() => sheet.mutate(classId)}>
             {t('classes.downloadSheet')}
           </Button>
+          {data.usesPractical && (
+            <Button variant="outline" disabled={report.isPending} onClick={() => report.mutate(classId)}>
+              {t('classes.downloadReport')}
+            </Button>
+          )}
           {isAdmin && open && (
             <Button variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate(classId)}>
               {t('classes.cancel')}
@@ -248,7 +282,31 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
           )}
         </div>
       </div>
-      <ErrorBox error={attend.error ?? decide.error ?? enrol.error ?? gaps.error ?? sheet.error ?? cancel.error} />
+      <ErrorBox error={attend.error ?? decide.error ?? practical.error ?? tests.error ?? enrol.error ?? gaps.error ?? sheet.error ?? report.error ?? cancel.error} />
+      {open && (data.preTest || data.postTest) && (
+        <div className="grid gap-2 border-2 p-3">
+          {(
+            [
+              ['pre', data.preTest],
+              ['post', data.postTest],
+            ] as const
+          ).map(
+            ([kind, test]) =>
+              test && (
+                <div key={kind} className="flex flex-wrap items-center justify-between gap-2">
+                  <p>
+                    <span className="font-medium">{t(`classes.tests.${kind}`)}</span>
+                    <span className="text-muted-foreground"> · {t(test.open ? 'classes.tests.open' : 'classes.tests.closed')}</span>
+                  </p>
+                  <Button variant={test.open ? 'outline' : 'default'} disabled={tests.isPending} onClick={() => tests.mutate({ [kind]: !test.open })}>
+                    {t(`classes.tests.${test.open ? 'closeAction' : 'openAction'}.${kind}`)}
+                  </Button>
+                </div>
+              ),
+          )}
+          <p className="text-muted-foreground text-sm">{t('classes.tests.hint')}</p>
+        </div>
+      )}
       {open && (
         <form onSubmit={submitScan} className="flex flex-wrap items-end gap-2">
           <div className="grid w-full gap-1 sm:w-auto">
@@ -265,7 +323,7 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
           <p className="text-sm font-medium">{t('classes.addParticipants')}</p>
           <div className="flex flex-wrap items-center gap-2">
             <Input aria-label={t('classes.searchWorker')} placeholder={t('classes.searchPlaceholder')} className="w-full sm:w-64" value={q} onChange={(e) => setQ(e.target.value)} />
-            {data.credentialType && (
+            {CREDENTIALS_ENABLED && data.credentialType && (
               <Button
                 size="sm"
                 variant="secondary"
@@ -291,7 +349,7 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
         </div>
       )}
       {open && !started && data.roster.some((r) => r.outcome === 'ATTENDED') && (
-        <p className="text-muted-foreground text-sm">{t('classes.decideFrom', { time: when(data.startsAt) })}</p>
+        <p className="text-muted-foreground text-sm">{t(data.usesPractical ? 'classes.practicalFrom' : 'classes.decideFrom', { time: when(data.startsAt) })}</p>
       )}
       <ul className="grid gap-2">
         {data.roster.length === 0 && <li className="text-muted-foreground border-2 p-4 text-center text-sm">{t('classes.noParticipants')}</li>}
@@ -302,11 +360,27 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
                 {r.person.name} <span className="text-muted-foreground text-sm">{r.person.workerId}</span>
               </p>
               <p className="text-muted-foreground text-sm">
-                {r.organisation.name} · {OUTCOME_LABELS[r.outcome]}
+                {r.organisation.name} · {outcomeText(data, r)}
                 {r.attendedVia && t('classes.via', { how: r.attendedVia === 'QR' ? t('classes.viaQr') : t('classes.viaWorkerId') })}
               </p>
+              {data.usesPractical && r.outcome !== 'ENROLLED' && (data.preTest || data.postTest) && (
+                <p className="mt-1 flex flex-wrap gap-x-4 tabular-nums">
+                  {data.preTest && <span>{t('classes.scores.pre', { score: r.scores.pre ?? '–' })}</span>}
+                  {data.postTest && <span>{t('classes.scores.post', { score: r.scores.post ?? '–' })}</span>}
+                  {data.preTest && data.postTest && <span>{t('classes.scores.effectiveness', { value: effectivenessText(r.scores.effectiveness) })}</span>}
+                </p>
+              )}
             </div>
-            {open && r.outcome === 'ATTENDED' && (
+            {open && data.usesPractical && (r.outcome === 'ATTENDED' || r.outcome === 'FAILED') && (
+              <div className="flex flex-wrap gap-1" role="group" aria-label={t('classes.practical.label', { name: r.person.name })}>
+                {(['C', 'NC'] as const).map((result) => (
+                  <Button key={result} size="sm" variant={r.practical === result ? 'default' : 'outline'} aria-pressed={r.practical === result} disabled={!started || practical.isPending} onClick={() => practical.mutate({ personId: r.person.id, result })}>
+                    {t(`classes.practical.${result}`)}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {open && !data.usesPractical && r.outcome === 'ATTENDED' && (
               <div className="flex gap-1">
                 <Button size="sm" disabled={!started} onClick={() => decide.mutate({ personId: r.person.id, outcome: 'PASSED' })}>
                   {t('classes.pass')}
@@ -321,4 +395,11 @@ function Session({ tenantId, classId, isAdmin, focusScan }: { tenantId: string; 
       </ul>
     </section>
   );
+}
+
+function outcomeText(data: ClassDetail, row: ClassDetail['roster'][number]) {
+  if (!data.usesPractical) return OUTCOME_LABELS[row.outcome];
+  if (row.outcome === 'FAILED') return t('classes.practical.notYet');
+  if (row.outcome === 'ATTENDED' && row.practical === 'C') return t('classes.practical.waitingPostTest');
+  return OUTCOME_LABELS[row.outcome];
 }

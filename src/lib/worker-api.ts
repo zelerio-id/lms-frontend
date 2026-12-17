@@ -21,7 +21,7 @@ interface Envelope<T> {
 
 export async function send<T>(
   path: string,
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PUT',
   body: unknown,
   accessToken: string | null,
   extraHeaders: Record<string, string> = {},
@@ -92,7 +92,7 @@ function refresh(staleAccessToken: string): Promise<WorkerSession | null> {
 }
 
 /** Calls the API with the worker's token; renews it when it is about to expire. */
-export async function workerApi<T>(path: string, options: { method?: 'GET' | 'POST'; body?: unknown } = {}): Promise<ApiResult<T>> {
+export async function workerApi<T>(path: string, options: { method?: 'GET' | 'POST' | 'PUT'; body?: unknown } = {}): Promise<ApiResult<T>> {
   let session = loadWorkerSession();
   if (!session) throw new ApiError('UNAUTHORIZED', t('common.api.signedOut'), 401);
   if (session.expiresAt - Date.now() < REFRESH_SKEW_MS) {

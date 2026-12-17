@@ -34,6 +34,7 @@ export interface Person {
   workerId: string;
   name: string;
   badgeNumber: string | null;
+  grade: string | null;
   hasNik: boolean;
   nikLast4: string | null;
   photo: { id: string; name: string; contentType: string } | null;
@@ -47,6 +48,7 @@ export interface CreatePersonInput {
   workerId?: string;
   name: string;
   badgeNumber?: string;
+  grade?: string;
   nik?: string;
   organisationId: string;
   photoId?: string;
@@ -55,6 +57,7 @@ export interface CreatePersonInput {
 export interface UpdatePersonInput {
   name?: string;
   badgeNumber?: string | null;
+  grade?: string | null;
   nik?: string | null;
   photoId?: string | null;
 }

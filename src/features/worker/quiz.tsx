@@ -3,7 +3,8 @@ import { useStartAttempt, useSubmitAttempt, type AttemptResult, type WorkerAttem
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { countdown, quizRulesText } from '@/lib/courses';
-import { CircleCheck, Clock, ListChecks, OctagonX, Timer } from 'lucide-react';
+import { CircleCheck, Clock, ListChecks, Maximize2, OctagonX, Timer } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Callout, Chip, ItemCard } from './cards';
 import { cn } from '@/lib/utils';
 import { intlLocale } from '@/i18n';
@@ -17,12 +18,15 @@ export function WorkerQuiz({
   quiz,
   lessonsDone,
   completed,
+  closed = false,
   onTakingChange,
 }: {
   enrolmentId: string;
   quiz: WorkerQuizSummary;
   lessonsDone: boolean;
   completed: boolean;
+  /** A classroom test the instructor has closed: the result stays, the start button goes. */
+  closed?: boolean;
   /** Tells the player a quiz is open, so it can step aside and leave the questions alone on the page. */
   onTakingChange?: (taking: boolean) => void;
 }) {
@@ -70,7 +74,7 @@ export function WorkerQuiz({
       {result && <ResultView result={result} />}
       {passed ? (
         <Callout icon={CircleCheck} tone="ok" title={t('worker.quiz.passed')} />
-      ) : (
+      ) : closed ? null : (
         <>
           {blocked && (
             <Chip icon={Clock} tone="warn" className="justify-self-start">
@@ -88,6 +92,29 @@ export function WorkerQuiz({
           </Button>
         </>
       )}
+    </section>
+  );
+}
+
+/** The pre-test: asked once before the lessons open, with nothing to pass. */
+export function WorkerPreTest({ enrolmentId, onTakingChange }: { enrolmentId: string; onTakingChange: (taking: boolean) => void }) {
+  const { t } = useTranslation();
+  const start = useStartAttempt(enrolmentId, 'PRE');
+  const [attempt, setAttempt] = useState<WorkerAttempt | null>(null);
+  const taking = attempt !== null;
+  useEffect(() => {
+    onTakingChange(taking);
+    return () => onTakingChange(false);
+  }, [taking, onTakingChange]);
+
+  if (attempt) return <Taking enrolmentId={enrolmentId} attempt={attempt} onResult={() => setAttempt(null)} />;
+  return (
+    <section className="grid gap-3">
+      <ItemCard icon={ListChecks} tone="info" title={t('worker.preTest.title')} meta={t('worker.preTest.hint')} />
+      <ErrorBox error={start.error} />
+      <Button size="lg" className="h-14 text-lg" disabled={start.isPending} onClick={() => start.mutate(undefined, { onSuccess: setAttempt })}>
+        {t('worker.preTest.start')}
+      </Button>
     </section>
   );
 }
@@ -156,9 +183,13 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
             <p className="text-lg leading-snug font-semibold">{q.text}</p>
           </div>
           {q.kind === 'MULTIPLE' && <Chip className="justify-self-start">{t('worker.quiz.pickAll')}</Chip>}
-          {q.options.map((o) => {
+          <div className={cn('grid gap-3', q.options.some((o) => o.imageUrl) && 'grid-cols-2')}>
+          {q.options.map((o, position) => {
             const multiple = q.kind === 'MULTIPLE';
             const on = (answers[q.id] ?? []).includes(o.id);
+            if (q.options.some((x) => x.imageUrl)) {
+              return <PictureOption key={o.id} option={o} number={position + 1} name={q.id} multiple={multiple} on={on} onChange={(checked) => choose(q.id, o.id, multiple, checked)} />;
+            }
             return (
               <label
                 key={o.id}
@@ -175,6 +206,7 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
               </label>
             );
           })}
+          </div>
         </fieldset>
       ))}
       <ErrorBox error={submit.error} />
@@ -182,6 +214,37 @@ function Taking({ enrolmentId, attempt, onResult }: { enrolmentId: string; attem
         {submit.isPending ? t('worker.quiz.submitting') : t('worker.quiz.submit')}
       </Button>
     </form>
+  );
+}
+
+/** An answer in a question that has pictures: tapping the tile chooses it, the corner button enlarges. */
+function PictureOption({ option, number, name, multiple, on, onChange }: { option: WorkerAttempt['questions'][number]['options'][number]; number: number; name: string; multiple: boolean; on: boolean; onChange: (checked: boolean) => void }) {
+  const { t } = useTranslation();
+  const [large, setLarge] = useState(false);
+  const label = option.text || t('worker.quiz.optionPicture', { number });
+  return (
+    <div className={cn('relative min-w-0 border', on ? 'border-primary bg-primary/10 ring-primary ring-2' : 'border-border')}>
+      <label className="flex h-full flex-col">
+        {option.imageUrl && <img src={option.imageUrl} alt="" className="bg-muted aspect-square w-full object-contain" />}
+        <span className="flex min-h-14 items-center gap-2 px-2 py-2 text-lg">
+          <input className="size-6 shrink-0" type={multiple ? 'checkbox' : 'radio'} name={name} checked={on} onChange={(e) => onChange(e.target.checked)} />
+          <span className={cn('min-w-0 break-words', on && 'font-medium')}>{label}</span>
+        </span>
+      </label>
+      {option.imageUrl && (
+        <>
+          <Button type="button" size="icon" variant="outline" className="bg-background absolute top-1 right-1 size-11" aria-label={t('worker.quiz.enlarge', { number })} onClick={() => setLarge(true)}>
+            <Maximize2 className="size-5" />
+          </Button>
+          <Dialog open={large} onOpenChange={setLarge}>
+            <DialogContent className="p-2 pt-12" aria-describedby={undefined}>
+              <DialogTitle className="sr-only">{label}</DialogTitle>
+              <img src={option.imageUrl} alt={label} className="max-h-[75dvh] w-full object-contain" />
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
+    </div>
   );
 }
 

@@ -11,6 +11,8 @@ export interface ClassSummary {
   instructor: { id: string; name: string };
   credentialType: { id: string; name: string } | null;
   startsAt: string;
+  /** Last day of a session that runs several days. */
+  endsOn: string | null;
   capacity: number;
   enrolled: number;
   attended: number;
@@ -19,6 +21,11 @@ export interface ClassSummary {
 }
 
 export interface ClassDetail extends ClassSummary {
+  /** A session of a course: tests and a practical result instead of pass or fail. */
+  usesPractical: boolean;
+  /** Null when the course has no such test. */
+  preTest: { open: boolean } | null;
+  postTest: { open: boolean } | null;
   roster: {
     person: { id: string; workerId: string; name: string };
     organisation: { id: string; name: string };
@@ -26,6 +33,8 @@ export interface ClassDetail extends ClassSummary {
     attendedVia: string | null;
     attendedAt: string | null;
     credentialId: string | null;
+    practical: 'C' | 'NC' | null;
+    scores: { pre: number | null; post: number | null; effectiveness: number | null };
   }[];
 }
 
@@ -34,7 +43,9 @@ export interface ClassInput {
   siteId: string;
   instructorId: string;
   startsAt: string;
+  endsOn?: string;
   capacity: number;
+  courseId?: string;
   credentialTypeId?: string;
 }
 
@@ -49,6 +60,8 @@ export function useClass(tenantId: string, classId: string | null) {
   return useQuery({
     queryKey: [...root(tenantId), 'one', classId],
     enabled: classId !== null,
+    // Workers submit their tests from their phones while the instructor watches this page.
+    refetchInterval: (query) => (query.state.data?.preTest?.open || query.state.data?.postTest?.open ? 10_000 : false),
     queryFn: async () => (await api<ClassDetail>(`${base(tenantId)}/${classId}`)).data,
   });
 }
@@ -93,13 +106,25 @@ export function useDecide(tenantId: string, classId: string) {
   );
 }
 
-/** The attendance sheet as a PDF the browser saves. */
-export function useDownloadSheet(tenantId: string) {
+export function useSetTests(tenantId: string, classId: string) {
+  return useChange(tenantId, async (input: { pre?: boolean; post?: boolean }) =>
+    (await api<ClassDetail>(`${base(tenantId)}/${classId}/tests`, { method: 'PATCH', body: input })).data,
+  );
+}
+
+export function usePractical(tenantId: string, classId: string) {
+  return useChange(tenantId, async (input: { personId: string; result: 'C' | 'NC' }) =>
+    (await api<ClassDetail>(`${base(tenantId)}/${classId}/attendees/${input.personId}/practical`, { method: 'POST', body: { result: input.result } })).data,
+  );
+}
+
+/** The attendance sheet (PDF) or the session report (Excel), as a file the browser saves. */
+export function useDownloadClassFile(tenantId: string, kind: 'sheet' | 'report') {
   return useMutation({
     mutationFn: async (classId: string) => {
-      const { data } = await api<{ filename: string; contentBase64: string }>(`${base(tenantId)}/${classId}/sheet`);
+      const { data } = await api<{ filename: string; contentType: string; contentBase64: string }>(`${base(tenantId)}/${classId}/${kind}`);
       const bytes = Uint8Array.from(atob(data.contentBase64), (c) => c.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const url = URL.createObjectURL(new Blob([bytes], { type: data.contentType }));
       const link = document.createElement('a');
       link.href = url;
       link.download = data.filename;

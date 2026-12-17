@@ -1,3 +1,4 @@
+import { intlLocale } from '@/i18n';
 import type { LessonType, VersionStatus } from '@/api/courses';
 import { t } from '@/i18n';
 
@@ -58,4 +59,11 @@ export function youtubeWatchUrl(videoId: string): string {
 /** The privacy-enhanced embed address; the backend stored only the 11-character id. */
 export function youtubeEmbedUrl(videoId: string): string {
   return `https://www.youtube-nocookie.com/embed/${videoId}`;
+}
+
+const percent = new Intl.NumberFormat(intlLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** How much a training raised the score, as the client reports it: `61,36%`. */
+export function effectivenessText(value: number | null): string {
+  return value === null ? '–' : `${percent.format(value)}%`;
 }

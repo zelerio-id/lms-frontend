@@ -3,7 +3,7 @@ import type { classes as idClasses } from '../id/classes';
 
 export const classes: Messages<typeof idClasses> = {
   outcomes: { ENROLLED: 'Enrolled', ATTENDED: 'Attended', PASSED: 'Passed', FAILED: 'Failed' },
-  description: 'Attendance is taken by scanning the worker\'s QR card, or by worker ID. Only those marked as passed receive the credential.',
+  description: 'Classroom training: take attendance, open the pre-test and post-test on the attendees\' phones, then record the practical result.',
   seats: '{{enrolled}} of {{capacity}} seats taken',
   none: 'No classes yet.',
   cancelled: 'Cancelled',
@@ -37,5 +37,28 @@ export const classes: Messages<typeof idClasses> = {
   viaWorkerId: 'worker ID',
   pass: 'Pass',
   fail: 'Fail',
+  course: 'Training',
+  noCourse: 'No training (pass or fail only)',
+  endsOn: 'Last day (if more than one)',
+  period: '{{start}} to {{end}}',
+  downloadReport: 'Download report (Excel)',
+  tests: {
+    pre: 'Pre-test',
+    post: 'Post-test',
+    open: 'open',
+    closed: 'closed',
+    openAction: { pre: 'Open pre-test', post: 'Open post-test' },
+    closeAction: { pre: 'Close pre-test', post: 'Close post-test' },
+    hint: 'An open test can be taken by attendees marked present, on their own phones.',
+  },
+  scores: { pre: 'Pre {{score}}', post: 'Post {{score}}', effectiveness: 'Effectiveness {{value}}' },
+  practical: {
+    label: 'Practical result for {{name}}',
+    C: 'Competent (C)',
+    NC: 'Not yet competent (NC)',
+    notYet: 'Not yet competent',
+    waitingPostTest: 'Competent, waiting for a passed post-test',
+  },
+  practicalFrom: 'The practical result can be recorded from {{time}}.',
   decideFrom: 'Pass or fail can be recorded from {{time}}.',
 };

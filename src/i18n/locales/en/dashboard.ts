@@ -2,7 +2,20 @@ import type { Messages } from '../types';
 import type { dashboard as idDashboard } from '../id/dashboard';
 
 export const dashboard: Messages<typeof idDashboard> = {
-  summary: 'Compliance summary',
+  training: {
+    open_one: '{{count}} training not finished',
+    open_other: '{{count}} trainings not finished',
+    done: '{{done}} of {{total}} finished',
+    late_one: '{{count}} training is past its due date',
+    late_other: '{{count}} trainings are past their due date',
+    sops_one: '{{count}} SOP is unacknowledged and past its due date',
+    sops_other: '{{count}} SOPs are unacknowledged and past their due date',
+    classes_one: '{{count}} class coming up',
+    classes_other: '{{count}} classes coming up',
+    noClasses: 'No class scheduled yet',
+    nextClass: 'Next: {{title}}, {{when}}',
+  },
+  summary: 'Summary',
   filters: { site: 'Site', contractor: 'Contractor', position: 'Position', all: 'All' },
   columns: { spread: 'Distribution' },
   groups: { bad_one: '{{count}} may not', bad_other: '{{count}} may not', clear: 'all may work' },

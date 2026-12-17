@@ -22,6 +22,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ApiError } from '@/lib/api';
+import { COMPETENCIES_ENABLED } from '@/lib/features';
 import { errorText } from '@/lib/error-messages';
 import { applyApiErrors } from '@/lib/errors';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +36,7 @@ const schema = z.object({
     .refine((value) => value === '' || /^[A-Za-z0-9][A-Za-z0-9._\-/]{1,}$/.test(value), t('persons.dialog.validation.workerIdFormat')),
   name: z.string().trim().min(2, t('persons.dialog.validation.nameMin')).max(120, t('persons.dialog.validation.nameMax')),
   badgeNumber: z.string().trim().max(40, t('persons.dialog.validation.max40')),
+  grade: z.string().trim().max(40, t('persons.dialog.validation.max40')),
   nik: z.string().trim().refine((value) => value === '' || /^\d{16}$/.test(value), t('persons.dialog.validation.nik')),
   organisationId: z.string().min(1, t('persons.dialog.validation.organisation')),
 });
@@ -67,7 +69,7 @@ export function PersonDialog({
   const [serverError, setServerError] = useState<unknown>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { workerId: '', name: '', badgeNumber: '', nik: '', organisationId: '' },
+    defaultValues: { workerId: '', name: '', badgeNumber: '', grade: '', nik: '', organisationId: '' },
   });
 
   // The API narrows what the user may register under; the list is already their scope.
@@ -83,6 +85,7 @@ export function PersonDialog({
       workerId: person?.workerId ?? '',
       name: person?.name ?? '',
       badgeNumber: person?.badgeNumber ?? '',
+      grade: person?.grade ?? '',
       nik: '',
       organisationId: person?.organisation.id ?? (choices.length === 1 ? choices[0]!.id : ''),
     });
@@ -108,6 +111,7 @@ export function PersonDialog({
           workerId: values.workerId || undefined,
           name: values.name,
           badgeNumber: values.badgeNumber || undefined,
+          grade: values.grade || undefined,
           nik: values.nik || undefined,
           organisationId: values.organisationId,
           photoId: photo?.id,
@@ -130,6 +134,7 @@ export function PersonDialog({
       {
         name: values.name,
         badgeNumber: values.badgeNumber || null,
+        ...(COMPETENCIES_ENABLED ? { grade: values.grade || null } : {}),
         ...(values.nik ? { nik: values.nik } : clearNik ? { nik: null } : {}),
         ...(photoChanged ? { photoId: photo?.id ?? null } : {}),
       },
@@ -226,6 +231,21 @@ export function PersonDialog({
                 </FormItem>
               )}
             />
+            {COMPETENCIES_ENABLED && (
+              <FormField
+                control={form.control}
+                name="grade"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('persons.dialog.gradeOptional')}</FormLabel>
+                    <FormControl>
+                      <Input placeholder="M2" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="nik"

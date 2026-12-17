@@ -1,4 +1,4 @@
-import { ArrowLeft, HardHat, CircleCheck, Clock, ClipboardCheck, Pickaxe, Gauge, ListTodo, OctagonX, QrCode, ShieldAlert, TriangleAlert, type LucideIcon, IdCard, UserRound } from 'lucide-react';
+import { ArrowLeft, HardHat, CircleCheck, Clock, ClipboardCheck, Pickaxe, Gauge, ListTodo, OctagonX, QrCode, ShieldAlert, TriangleAlert, type LucideIcon, IdCard, UserRound, ClipboardList } from 'lucide-react';
 import { ErrorBox } from '@/components/error-box';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,6 +12,8 @@ import { PersonAvatar } from '@/components/person-avatar';
 import { cn } from '@/lib/utils';
 import { WorkerCourseList, WorkerCoursePlayer, WorkerHomeCourses } from './courses';
 import { WorkerSopList } from './sops';
+import { COMPETENCIES_ENABLED, CREDENTIALS_ENABLED } from '@/lib/features';
+import { WorkerLearning } from './learning';
 import { StatusBanner } from './status-banner';
 import { Chip, ItemCard, SectionHeading, type Tone } from './cards';
 import { useTranslation } from 'react-i18next';
@@ -21,11 +23,12 @@ export function WorkerHome() {
   const { t } = useTranslation();
   const home = useWorkerHome();
   const data = home.data;
-  const pass = useWorkerPass(Boolean(data?.card.active));
+  const pass = useWorkerPass(CREDENTIALS_ENABLED && Boolean(data?.card.active));
   const [course, setCourse] = useState<string | null>(null);
   const [tab, setTab] = useState<TabId>('home');
   const [allCredentials, setAllCredentials] = useState(false);
   const [allCourses, setAllCourses] = useState(false);
+  const [learning, setLearning] = useState(false);
 
   if (home.isLoading) return <Skeleton className="h-64 w-full" />;
   if (!data) return <ErrorBox error={home.error} />;
@@ -38,6 +41,7 @@ export function WorkerHome() {
     setCourse(null);
     setAllCredentials(false);
     setAllCourses(false);
+    setLearning(false);
     setTab(next);
   };
 
@@ -47,7 +51,7 @@ export function WorkerHome() {
         <>
           <WorkerHomeCourses onOpen={openCourse} onShowAll={() => { choose('courses'); setAllCourses(true); }} />
           {data.statuses
-            .filter((status) => status.reasons.length > 0)
+            .filter((status) => CREDENTIALS_ENABLED && status.reasons.length > 0)
             .map((status) => (
               <section key={status.engagementId} className="grid gap-3">
                 <SectionHeading icon={ListTodo} count={status.reasons.length}>
@@ -84,7 +88,8 @@ export function WorkerHome() {
           <CredentialList credentials={data.credentials} />
         </>
       )}
-      {tab === 'profile' && !allCredentials && (
+      {tab === 'profile' && learning && <WorkerLearning onBack={() => setLearning(false)} />}
+      {tab === 'profile' && !allCredentials && !learning && (
         <>
           <div className="flex items-center gap-3">
             <PersonAvatar name={data.person.name} className="size-14 shrink-0 rounded-none text-xl font-semibold" />
@@ -93,7 +98,8 @@ export function WorkerHome() {
               <p className="text-muted-foreground text-lg">{t('worker.home.id', { workerId: data.person.workerId })}</p>
             </div>
           </div>
-          <StatusBanner state={data.state} />
+          {CREDENTIALS_ENABLED && <StatusBanner state={data.state} />}
+          {CREDENTIALS_ENABLED && (
           <section className="bg-card grid gap-4 border px-3 py-3">
             <SectionHeading icon={QrCode}>{t('worker.home.qrTitle')}</SectionHeading>
             {!data.card.active ? (
@@ -107,6 +113,7 @@ export function WorkerHome() {
               <ErrorBox error={pass.error} />
             )}
           </section>
+          )}
           {data.statuses.length > 0 && (
             <ul className="grid gap-3">
               {data.statuses.map((status) => (
@@ -116,7 +123,8 @@ export function WorkerHome() {
               ))}
             </ul>
           )}
-          <CredentialSummary credentials={data.credentials} onShowAll={() => setAllCredentials(true)} />
+          {CREDENTIALS_ENABLED && <CredentialSummary credentials={data.credentials} onShowAll={() => setAllCredentials(true)} />}
+          {COMPETENCIES_ENABLED && <ItemCard icon={ClipboardList} title={t('worker.home.learning')} meta={t('worker.home.learningHint')} onClick={() => setLearning(true)} />}
           <Button variant="outline" size="lg" className="h-14 text-lg" onClick={() => void workerLogout()}>
             {t('worker.logout')}
           </Button>

@@ -5,6 +5,8 @@ import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
 import { tenantsWhere } from '@/lib/access';
 import { ComplianceDashboard } from './compliance-dashboard';
+import { TrainingDashboard } from './training-dashboard';
+import { CREDENTIALS_ENABLED } from '@/lib/features';
 import { api } from '@/lib/api';
 import type { User } from '@/lib/session';
 
@@ -26,7 +28,7 @@ export function Dashboard() {
         <ErrorBox error={me.error} />
         {tenantsWhere(me.data, ['TENANT_ADMIN', 'CONTRACTOR_ADMIN', 'VERIFIER', 'APPROVER']).map((tenant) => (
           <section key={tenant.id} className="mb-12">
-            <ComplianceDashboard tenantId={tenant.id} tenantName={tenant.name} />
+            {CREDENTIALS_ENABLED ? <ComplianceDashboard tenantId={tenant.id} tenantName={tenant.name} /> : <TrainingDashboard tenantId={tenant.id} tenantName={tenant.name} />}
           </section>
         ))}
         {me.data?.roles.length === 0 && <p className="text-muted-foreground max-w-xl">{t('dashboard.noAccess')}</p>}

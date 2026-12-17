@@ -10,7 +10,7 @@ import { ListDetail, PANEL_CLASS, StatusLine } from '@/components/list-detail';
 import { Button } from '@/components/ui/button';
 import { progressText } from '@/lib/courses';
 import { formatDay } from '@/lib/credentials';
-import { REQUIRED_COURSES_ENABLED } from '@/lib/features';
+import { CREDENTIALS_ENABLED, COMPETENCIES_ENABLED, REQUIRED_COURSES_ENABLED } from '@/lib/features';
 import { useTranslation } from 'react-i18next';
 import { AssignDialog } from './detail';
 import { outstandingCounts, worstFirst } from './outstanding';
@@ -35,7 +35,7 @@ export function CourseBrowser({ tenantId, courses, overdue }: { tenantId: string
         return {
           id: course.id,
           title: course.title,
-          keywords: [course.earns?.name],
+          keywords: [course.earns?.name, course.code],
           badge: course.active ? undefined : t('credentialTypes.list.inactive'),
           status:
             outstanding > 0 ? (
@@ -84,12 +84,14 @@ function CoursePanel({ tenantId, course }: { tenantId: string; course: CourseSum
           <h2 className="text-xl font-semibold">{course.title}</h2>
           <p className="text-muted-foreground mt-1 text-sm">
             {[
+              COMPETENCIES_ENABLED && course.code,
               t('courses.admin.browser.lessons', { count: course.lessonCount }),
+              COMPETENCIES_ENABLED && course.competencyCount > 0 && t('courses.admin.competencies.count', { count: course.competencyCount }),
               course.published ? t('courses.admin.isPublished') : t('courses.admin.notPublished'),
               course.latest.status === 'DRAFT' && course.published && t('courses.admin.unsaved'),
             ].filter(Boolean).join(' · ')}
           </p>
-          {course.earns && <p className="text-muted-foreground text-sm">{t('courses.admin.earns', { name: course.earns.name })}</p>}
+          {CREDENTIALS_ENABLED && course.earns && <p className="text-muted-foreground text-sm">{t('courses.admin.earns', { name: course.earns.name })}</p>}
         </div>
         <Button asChild variant="outline">
           <Link to="/tenants/$tenantId/courses/$courseId" params={{ tenantId, courseId: course.id }}>{t('courses.admin.browser.open')}</Link>

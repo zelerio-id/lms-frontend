@@ -28,7 +28,11 @@ import {
 import { useUploadAttachment } from '@/api/attachments';
 import { usePersons } from '@/api/persons';
 import { RulesPanel } from './rules-panel';
-import { QuizPanel } from './quiz-panel';
+import { PreQuizPanel, QuizPanel } from './quiz-panel';
+import { CompetenciesPanel } from './competencies-panel';
+import { CourseInfo } from './course-info';
+import { COMPETENCIES_ENABLED } from '@/lib/features';
+import { FeedbackPanel } from './feedback-panel';
 import { ChoiceSelect } from '@/components/choice-select';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
@@ -43,7 +47,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { canManageCourses } from '@/lib/access';
 import { formatBytes } from '@/lib/attachments';
-import { LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, youtubeWatchUrl } from '@/lib/courses';
+import { effectivenessText, LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, youtubeWatchUrl } from '@/lib/courses';
 import { formatDay, todayInJakarta } from '@/lib/credentials';
 import { useSession } from '@/lib/use-session';
 import { useTranslation } from 'react-i18next';
@@ -102,9 +106,11 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
               {!course.data.active && <Badge variant="outline">{t('credentialTypes.list.inactive')}</Badge>}
             </div>
             <Cover tenantId={tenantId} courseId={courseId} url={course.data.coverUrl} canManage={canManage} />
+            {COMPETENCIES_ENABLED && <CourseInfo tenantId={tenantId} course={course.data} canManage={canManage} />}
             {published && <DueDate tenantId={tenantId} courseId={courseId} dueOn={course.data.dueOn} canManage={canManage} />}
             {version.data && <VersionPanel tenantId={tenantId} courseId={courseId} version={version.data} canManage={canManage} active={course.data.active} published={published !== undefined} />}
             {canManage && <RulesPanel key={JSON.stringify([course.data.prerequisites, course.data.targets, course.data.visitorBriefing, course.data.selfEnrolment])} tenantId={tenantId} course={course.data} />}
+            {COMPETENCIES_ENABLED && canManage && published && <FeedbackPanel tenantId={tenantId} courseId={courseId} />}
             <Enrolments tenantId={tenantId} courseId={courseId} />
           </>
         )}
@@ -378,7 +384,7 @@ function VersionPanel({ tenantId, courseId, version, canManage, active, publishe
             <Button
               size="sm"
               variant="default"
-              disabled={publish.isPending || discard.isPending || version.lessons.length === 0}
+              disabled={publish.isPending || discard.isPending || (version.lessons.length === 0 && !version.quiz && version.competencies.length === 0)}
               onClick={() => (published ? setConfirming('save') : publish.mutate(undefined, { onSuccess: () => toast.success(t('courses.admin.published')) }))}
             >
               {published ? t('common.actions.save') : t('courses.admin.publish')}
@@ -431,7 +437,9 @@ function VersionPanel({ tenantId, courseId, version, canManage, active, publishe
           })}
         </ol>
       )}
+      <PreQuizPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />
       <QuizPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />
+      {COMPETENCIES_ENABLED && <CompetenciesPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />}
       {editing && <LessonDialog tenantId={tenantId} courseId={courseId} versionId={version.id} lesson={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
       {assigning && <AssignDialog tenantId={tenantId} courseId={courseId} version={version} onClose={() => setAssigning(false)} />}
       {confirming && (
@@ -673,6 +681,7 @@ export function AssignDialog({ tenantId, courseId, version, onClose }: { tenantI
 function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string }) {
   const { t } = useTranslation();
   const list = useCourseEnrolments(tenantId, courseId);
+  const scored = (list.data ?? []).some((row) => row.preScore !== null || row.postScore !== null);
   const rows = list.data ?? [];
   return (
     <section>
@@ -687,6 +696,13 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
               <TableHead>{t('common.fields.organisation')}</TableHead>
               <TableHead>{t('courses.admin.enrolmentColumns.progress')}</TableHead>
               <TableHead>{t('courses.admin.enrolmentColumns.done')}</TableHead>
+              {scored && (
+                <>
+                  <TableHead className="text-right">{t('courses.admin.enrolmentColumns.pre')}</TableHead>
+                  <TableHead className="text-right">{t('courses.admin.enrolmentColumns.post')}</TableHead>
+                  <TableHead className="text-right">{t('courses.admin.enrolmentColumns.effectiveness')}</TableHead>
+                </>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -704,6 +720,13 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
                   <TableCell>{row.organisation.name}</TableCell>
                   <TableCell>{progressText(row.lessonsDone, row.lessonsTotal)}</TableCell>
                   <TableCell>{row.completedOn ? formatDay(row.completedOn) : '-'}</TableCell>
+                  {scored && (
+                    <>
+                      <TableCell className="text-right tabular-nums">{row.preScore ?? '–'}</TableCell>
+                      <TableCell className="text-right tabular-nums">{row.postScore ?? '–'}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap tabular-nums">{effectivenessText(row.effectiveness)}</TableCell>
+                    </>
+                  )}
                 </TableRow>
               ))
             )}

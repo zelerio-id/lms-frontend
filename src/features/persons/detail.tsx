@@ -17,6 +17,9 @@ import { WorkerLoginSection } from './components/worker-login-section';
 import { PersonCompliance } from '@/features/compliance/components/person-compliance';
 import { CredentialsSection } from '@/features/credentials/components/credentials-section';
 import { PersonAvatar } from '@/components/person-avatar';
+import { PersonCompetencies } from '@/features/competencies/person-competencies';
+import { PersonReport } from '@/features/learning-report/person-report';
+import { CREDENTIALS_ENABLED, COMPETENCIES_ENABLED } from '@/lib/features';
 import { EndEngagementDialog } from './components/end-engagement-dialog';
 import { EngagementDialog } from './components/engagement-dialog';
 import { PersonDialog } from './components/person-dialog';
@@ -101,6 +104,13 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
               </dd>
             </dl>
 
+            {COMPETENCIES_ENABLED && canManage && (
+              <>
+                <PersonReport tenantId={tenantId} personId={personId} />
+                <PersonCompetencies tenantId={tenantId} personId={personId} />
+              </>
+            )}
+
             <div className="mb-3 flex items-center justify-between gap-2">
               <h3 className="text-lg font-semibold">{t('persons.detail.placements')}</h3>
               {canManage && (
@@ -172,10 +182,10 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
                 </TableBody>
               </Table>
             </div>
-            <PersonCompliance tenantId={tenantId} personId={personId} />
-            <CardSection tenantId={tenantId} personId={personId} canManage={canManage} />
+            {CREDENTIALS_ENABLED && <PersonCompliance tenantId={tenantId} personId={personId} />}
+            {CREDENTIALS_ENABLED && <CardSection tenantId={tenantId} personId={personId} canManage={canManage} />}
             {canManage && <WorkerLoginSection tenantId={tenantId} personId={personId} workerId={data.workerId} />}
-            <CredentialsSection tenantId={tenantId} personId={personId} canManage={canManage} canHold={canHoldCredentials(user, tenantId)} />
+            {CREDENTIALS_ENABLED && <CredentialsSection tenantId={tenantId} personId={personId} canManage={canManage} canHold={canHoldCredentials(user, tenantId)} />}
             {canManage && (
               <PersonDialog tenantId={tenantId} person={data} open={editing} onClose={() => setEditing(false)} />
             )}

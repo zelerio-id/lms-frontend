@@ -1,9 +1,13 @@
-import { Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ImagePlus, Pencil, Trash2, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useUploadAttachment } from '@/api/attachments';
 import { toast } from 'sonner';
 import {
   useAddQuestion,
+  useCopyPreQuiz,
   useQuizReport,
+  useSetPreQuiz,
+  type QuizKind,
   useRemoveQuestion,
   useRemoveQuiz,
   useSetQuiz,
@@ -23,6 +27,7 @@ import { Label } from '@/components/ui/label';
 import { QUESTION_KIND_LABELS, quizRulesText } from '@/lib/courses';
 import { useTranslation } from 'react-i18next';
 import { t } from '@/i18n';
+import { COMPETENCIES_ENABLED } from '@/lib/features';
 
 const EMPTY: QuizSettings = {
   title: t('courses.admin.quiz.defaultTitle'),
@@ -88,41 +93,107 @@ export function QuizPanel({ tenantId, courseId, version, canManage }: { tenantId
       {quiz.questions.length === 0 ? (
         <p className="text-muted-foreground border-2 p-4 text-sm">{t('courses.admin.quiz.noQuestions')}</p>
       ) : (
-        <ol className="grid gap-2">
-          {quiz.questions.map((q, index) => (
-            <li key={q.id} className="border-2 p-3">
-              <div className="flex items-start gap-2">
-                <span className="text-muted-foreground w-5 text-sm">{index + 1}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{q.text}</p>
-                  <p className="text-muted-foreground text-sm">{QUESTION_KIND_LABELS[q.kind]}</p>
-                  <ul className="mt-1 text-sm">
-                    {q.options.map((o) => (
-                      <li key={o.id} className={o.correct ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}>
-                        {o.correct ? '✓' : '•'} {o.text}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                {canManage && draft && (
-                  <div className="flex gap-1">
-                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.quiz.editQuestion')} onClick={() => setEditing(q)}>
-                      <Pencil className="size-4" />
-                    </Button>
-                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.quiz.deleteQuestion')} disabled={removeQuestion.isPending} onClick={() => removeQuestion.mutate(q.id)}>
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <QuestionList questions={quiz.questions} editable={canManage && draft} removing={removeQuestion.isPending} onEdit={setEditing} onRemove={(id) => removeQuestion.mutate(id)} />
       )}
       {!draft && <Report tenantId={tenantId} courseId={courseId} versionId={version.id} />}
       {settingsOpen && <SettingsDialog tenantId={tenantId} courseId={courseId} versionId={version.id} initial={quiz} onClose={() => setSettingsOpen(false)} />}
       {editing && (
         <QuestionDialog tenantId={tenantId} courseId={courseId} versionId={version.id} question={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
+      )}
+    </section>
+  );
+}
+
+function QuestionList({ questions, editable, removing, onEdit, onRemove }: { questions: QuizQuestion[]; editable: boolean; removing: boolean; onEdit: (question: QuizQuestion) => void; onRemove: (id: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <ol className="grid gap-2">
+      {questions.map((q, index) => (
+        <li key={q.id} className="border-2 p-3">
+          <div className="flex items-start gap-2">
+            <span className="text-muted-foreground w-5 text-sm">{index + 1}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">{q.text}</p>
+              <p className="text-muted-foreground text-sm">{QUESTION_KIND_LABELS[q.kind]}</p>
+              <ul className="mt-1 text-sm">
+                {q.options.map((o) => (
+                  <li key={o.id} className={o.correct ? 'font-medium text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}>
+                    {o.correct ? '✓' : '•'} {o.text}
+                    {o.imageUrl && <img src={o.imageUrl} alt={o.text} className="my-1 ml-4 size-20 border object-contain" />}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {editable && (
+              <div className="flex gap-1">
+                <Button size="icon" variant="ghost" aria-label={t('courses.admin.quiz.editQuestion')} onClick={() => onEdit(q)}>
+                  <Pencil className="size-4" />
+                </Button>
+                <Button size="icon" variant="ghost" aria-label={t('courses.admin.quiz.deleteQuestion')} disabled={removing} onClick={() => onRemove(q.id)}>
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** The pre-test of a course version: asked once before the lessons, with no pass mark. */
+export function PreQuizPanel({ tenantId, courseId, version, canManage }: { tenantId: string; courseId: string; version: CourseVersion; canManage: boolean }) {
+  const { t } = useTranslation();
+  const editable = canManage && version.status === 'DRAFT';
+  const quiz = version.preQuiz;
+  const create = useSetPreQuiz(tenantId, courseId, version.id);
+  const copy = useCopyPreQuiz(tenantId, courseId, version.id);
+  const remove = useRemoveQuiz(tenantId, courseId, version.id, 'PRE');
+  const removeQuestion = useRemoveQuestion(tenantId, courseId, version.id, 'PRE');
+  const [editing, setEditing] = useState<QuizQuestion | 'new' | null>(null);
+
+  if (!quiz && (!editable || !COMPETENCIES_ENABLED)) return null;
+  const canCopy = editable && (version.quiz?.questions.length ?? 0) > 0 && (quiz?.questions.length ?? 0) === 0;
+  return (
+    <section className="mt-6">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-base font-semibold">{t('courses.admin.preQuiz.heading')}</h3>
+          <p className="text-muted-foreground text-sm">{t('courses.admin.preQuiz.hint')}</p>
+        </div>
+        {editable && (
+          <div className="flex flex-wrap gap-2">
+            {canCopy && (
+              <Button size="sm" variant="outline" disabled={copy.isPending} onClick={() => copy.mutate()}>
+                {t('courses.admin.preQuiz.copy')}
+              </Button>
+            )}
+            {quiz ? (
+              <>
+                <Button size="sm" onClick={() => setEditing('new')}>
+                  {t('courses.admin.quiz.addQuestion')}
+                </Button>
+                <Button size="sm" variant="outline" disabled={remove.isPending} onClick={() => remove.mutate()}>
+                  {t('courses.admin.preQuiz.remove')}
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" variant="outline" disabled={create.isPending} onClick={() => create.mutate(t('courses.admin.preQuiz.heading'))}>
+                {t('courses.admin.preQuiz.add')}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+      <ErrorBox error={create.error ?? copy.error ?? remove.error ?? removeQuestion.error} />
+      {quiz &&
+        (quiz.questions.length === 0 ? (
+          <p className="text-muted-foreground border-2 p-4 text-sm">{t('courses.admin.quiz.noQuestions')}</p>
+        ) : (
+          <QuestionList questions={quiz.questions} editable={editable} removing={removeQuestion.isPending} onEdit={setEditing} onRemove={(id) => removeQuestion.mutate(id)} />
+        ))}
+      {editing && (
+        <QuestionDialog tenantId={tenantId} courseId={courseId} versionId={version.id} quizKind="PRE" question={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
       )}
     </section>
   );
@@ -235,24 +306,40 @@ function SettingsDialog({ tenantId, courseId, versionId, initial, onClose }: { t
   );
 }
 
-function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { tenantId: string; courseId: string; versionId: string; question: QuizQuestion | null; onClose: () => void }) {
+type OptionDraft = { key: string; text: string; imageId: string | null; imageUrl: string | null; correct: boolean };
+
+function QuestionDialog({ tenantId, courseId, versionId, quizKind = 'POST', question, onClose }: { tenantId: string; courseId: string; versionId: string; quizKind?: QuizKind; question: QuizQuestion | null; onClose: () => void }) {
   const { t } = useTranslation();
-  const add = useAddQuestion(tenantId, courseId, versionId);
-  const update = useUpdateQuestion(tenantId, courseId, versionId);
+  const add = useAddQuestion(tenantId, courseId, versionId, quizKind);
+  const update = useUpdateQuestion(tenantId, courseId, versionId, quizKind);
   const [kind, setKind] = useState<QuestionKind>(question?.kind ?? 'SINGLE');
   const [text, setText] = useState(question?.text ?? '');
-  const [options, setOptions] = useState<{ text: string; correct: boolean }[]>(
-    question && question.kind !== 'TRUE_FALSE' ? question.options.map((o) => ({ text: o.text, correct: o.correct })) : [{ text: '', correct: true }, { text: '', correct: false }],
+  const nextKey = useRef(0);
+  const blank = (correct: boolean): OptionDraft => ({ key: String(nextKey.current++), text: '', imageId: null, imageUrl: null, correct });
+  const [options, setOptions] = useState<OptionDraft[]>(() =>
+    question && question.kind !== 'TRUE_FALSE'
+      ? question.options.map((o) => ({ key: o.id, text: o.text, imageId: o.imageId, imageUrl: o.imageUrl, correct: o.correct }))
+      : [blank(true), blank(false)],
   );
+  const upload = useUploadAttachment(tenantId);
+
+  function addPicture(key: string, file: File) {
+    upload.mutate(file, {
+      onSuccess: (saved) => {
+        const imageUrl = URL.createObjectURL(file);
+        setOptions((current) => current.map((o) => (o.key === key ? { ...o, imageId: saved.id, imageUrl } : o)));
+      },
+    });
+  }
   const [answer, setAnswer] = useState(question?.kind === 'TRUE_FALSE' ? (question.options.find((o) => o.correct)?.id === 'true') : true);
-  const pending = add.isPending || update.isPending;
+  const pending = add.isPending || update.isPending || upload.isPending;
 
   function setCorrect(index: number, correct: boolean) {
     setOptions((current) => current.map((o, i) => (kind === 'SINGLE' ? { ...o, correct: i === index } : i === index ? { ...o, correct } : o)));
   }
 
   function submit() {
-    const input: QuestionInput = kind === 'TRUE_FALSE' ? { kind, text, answer } : { kind, text, options };
+    const input: QuestionInput = kind === 'TRUE_FALSE' ? { kind, text, answer } : { kind, text, options: options.map(({ text, imageId, correct }) => ({ text, imageId, correct })) };
     const done = { onSuccess: () => { toast.success(t('courses.admin.quiz.questionSaved')); onClose(); } };
     if (question) update.mutate({ questionId: question.id, ...input }, done);
     else add.mutate(input, done);
@@ -293,7 +380,8 @@ function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { 
             <div className="grid gap-2">
               <Label>{t('courses.admin.quiz.options')}</Label>
               {options.map((o, index) => (
-                <div key={index} className="flex items-center gap-2">
+                <div key={o.key} className="grid gap-1">
+                <div className="flex items-center gap-2">
                   <input
                     type={kind === 'SINGLE' ? 'radio' : 'checkbox'}
                     name="q-correct"
@@ -304,24 +392,51 @@ function QuestionDialog({ tenantId, courseId, versionId, question, onClose }: { 
                   <Input
                     aria-label={t('courses.admin.quiz.option', { number: index + 1 })}
                     value={o.text}
-                    required
+                    required={!o.imageId}
                     onChange={(e) => setOptions((current) => current.map((x, i) => (i === index ? { ...x, text: e.target.value } : x)))}
                   />
+                  {!o.imageId && (
+                    <Button type="button" size="icon" variant="outline" disabled={upload.isPending} asChild>
+                      <label aria-label={t('courses.admin.quiz.addPicture', { number: index + 1 })} title={t('courses.admin.quiz.addPicture', { number: index + 1 })}>
+                        <ImagePlus className="size-4" />
+                        <input
+                          type="file"
+                          className="sr-only"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={upload.isPending}
+                          onChange={(e) => {
+                            const picked = e.target.files?.[0];
+                            e.target.value = '';
+                            if (picked) addPicture(o.key, picked);
+                          }}
+                        />
+                      </label>
+                    </Button>
+                  )}
                   {options.length > 2 && (
                     <Button type="button" size="icon" variant="ghost" aria-label={t('courses.admin.quiz.removeOption')} onClick={() => setOptions((current) => current.filter((_, i) => i !== index))}>
                       <Trash2 className="size-4" />
                     </Button>
                   )}
                 </div>
+                {o.imageId && (
+                  <div className="ml-6 flex items-start gap-1">
+                    {o.imageUrl && <img src={o.imageUrl} alt={t('courses.admin.quiz.picture', { number: index + 1 })} className="size-28 border object-contain" />}
+                    <Button type="button" size="icon" variant="ghost" aria-label={t('courses.admin.quiz.removePicture', { number: index + 1 })} onClick={() => setOptions((current) => current.map((x) => (x.key === o.key ? { ...x, imageId: null, imageUrl: null } : x)))}>
+                      <X className="size-4" />
+                    </Button>
+                  </div>
+                )}
+                </div>
               ))}
               {options.length < 8 && (
-                <Button type="button" size="sm" variant="outline" className="justify-self-start" onClick={() => setOptions((current) => [...current, { text: '', correct: false }])}>
+                <Button type="button" size="sm" variant="outline" className="justify-self-start" onClick={() => setOptions((current) => [...current, blank(false)])}>
                   {t('courses.admin.quiz.addOption')}
                 </Button>
               )}
             </div>
           )}
-          <ErrorBox error={add.error ?? update.error} />
+          <ErrorBox error={add.error ?? update.error ?? upload.error} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               {t('common.actions.cancel')}

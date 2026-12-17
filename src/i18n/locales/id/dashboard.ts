@@ -1,5 +1,14 @@
 export const dashboard = {
-  summary: 'Ringkasan kepatuhan',
+  training: {
+    open_other: '{{count}} training belum selesai',
+    done: '{{done}} dari {{total}} sudah selesai',
+    late_other: '{{count}} training lewat batas waktu',
+    sops_other: '{{count}} SOP belum diakui dan lewat batas waktu',
+    classes_other: '{{count}} kelas akan datang',
+    noClasses: 'Belum ada kelas yang dijadwalkan',
+    nextClass: 'Terdekat: {{title}}, {{when}}',
+  },
+  summary: 'Ringkasan',
   filters: { site: 'Site', contractor: 'Kontraktor', position: 'Posisi', all: 'Semua' },
   columns: { spread: 'Sebaran' },
   groups: { bad_other: '{{count}} belum boleh', clear: 'semua boleh' },

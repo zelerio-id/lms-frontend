@@ -1,5 +1,6 @@
+import { CREDENTIALS_ENABLED, COMPETENCIES_ENABLED } from '@/lib/features';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, BadgeCheck, Briefcase, ClipboardCheck, Grid3x3, ShieldAlert, ShieldCheck, Stamp, MapPin, Network, Truck, Users } from 'lucide-react';
+import { Wrench, ArrowLeft, BadgeCheck, Briefcase, ClipboardCheck, Grid3x3, ShieldAlert, ShieldCheck, Stamp, MapPin, Network, Truck, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTenant, useTenantAuditEvents } from '@/api/tenants';
 import { ErrorBox } from '@/components/error-box';
@@ -38,6 +39,7 @@ const TENANT_PAGES = [
   { to: '/tenants/$tenantId/sites', label: 'sites', icon: MapPin },
   { to: '/tenants/$tenantId/positions', label: 'positions', icon: Briefcase },
   { to: '/tenants/$tenantId/unit-classes', label: 'unitClasses', icon: Truck },
+  ...(COMPETENCIES_ENABLED ? [{ to: '/tenants/$tenantId/competencies', label: 'competencies', icon: Wrench } as const] : []),
 ] as const;
 
 const dateTimeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -82,7 +84,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
               </div>
               {platformAdmin && (
               <nav className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4" aria-label={t('tenants.detail.pages')}>
-                {TENANT_PAGES.filter(({ to }) => to !== '/tenants/$tenantId/credential-endorsement' || canEndorse(user, tenantId)).map(({ to, label, icon: Icon }) => (
+                {TENANT_PAGES.filter(({ to }) => (CREDENTIALS_ENABLED || !/credential|compliance|competency-matrix|dispensations/.test(to)) && (to !== '/tenants/$tenantId/credential-endorsement' || canEndorse(user, tenantId))).map(({ to, label, icon: Icon }) => (
                   <Link
                     key={to}
                     to={to}

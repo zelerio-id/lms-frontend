@@ -1,4 +1,6 @@
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { Upload } from 'lucide-react';
+import { COMPETENCIES_ENABLED } from '@/lib/features';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useCourses, useCreateCourse, useOverdue } from '@/api/courses';
@@ -34,7 +36,19 @@ export function Courses({ tenantId }: { tenantId: string }) {
           <p className="text-muted-foreground max-w-2xl text-sm">
             {t('courses.admin.description')}
           </p>
-          {canManage && <NewCourse tenantId={tenantId} />}
+          {canManage && (
+            <div className="flex flex-wrap justify-end gap-2">
+              {COMPETENCIES_ENABLED && (
+                <Button variant="outline" asChild>
+                  <Link to="/tenants/$tenantId/course-competencies-import" params={{ tenantId }}>
+                    <Upload aria-hidden />
+                    {t('courses.admin.competencies.import')}
+                  </Link>
+                </Button>
+              )}
+              <NewCourse tenantId={tenantId} />
+            </div>
+          )}
         </div>
         <ErrorBox error={list.error ?? overdue.error} />
         {list.isLoading || overdue.isLoading ? (

@@ -14,6 +14,8 @@ export interface WorkerCourseRow {
   assignedAt: string;
   completedOn: string | null;
   dueOn: string | null;
+  /** A classroom training: the instructor opens its tests, lessons are not required. */
+  classroom: boolean;
   /** Titles of earlier courses still to finish before this one opens. */
   waitingFor: string[];
 }
@@ -26,9 +28,13 @@ export interface WorkerCourse {
   version: number;
   completedOn: string | null;
   dueOn: string | null;
+  classroom: { title: string; preTestOpen: boolean; postTestOpen: boolean; practical: 'C' | 'NC' | null } | null;
   waitingFor: string[];
   lessons: { id: string; position: number; title: string; type: LessonType; body: string | null; hasFile: boolean; completed: boolean }[];
   quiz: WorkerQuizSummary | null;
+  /** Null without a pre-test. While `required`, the lessons are closed. */
+  preTest: { title: string; required: boolean } | null;
+  scores: { pre: number | null; post: number | null; effectiveness: number | null };
 }
 
 export interface WorkerQuizSummary {
@@ -49,7 +55,7 @@ export interface WorkerAttempt {
   number: number;
   startedAt: string;
   deadline: string | null;
-  questions: { id: string; kind: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE'; text: string; options: { id: string; text: string }[] }[];
+  questions: { id: string; kind: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE'; text: string; options: { id: string; text: string; imageUrl: string | null }[] }[];
 }
 
 export interface AttemptResult {
@@ -74,6 +80,8 @@ export function useWorkerCourse(enrolmentId: string) {
   return useQuery({
     queryKey: ['worker', 'courses', enrolmentId],
     queryFn: async () => (await workerApi<WorkerCourse>(`/worker/courses/${enrolmentId}`)).data,
+    // In a classroom the instructor opens the tests while the worker waits on this screen.
+    refetchInterval: (query) => (query.state.data?.classroom && !query.state.data.completedOn ? 10_000 : false),
   });
 }
 
@@ -98,9 +106,9 @@ export function useCompleteLesson(enrolmentId: string) {
   });
 }
 
-export function useStartAttempt(enrolmentId: string) {
+export function useStartAttempt(enrolmentId: string, kind: 'PRE' | 'POST' = 'POST') {
   return useMutation({
-    mutationFn: async () => (await workerApi<WorkerAttempt>(`/worker/courses/${enrolmentId}/quiz/attempts`, { method: 'POST' })).data,
+    mutationFn: async () => (await workerApi<WorkerAttempt>(`/worker/courses/${enrolmentId}/${kind === 'PRE' ? 'pre-quiz' : 'quiz'}/attempts`, { method: 'POST' })).data,
   });
 }
 
