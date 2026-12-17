@@ -94,6 +94,7 @@ describe('tenantGroup', () => {
           { label: 'PT A › Dispensasi', url: '/tenants/a/dispensations' },
           { label: 'PT A › Kursus', url: '/tenants/a/courses' },
           { label: 'PT A › SOP', url: '/tenants/a/sops' },
+          { label: 'PT A › Asesmen praktik', url: '/tenants/a/assessments' },
           { label: 'PT A › Verifikasi kredensial', url: '/tenants/a/credential-verification' },
           { label: 'PT A › Jenis kredensial', url: '/tenants/a/credential-types' },
           { label: 'PT A › Site dan area', url: '/tenants/a/sites' },
