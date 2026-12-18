@@ -13,8 +13,8 @@ export const KIOSKS_ENABLED: boolean = false;
 /** The retention page is not needed yet: the menu entry and the page are hidden. */
 export const RETENTION_ENABLED: boolean = false;
 
-/** Competencies (release 3): on in development, off in a production build until the client preview is wanted. */
-export const COMPETENCIES_ENABLED: boolean = import.meta.env.DEV;
+/** Competencies (release 3): competencies, learning report, training history, feedback and adding a pre-test. */
+export const COMPETENCIES_ENABLED: boolean = true;
 
 /**
  * Credentials and compliance (release 3, ticket 07): this client did not ask for them. `false` hides
