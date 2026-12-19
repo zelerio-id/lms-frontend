@@ -9,6 +9,9 @@ export const assessments = {
   criticalSuffix: ' (kritis)',
   criticalBadge: 'Kritis',
   sign: {
+    steps: { worker: 'Pekerja', checklist: 'Daftar periksa', signatures: 'Tanda tangan' },
+    allPassed: 'Semua butir lulus',
+    failedCount_other: '{{count}} butir belum lulus',
     passedToast: 'Lulus. Kredensial dicatat.',
     failedToast: 'Belum lulus. Lihat butir yang perlu diulang.',
     notAuthorised: 'Anda belum diberi wewenang menilai. Minta admin tenant menambahkannya.',

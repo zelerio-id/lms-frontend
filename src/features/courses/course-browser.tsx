@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useAssignCourse, useCourseEnrolments, useOverdue, type CourseSummary, type OverdueRow } from '@/api/courses';
@@ -14,6 +15,8 @@ import { CREDENTIALS_ENABLED, COMPETENCIES_ENABLED, REQUIRED_COURSES_ENABLED } f
 import { useTranslation } from 'react-i18next';
 import { AssignDialog } from './detail';
 import { outstandingCounts, worstFirst } from './outstanding';
+
+const PARTICIPANTS_SHOWN = 5;
 
 /** The course list beside the chosen course's workers, so assigning needs no page change. */
 export function CourseBrowser({ tenantId, courses, overdue }: { tenantId: string; courses: CourseSummary[]; overdue: OverdueRow[] }) {
@@ -57,6 +60,7 @@ function CoursePanel({ tenantId, course }: { tenantId: string; course: CourseSum
   const { t } = useTranslation();
   const [siteId, setSiteId] = useState('');
   const [assigning, setAssigning] = useState(false);
+  const [all, setAll] = useState(false);
   const sites = useMasterData(tenantId, 'sites');
   const overdue = useOverdue(tenantId, { siteId: siteId || undefined });
   const enrolments = useCourseEnrolments(tenantId, course.id);
@@ -142,14 +146,26 @@ function CoursePanel({ tenantId, course }: { tenantId: string; course: CourseSum
         </div>
       )}
 
-      {(participants.length > 0 || enrolments.isLoading) && (
+      {(participants.length > 0 || enrolments.isLoading || canAssign) && (
         <div className="mt-6">
-          <SectionTitle title={t('courses.admin.columns.participants')} count={enrolments.data ? participants.length : undefined} />
+          <SectionTitle
+            title={t('courses.admin.columns.participants')}
+            count={enrolments.data ? participants.length : undefined}
+            action={
+              canAssign && (
+                <Button size="sm" variant={course.earns && required.some((r) => !r.enrolment) ? 'outline' : 'default'} onClick={() => setAssigning(true)}>
+                  {t('courses.admin.assignToWorkers')}
+                </Button>
+              )
+            }
+          />
           {enrolments.isLoading ? (
             <p className="text-muted-foreground py-3">{t('courses.admin.loading')}</p>
+          ) : participants.length === 0 ? (
+            <p className="text-muted-foreground py-3">{t('courses.admin.noParticipants')}</p>
           ) : (
             <ul className="divide-y">
-              {participants.map((e) => (
+              {(all ? participants : participants.slice(0, PARTICIPANTS_SHOWN)).map((e) => (
                 <li key={e.id} className="py-3">
                   {e.person.name}
                   <span className="text-muted-foreground block text-sm">{[e.person.workerId, e.organisation.name].join(' · ')}</span>
@@ -158,16 +174,16 @@ function CoursePanel({ tenantId, course }: { tenantId: string; course: CourseSum
               ))}
             </ul>
           )}
+          {!all && participants.length > PARTICIPANTS_SHOWN && (
+            <Button variant="outline" className="mt-2 w-full" onClick={() => setAll(true)}>
+              {t('courses.admin.showAllParticipants', { count: participants.length })}
+              <ChevronDown className="size-4" aria-hidden />
+            </Button>
+          )}
         </div>
       )}
 
-      {canAssign ? (
-        <Button className="mt-6" variant={course.earns && required.some((r) => !r.enrolment) ? 'outline' : 'default'} onClick={() => setAssigning(true)}>
-          {t('courses.admin.assignToWorkers')}
-        </Button>
-      ) : (
-        <p className="text-muted-foreground mt-6 text-sm">{course.active ? t('courses.admin.browser.publishFirst') : t('courses.admin.browser.activateFirst')}</p>
-      )}
+      {!canAssign && <p className="text-muted-foreground mt-6 text-sm">{course.active ? t('courses.admin.browser.publishFirst') : t('courses.admin.browser.activateFirst')}</p>}
       {assigning && course.published && <AssignDialog tenantId={tenantId} courseId={course.id} version={course.published} onClose={() => setAssigning(false)} />}
     </section>
   );

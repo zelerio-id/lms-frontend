@@ -18,6 +18,7 @@ import { useMasterData } from '@/api/master-data';
 import { ChoiceSelect } from '@/components/choice-select';
 import { SectionTitle } from '@/components/data-parts';
 import { ErrorBox } from '@/components/error-box';
+import { FormSteps, StepButtons } from '@/components/form-steps';
 import { ListDetail, PANEL_CLASS, StatusLine } from '@/components/list-detail';
 import { Skeleton } from '@/components/ui/skeleton';
 import { failingByType } from './failing';
@@ -107,6 +108,8 @@ function Row({ a }: { a: Assessment }) {
   );
 }
 
+const SIGN_STEPS = ['worker', 'checklist', 'signatures'] as const;
+
 function SignForm({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation();
   const auths = useAuthorisations(tenantId);
@@ -121,6 +124,7 @@ function SignForm({ tenantId }: { tenantId: string }) {
   const [assessorSig, setAssessorSig] = useState<File | null>(null);
   const [evidence, setEvidence] = useState<File[]>([]);
   const [padKey, setPadKey] = useState(0);
+  const [step, setStep] = useState(0);
 
   const authorised = auths.data ?? [];
   const types = [...new Map(authorised.map((a) => [a.credentialType.id, a.credentialType])).values()];
@@ -133,8 +137,11 @@ function SignForm({ tenantId }: { tenantId: string }) {
   const items: ChecklistItem[] = template.data?.items ?? [];
   const markOf = (i: number) => marks[i] ?? { passed: true, comment: '' };
 
+  const failed = items.filter((_, i) => !markOf(i).passed).length;
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (step < SIGN_STEPS.length - 1) return setStep(step + 1);
     if (!workerSig || !assessorSig) return;
     try {
       const [w, a] = await Promise.all([upload.mutateAsync(workerSig), upload.mutateAsync(assessorSig)]);
@@ -155,6 +162,7 @@ function SignForm({ tenantId }: { tenantId: string }) {
       setWorkerSig(null);
       setAssessorSig(null);
       setPadKey((k) => k + 1);
+      setStep(0);
     } catch {
       /* shown by ErrorBox */
     }
@@ -165,8 +173,10 @@ function SignForm({ tenantId }: { tenantId: string }) {
   }
   return (
     <form onSubmit={submit} className="grid max-w-2xl gap-4 border-2 p-4">
-      <h2 className="text-base font-semibold">{t('assessments.sign.heading')}</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <h2 className="text-xl font-semibold">{t('assessments.sign.heading')}</h2>
+      <FormSteps labels={SIGN_STEPS.map((key) => t(`assessments.sign.steps.${key}`))} current={step} />
+      {/* Steps are hidden rather than removed, so ticks, chosen files and drawn signatures stay. */}
+      <div className={step === 0 ? 'grid gap-3 sm:grid-cols-2' : 'hidden'}>
         <div className="grid gap-1">
           <Label htmlFor="as-worker">{t('common.fields.workerId')}</Label>
           <Input id="as-worker" required value={workerId} onChange={(e) => setWorkerId(e.target.value)} />
@@ -180,6 +190,7 @@ function SignForm({ tenantId }: { tenantId: string }) {
           <ChoiceSelect id="as-site" value={activeSite} onChange={setSiteId} options={allowedSites.map((s) => ({ value: s.id, label: s.name }))} />
         </div>
       </div>
+      <div className={step === 1 ? 'grid gap-4' : 'hidden'}>
       {template.isSuccess && template.data === null && <p className="text-muted-foreground text-sm">{t('assessments.sign.noChecklist')}</p>}
       <ul className="grid gap-3">
         {items.map((item, i) => (
@@ -201,14 +212,25 @@ function SignForm({ tenantId }: { tenantId: string }) {
         <Label htmlFor="as-evidence">{t('assessments.sign.evidence')}</Label>
         <Input id="as-evidence" type="file" accept="image/*,application/pdf" multiple onChange={(e) => setEvidence([...(e.target.files ?? [])].slice(0, 10))} />
       </div>
+      </div>
+      <div className={step === 2 ? 'grid gap-4' : 'hidden'}>
+      <p className="bg-muted p-3">
+        <span className="font-mono font-medium">{workerId}</span> · {types.find((type) => type.id === activeType)?.name}
+        <span className={`block font-semibold ${failed > 0 ? 'text-destructive' : ''}`}>
+          {failed > 0 ? t('assessments.sign.failedCount', { count: failed }) : t('assessments.sign.allPassed')}
+        </span>
+      </p>
       <SignaturePad key={`w${padKey}`} label={t('assessments.sign.workerSignature')} onChange={setWorkerSig} />
       <SignaturePad key={`a${padKey}`} label={t('assessments.sign.assessorSignature')} onChange={setAssessorSig} />
       <ErrorBox error={upload.error ?? sign.error} />
-      <div>
-        <Button type="submit" disabled={sign.isPending || upload.isPending || !workerSig || !assessorSig || items.length === 0}>
-          {t('assessments.sign.save')}
-        </Button>
       </div>
+      <StepButtons
+        step={step}
+        count={SIGN_STEPS.length}
+        onBack={() => setStep(step - 1)}
+        submitLabel={t('assessments.sign.save')}
+        disabled={(step === 1 && items.length === 0) || (step === 2 && (sign.isPending || upload.isPending || !workerSig || !assessorSig))}
+      />
     </form>
   );
 }

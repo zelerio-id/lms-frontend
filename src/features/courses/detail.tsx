@@ -1,9 +1,8 @@
-import { useNavigate } from '@tanstack/react-router';
-import { ArrowDown, ArrowUp, CalendarClock, Copy, FileText, Film, ImagePlus, Pencil, SquarePlay, Trash2, Type } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { ChevronDown, Copy, Pencil, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import {
-  useAddLesson,
   useAssignCourse,
   useCourse,
   useCourseEnrolments,
@@ -12,28 +11,24 @@ import {
   useDiscardDraft,
   useDuplicateCourse,
   usePublishVersion,
-  useReorderLessons,
-  useRemoveLesson,
   useSetCourseActive,
   useSetCourseCover,
   useSetCourseDueOn,
   useStartVersion,
-  useUpdateLesson,
   useUpdateVersion,
-  useUploadLessonFile,
+  type CourseDetail as CourseRecord,
   type CourseVersion,
   type Lesson,
   type LessonType,
 } from '@/api/courses';
 import { useUploadAttachment } from '@/api/attachments';
 import { usePersons } from '@/api/persons';
-import { RulesPanel } from './rules-panel';
-import { PreQuizPanel, QuizPanel } from './quiz-panel';
 import { CompetenciesPanel } from './competencies-panel';
 import { CourseInfo } from './course-info';
 import { COMPETENCIES_ENABLED } from '@/lib/features';
 import { FeedbackPanel } from './feedback-panel';
-import { ChoiceSelect } from '@/components/choice-select';
+import { Setting, SETTING_ACTION } from './setting';
+import { SectionTitle } from '@/components/data-parts';
 import { ErrorBox } from '@/components/error-box';
 import { Header } from '@/components/layout/header';
 import { Main } from '@/components/layout/main';
@@ -46,13 +41,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { canManageCourses } from '@/lib/access';
-import { formatBytes } from '@/lib/attachments';
-import { effectivenessText, LESSON_FILE_ACCEPT, LESSON_TYPE_LABELS, moved, progressText, youtubeWatchUrl } from '@/lib/courses';
+import { effectivenessText, LESSON_TYPE_LABELS, progressText } from '@/lib/courses';
 import { formatDay, todayInJakarta } from '@/lib/credentials';
 import { useSession } from '@/lib/use-session';
 import { useTranslation } from 'react-i18next';
 
-const typeIcon: Record<LessonType, typeof Type> = { TEXT: Type, PDF: FileText, VIDEO: Film, YOUTUBE: SquarePlay };
 
 /**
  * One course: its lessons and quiz, assigning, and who is taking it. To the
@@ -84,38 +77,105 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
         {course.isLoading && <Skeleton className="h-40 w-full" />}
         {course.data && (
           <>
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              {!published && <Badge variant="secondary">{t('courses.admin.notPublished')}</Badge>}
-              {canManage && latest?.status === 'PUBLISHED' && (
-                <Button
-                  size="sm"
-                  disabled={start.isPending}
-                  onClick={() => start.mutate()}
-                >
-                  <Pencil className="size-4" aria-hidden />
-                  {t('courses.admin.edit')}
-                </Button>
-              )}
-              {canManage && version.data && <Duplicate tenantId={tenantId} courseId={courseId} title={(published ?? version.data).title} />}
-              {canManage && (
-                <Button size="sm" variant="ghost" disabled={setActive.isPending} onClick={() => setActive.mutate(!course.data.active)}>
-                  {course.data.active ? t('courses.admin.deactivateCourse') : t('courses.admin.activateCourse')}
-                </Button>
-              )}
-              {canManage && !published && <DeleteCourse tenantId={tenantId} courseId={courseId} title={latest?.title ?? ''} />}
-              {!course.data.active && <Badge variant="outline">{t('credentialTypes.list.inactive')}</Badge>}
-            </div>
-            <Cover tenantId={tenantId} courseId={courseId} url={course.data.coverUrl} canManage={canManage} />
-            {COMPETENCIES_ENABLED && <CourseInfo tenantId={tenantId} course={course.data} canManage={canManage} />}
-            {published && <DueDate tenantId={tenantId} courseId={courseId} dueOn={course.data.dueOn} canManage={canManage} />}
-            {version.data && <VersionPanel tenantId={tenantId} courseId={courseId} version={version.data} canManage={canManage} active={course.data.active} published={published !== undefined} />}
-            {canManage && <RulesPanel key={JSON.stringify([course.data.prerequisites, course.data.targets, course.data.visitorBriefing, course.data.selfEnrolment])} tenantId={tenantId} course={course.data} />}
-            {COMPETENCIES_ENABLED && canManage && published && <FeedbackPanel tenantId={tenantId} courseId={courseId} />}
-            <Enrolments tenantId={tenantId} courseId={courseId} />
+            {(!published || !course.data.active) && (
+              <div className="mb-3 flex flex-wrap gap-2">
+                {!published && <Badge variant="secondary">{t('courses.admin.notPublished')}</Badge>}
+                {!course.data.active && <Badge variant="outline">{t('credentialTypes.list.inactive')}</Badge>}
+              </div>
+            )}
+            {version.data && (
+              <VersionPanel
+                tenantId={tenantId}
+                courseId={courseId}
+                version={version.data}
+                canManage={canManage}
+                published={published !== undefined}
+                headline={published && <Progress tenantId={tenantId} courseId={courseId} dueOn={course.data.dueOn} />}
+                edit={
+                  canManage &&
+                  latest?.status === 'PUBLISHED' && (
+                    <Button size="sm" variant="outline" disabled={start.isPending} onClick={() => start.mutate()}>
+                      <Pencil className="size-4" aria-hidden />
+                      {t('courses.admin.edit')}
+                    </Button>
+                  )
+                }
+                settings={
+                  <>
+                    <Cover tenantId={tenantId} courseId={courseId} url={course.data.coverUrl} canManage={canManage} />
+                    {published && <DueDate tenantId={tenantId} courseId={courseId} dueOn={course.data.dueOn} canManage={canManage} />}
+                    {canManage && <RulesSummary tenantId={tenantId} course={course.data} />}
+                    {COMPETENCIES_ENABLED && <CourseInfo tenantId={tenantId} course={course.data} canManage={canManage} />}
+                    {canManage && (
+                      <div className="flex flex-wrap items-center gap-2 py-3">
+                        <Duplicate tenantId={tenantId} courseId={courseId} title={(published ?? version.data).title} />
+                        <Button size="sm" variant="ghost" disabled={setActive.isPending} onClick={() => setActive.mutate(!course.data.active)}>
+                          {course.data.active ? t('courses.admin.deactivateCourse') : t('courses.admin.activateCourse')}
+                        </Button>
+                        {!published && <DeleteCourse tenantId={tenantId} courseId={courseId} title={latest?.title ?? ''} />}
+                      </div>
+                    )}
+                  </>
+                }
+              >
+                <Enrolments
+                  tenantId={tenantId}
+                  courseId={courseId}
+                  assignTo={course.data.active && version.data.status !== 'DRAFT' ? version.data : null}
+                />
+                {COMPETENCIES_ENABLED && canManage && published && <FeedbackPanel tenantId={tenantId} courseId={courseId} />}
+              </VersionPanel>
+            )}
           </>
         )}
       </Main>
     </>
+  );
+}
+
+/** The one thing to take from the page: how far the workers are. */
+function Progress({ tenantId, courseId, dueOn }: { tenantId: string; courseId: string; dueOn: string | null }) {
+  const { t } = useTranslation();
+  const list = useCourseEnrolments(tenantId, courseId);
+  if (!list.data) return null;
+  const total = list.data.length;
+  const done = list.data.filter((row) => row.completedOn).length;
+  const overdue = dueOn && dueOn < todayInJakarta() ? total - done : 0;
+  return (
+    <div className="mb-2">
+      <p className="text-[1.75rem] leading-tight font-semibold">
+        {total === 0 ? t('courses.admin.headline.none') : done === total ? t('courses.admin.headline.all', { count: total }) : t('courses.admin.headline.some', { done, count: total })}
+      </p>
+      {overdue > 0 && <p className="text-destructive text-lg">{t('courses.admin.headline.overdue', { count: overdue })}</p>}
+    </div>
+  );
+}
+
+/** The course's participant rules in one line; they are changed on their own page. */
+function RulesSummary({ tenantId, course }: { tenantId: string; course: CourseRecord }) {
+  const { t } = useTranslation();
+  const parts = [
+    course.prerequisites.length > 0 ? t('courses.admin.rules.prerequisiteCount', { count: course.prerequisites.length }) : t('courses.admin.rules.noPrerequisite'),
+    course.targets.length > 0 ? t('courses.admin.rules.targetCount', { count: course.targets.length }) : t('courses.admin.rules.noTarget'),
+    course.selfEnrolment ? t('courses.admin.rules.selfOn') : t('courses.admin.rules.selfOff'),
+  ];
+  return (
+    <Setting
+      label={t('courses.admin.rules.title')}
+      action={
+        <Button variant="link" className={SETTING_ACTION} asChild>
+          <Link to="/tenants/$tenantId/courses/$courseId/rules" params={{ tenantId, courseId: course.id }}>
+            {t('courses.admin.rules.manage')}
+          </Link>
+        </Button>
+      }
+    >
+      <ul>
+        {parts.map((part) => (
+          <li key={part}>{part}</li>
+        ))}
+      </ul>
+    </Setting>
   );
 }
 
@@ -238,24 +298,16 @@ function Cover({ tenantId, courseId, url, canManage }: { tenantId: string; cours
   const busy = upload.isPending || save.isPending;
   if (!url && !canManage) return null;
   return (
-    <section className="mb-6 flex flex-wrap items-center gap-3 border-2 p-3">
-      {url ? (
-        <img src={url} alt="" className="aspect-[856/540] w-40 border object-cover" />
-      ) : (
-        <span className="bg-muted text-muted-foreground flex aspect-[856/540] w-40 items-center justify-center border">
-          <ImagePlus className="size-8" aria-hidden />
-        </span>
-      )}
-      <div className="min-w-48 flex-1">
-        <p className="font-medium">{t('courses.admin.cover.title')}</p>
-        <p className="text-muted-foreground text-sm">{t('courses.admin.cover.hint')}</p>
-        {canManage && (
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+    <Setting
+      label={t('courses.admin.cover.title')}
+      action={
+        canManage && (
+          <>
+            <Button variant="link" className={SETTING_ACTION} disabled={busy} onClick={() => input.current?.click()}>
               {busy ? t('courses.admin.uploading') : url ? t('courses.admin.cover.change') : t('courses.admin.cover.add')}
             </Button>
             {url && (
-              <Button size="sm" variant="ghost" disabled={busy} onClick={() => save.mutate(null)}>
+              <Button variant="link" className={SETTING_ACTION} disabled={busy} onClick={() => save.mutate(null)}>
                 {t('courses.admin.cover.remove')}
               </Button>
             )}
@@ -272,11 +324,17 @@ function Cover({ tenantId, courseId, url, canManage }: { tenantId: string; cours
                 upload.mutate(picked, { onSuccess: (file) => save.mutate(file.id, { onSuccess: () => toast.success(t('courses.admin.cover.saved')) }) });
               }}
             />
-          </div>
-        )}
-        <ErrorBox error={upload.error ?? save.error} />
-      </div>
-    </section>
+          </>
+        )
+      }
+    >
+      {url ? (
+        <img src={url} alt="" className="mt-1 aspect-[856/540] w-48 border object-cover" />
+      ) : (
+        <p className="text-muted-foreground text-sm">{t('courses.admin.cover.hint')}</p>
+      )}
+      <ErrorBox error={upload.error ?? save.error} />
+    </Setting>
   );
 }
 
@@ -295,25 +353,28 @@ function DueDate({ tenantId, courseId, dueOn, canManage }: { tenantId: string; c
     });
   if (!dueOn && !canManage) return null;
   return (
-    <section className="mb-6 flex flex-wrap items-center gap-3 border-2 p-3">
-      <CalendarClock className="text-muted-foreground size-5 shrink-0" aria-hidden />
-      <p className="min-w-0 flex-1">
+    <>
+      <Setting
+        label={t('courses.admin.due.title')}
+        action={
+          canManage && (
+            <Button
+              variant="link"
+              className={SETTING_ACTION}
+              onClick={() => {
+                setValue(dueOn ?? '');
+                save.reset();
+                setOpen(true);
+              }}
+            >
+              {dueOn ? t('courses.admin.due.change') : t('courses.admin.due.add')}
+            </Button>
+          )
+        }
+      >
         {dueOn ? t('courses.admin.due.set', { date: formatDay(dueOn) }) : t('courses.admin.due.none')}
         {dueOn && dueOn < todayInJakarta() && <span className="text-destructive block text-sm">{t('courses.admin.due.passed')}</span>}
-      </p>
-      {canManage && (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setValue(dueOn ?? '');
-            save.reset();
-            setOpen(true);
-          }}
-        >
-          {dueOn ? t('courses.admin.due.change') : t('courses.admin.due.add')}
-        </Button>
-      )}
+      </Setting>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <form
@@ -345,36 +406,63 @@ function DueDate({ tenantId, courseId, dueOn, canManage }: { tenantId: string; c
           </form>
         </DialogContent>
       </Dialog>
-    </section>
+    </>
   );
 }
 
-function VersionPanel({ tenantId, courseId, version, canManage, active, published }: { tenantId: string; courseId: string; version: CourseVersion; canManage: boolean; active: boolean; published: boolean }) {
+/** "PDF 2 · Video 1": what the lessons are made of. */
+function lessonTypes(lessons: Lesson[]) {
+  return (Object.keys(LESSON_TYPE_LABELS) as LessonType[])
+    .map((type) => [type, lessons.filter((l) => l.type === type).length] as const)
+    .filter(([, count]) => count > 0)
+    .map(([type, count]) => `${LESSON_TYPE_LABELS[type]} ${count}`)
+    .join(' · ');
+}
+
+/** A part of what the worker goes through, with the way into its own page. */
+function ContentRow({ title, action, children }: { title: string; action: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 p-3">
+      <div className="min-w-48 flex-1">
+        <h4 className="font-semibold">{title}</h4>
+        <p className="text-muted-foreground text-sm">{children}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function VersionPanel({ tenantId, courseId, version, canManage, published, headline, edit, settings, children }: {
+  tenantId: string;
+  courseId: string;
+  version: CourseVersion;
+  canManage: boolean;
+  published: boolean;
+  headline: ReactNode;
+  edit: ReactNode;
+  settings: ReactNode;
+  children: ReactNode;
+}) {
   const { t } = useTranslation();
   const draft = version.status === 'DRAFT';
   const publish = usePublishVersion(tenantId, courseId, version.id);
   const discard = useDiscardDraft(tenantId, courseId);
   const [confirming, setConfirming] = useState<'save' | 'discard' | null>(null);
   const editingPublished = draft && published;
-  const reorder = useReorderLessons(tenantId, courseId, version.id);
-  const remove = useRemoveLesson(tenantId, courseId, version.id);
-  const [editing, setEditing] = useState<Lesson | 'new' | null>(null);
-  const [assigning, setAssigning] = useState(false);
-  const ids = version.lessons.map((l) => l.id);
 
   return (
     <section className="mb-8">
       {canManage && editingPublished && (
         <p role="status" className="bg-muted mb-4 border-2 p-3">{t('courses.admin.editing')}</p>
       )}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-xl font-semibold">{t('courses.admin.columns.lessons')}</h2>
-          {version.description && <p className="text-muted-foreground mt-1 max-w-2xl text-sm">{version.description}</p>}
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-64 flex-1">
+          {headline}
+          <p className="text-muted-foreground max-w-2xl">{version.description}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {edit}
           {canManage && draft && <VersionDetails tenantId={tenantId} courseId={courseId} version={version} />}
-          {canManage && draft && <Button size="sm" onClick={() => setEditing('new')}>{t('courses.admin.addLesson')}</Button>}
           {canManage && editingPublished && (
             <Button size="sm" variant="outline" disabled={discard.isPending || publish.isPending} onClick={() => setConfirming('discard')}>
               {t('common.actions.cancel')}
@@ -390,58 +478,51 @@ function VersionPanel({ tenantId, courseId, version, canManage, active, publishe
               {published ? t('common.actions.save') : t('courses.admin.publish')}
             </Button>
           )}
-          {!draft && active && (
-            <Button size="sm" onClick={() => setAssigning(true)}>
-              {t('courses.admin.assignToWorkers')}
-            </Button>
-          )}
         </div>
       </div>
-      <ErrorBox error={publish.error ?? reorder.error ?? remove.error} />
-      {version.lessons.length === 0 ? (
-        <p className="text-muted-foreground border-2 p-4 text-sm">{t('courses.admin.noLessons')}</p>
-      ) : (
-        <ol className="grid gap-2">
-          {version.lessons.map((lesson, index) => {
-            const Icon = typeIcon[lesson.type];
-            return (
-              <li key={lesson.id} className="flex items-center gap-3 border-2 p-3">
-                <span className="text-muted-foreground w-5 text-sm">{index + 1}</span>
-                <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{lesson.title}</p>
-                  <p className="text-muted-foreground text-sm">
-                    {LESSON_TYPE_LABELS[lesson.type]}
-                    {lesson.attachment && ` · ${lesson.attachment.name} · ${formatBytes(lesson.attachment.sizeBytes)}`}
-                    {lesson.type === 'TEXT' && lesson.body && ` · ${t('courses.admin.characters', { count: lesson.body.length })}`}
-                  </p>
-                </div>
-                {canManage && draft && (
-                  <div className="flex gap-1">
-                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.up')} disabled={index === 0 || reorder.isPending} onClick={() => reorder.mutate(moved(ids, index, -1))}>
-                      <ArrowUp className="size-4" />
-                    </Button>
-                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.down')} disabled={index === ids.length - 1 || reorder.isPending} onClick={() => reorder.mutate(moved(ids, index, 1))}>
-                      <ArrowDown className="size-4" />
-                    </Button>
-                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.editLesson')} onClick={() => setEditing(lesson)}>
-                      <Pencil className="size-4" />
-                    </Button>
-                    <Button size="icon" variant="ghost" aria-label={t('courses.admin.deleteLesson')} disabled={remove.isPending} onClick={() => remove.mutate(lesson.id)}>
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-      <PreQuizPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />
-      <QuizPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />
-      {COMPETENCIES_ENABLED && <CompetenciesPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />}
-      {editing && <LessonDialog tenantId={tenantId} courseId={courseId} versionId={version.id} lesson={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
-      {assigning && <AssignDialog tenantId={tenantId} courseId={courseId} version={version} onClose={() => setAssigning(false)} />}
+      <ErrorBox error={publish.error} />
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0">
+          <SectionTitle title={t('courses.admin.contents')} />
+          <div className="divide-y-2 border-2">
+            <ContentRow
+              title={t('courses.admin.columns.lessons')}
+              action={
+                (draft ? canManage : version.lessons.length > 0 || canManage) && (
+                  <Button size="sm" variant="outline" asChild>
+                    <Link to="/tenants/$tenantId/courses/$courseId/lessons" params={{ tenantId, courseId }}>
+                      {canManage ? t('courses.admin.manageLessons') : t('courses.admin.viewLessons')}
+                    </Link>
+                  </Button>
+                )
+              }
+            >
+              {version.lessons.length === 0 ? t('courses.admin.noLessons') : `${t('courses.admin.lessonCount', { count: version.lessons.length })} · ${lessonTypes(version.lessons)}`}
+            </ContentRow>
+            {(version.quiz || version.preQuiz || (canManage && draft)) && (
+              <ContentRow
+                title={t('courses.admin.quiz.heading')}
+                action={
+                  <Button size="sm" variant="outline" asChild>
+                    <Link to="/tenants/$tenantId/courses/$courseId/quiz" params={{ tenantId, courseId }}>
+                      {canManage ? t('courses.admin.manageQuiz') : t('courses.admin.viewQuiz')}
+                    </Link>
+                  </Button>
+                }
+              >
+                {version.quiz ? t('courses.admin.questionCount', { count: version.quiz.questions.length }) : t('courses.admin.noQuiz')}
+                {version.preQuiz && ` · ${t('courses.admin.preQuiz.heading')} ${t('courses.admin.questionCount', { count: version.preQuiz.questions.length })}`}
+              </ContentRow>
+            )}
+          </div>
+          {COMPETENCIES_ENABLED && <CompetenciesPanel tenantId={tenantId} courseId={courseId} version={version} canManage={canManage} />}
+        </div>
+        <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <SectionTitle title={t('courses.admin.settings')} />
+          <div className="divide-y">{settings}</div>
+        </aside>
+        <div className="min-w-0">{children}</div>
+      </div>
       {confirming && (
         <Dialog open onOpenChange={(open) => !open && setConfirming(null)}>
           <DialogContent>
@@ -520,101 +601,6 @@ function VersionDetails({ tenantId, courseId, version }: { tenantId: string; cou
   );
 }
 
-function LessonDialog({ tenantId, courseId, versionId, lesson, onClose }: { tenantId: string; courseId: string; versionId: string; lesson: Lesson | null; onClose: () => void }) {
-  const { t } = useTranslation();
-  const [title, setTitle] = useState(lesson?.title ?? '');
-  const [type, setType] = useState<LessonType>(lesson?.type ?? 'TEXT');
-  const [body, setBody] = useState(lesson ? (lesson.type === 'YOUTUBE' && lesson.body ? youtubeWatchUrl(lesson.body) : (lesson.body ?? '')) : '');
-  const [file, setFile] = useState<{ id: string; name: string } | null>(lesson?.attachment ? { id: lesson.attachment.id, name: lesson.attachment.name } : null);
-  const add = useAddLesson(tenantId, courseId, versionId);
-  const update = useUpdateLesson(tenantId, courseId, versionId);
-  const upload = useUploadLessonFile(tenantId);
-  const save = lesson ? update : add;
-  const ready = title.trim().length >= 2 && (type === 'TEXT' || type === 'YOUTUBE' ? body.trim().length > 0 : file !== null);
-
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <form
-          className="grid gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const input = type === 'TEXT' || type === 'YOUTUBE' ? { title: title.trim(), type, body: body.trim() } : { title: title.trim(), type, attachmentId: file!.id };
-            if (lesson) update.mutate({ lessonId: lesson.id, ...input }, { onSuccess: onClose });
-            else add.mutate(input, { onSuccess: onClose });
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{lesson ? t('courses.admin.lessonEditTitle') : t('courses.admin.lessonNewTitle')}</DialogTitle>
-            <DialogDescription>{t('courses.admin.lessonHint')}</DialogDescription>
-          </DialogHeader>
-          <ErrorBox error={save.error ?? upload.error} />
-          <div className="grid gap-2">
-            <Label htmlFor="lesson-title">{t('courses.admin.title')}</Label>
-            <Input id="lesson-title" value={title} onChange={(e) => setTitle(e.target.value)} required minLength={2} maxLength={200} />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="lesson-type">{t('courses.admin.type')}</Label>
-            <ChoiceSelect
-              id="lesson-type"
-              value={type}
-              onChange={(next) => {
-                setType(next as LessonType);
-                setFile(null);
-                setBody('');
-              }}
-              options={(Object.keys(LESSON_TYPE_LABELS) as LessonType[]).map((kind) => ({ value: kind, label: LESSON_TYPE_LABELS[kind] }))}
-            />
-          </div>
-          {type === 'TEXT' ? (
-            <div className="grid gap-2">
-              <Label htmlFor="lesson-body">{t('courses.admin.body')}</Label>
-              <Textarea id="lesson-body" rows={8} value={body} onChange={(e) => setBody(e.target.value)} maxLength={50000} />
-            </div>
-          ) : type === 'YOUTUBE' ? (
-            <div className="grid gap-2">
-              <Label htmlFor="lesson-youtube">{t('courses.admin.youtubeLink')}</Label>
-              <Input
-                id="lesson-youtube"
-                type="url"
-                inputMode="url"
-                placeholder="https://www.youtube.com/watch?v=…"
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                maxLength={300}
-              />
-              <p className="text-muted-foreground text-sm">
-                {t('courses.admin.youtubeHint')}
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-2">
-              <Label htmlFor="lesson-file">{type === 'PDF' ? t('courses.admin.pdfFile') : t('courses.admin.videoFile')}</Label>
-              <Input
-                id="lesson-file"
-                type="file"
-                accept={LESSON_FILE_ACCEPT[type]}
-                onChange={(event) => {
-                  const picked = event.target.files?.[0];
-                  if (!picked) return;
-                  upload.mutate(picked, { onSuccess: (a) => setFile({ id: a.id, name: a.name }) });
-                }}
-              />
-              {upload.isPending && <p className="text-muted-foreground text-sm">{t('courses.admin.uploading')}</p>}
-              {file && !upload.isPending && <p className="text-sm">{t('courses.admin.file', { name: file.name })}</p>}
-            </div>
-          )}
-          <DialogFooter>
-            <Button type="submit" disabled={!ready || save.isPending || upload.isPending}>
-              {t('common.actions.save')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 export function AssignDialog({ tenantId, courseId, version, onClose }: { tenantId: string; courseId: string; version: Pick<CourseVersion, 'id' | 'version'>; onClose: () => void }) {
   const { t } = useTranslation();
   const [q, setQ] = useState('');
@@ -678,22 +664,43 @@ export function AssignDialog({ tenantId, courseId, version, onClose }: { tenantI
   );
 }
 
-function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string }) {
+const PARTICIPANTS_SHOWN = 5;
+
+function Enrolments({
+  tenantId,
+  courseId,
+  assignTo,
+}: {
+  tenantId: string;
+  courseId: string;
+  /** The published version workers can be assigned to; null while the course cannot take any. */
+  assignTo: CourseVersion | null;
+}) {
   const { t } = useTranslation();
   const list = useCourseEnrolments(tenantId, courseId);
   const scored = (list.data ?? []).some((row) => row.preScore !== null || row.postScore !== null);
   const rows = list.data ?? [];
+  const [all, setAll] = useState(false);
+  const [assigning, setAssigning] = useState(false);
   return (
     <section>
-      <h2 className="mb-2 text-base font-semibold">{t('courses.admin.columns.participants')}</h2>
+      <SectionTitle
+        title={t('courses.admin.columns.participants')}
+        count={rows.length}
+        action={
+          assignTo && (
+            <Button size="sm" onClick={() => setAssigning(true)}>
+              {t('courses.admin.assignToWorkers')}
+            </Button>
+          )
+        }
+      />
       <ErrorBox error={list.error} />
       <div className="overflow-x-auto border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t('common.fields.workerId')}</TableHead>
               <TableHead>{t('common.fields.name')}</TableHead>
-              <TableHead>{t('common.fields.organisation')}</TableHead>
               <TableHead>{t('courses.admin.enrolmentColumns.progress')}</TableHead>
               <TableHead>{t('courses.admin.enrolmentColumns.done')}</TableHead>
               {scored && (
@@ -708,16 +715,19 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-muted-foreground text-center">
+                <TableCell colSpan={scored ? 6 : 3} className="text-muted-foreground text-center">
                   {list.isLoading ? t('courses.admin.loading') : t('courses.admin.noParticipants')}
                 </TableCell>
               </TableRow>
             ) : (
-              rows.map((row) => (
+              (all ? rows : rows.slice(0, PARTICIPANTS_SHOWN)).map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="font-mono text-sm">{row.person.workerId}</TableCell>
-                  <TableCell>{row.person.name}</TableCell>
-                  <TableCell>{row.organisation.name}</TableCell>
+                  <TableCell>
+                    {row.person.name}
+                    <span className="text-muted-foreground block text-sm">
+                      <span className="font-mono">{row.person.workerId}</span> · {row.organisation.name}
+                    </span>
+                  </TableCell>
                   <TableCell>{progressText(row.lessonsDone, row.lessonsTotal)}</TableCell>
                   <TableCell>{row.completedOn ? formatDay(row.completedOn) : '-'}</TableCell>
                   {scored && (
@@ -733,6 +743,13 @@ function Enrolments({ tenantId, courseId }: { tenantId: string; courseId: string
           </TableBody>
         </Table>
       </div>
+      {!all && rows.length > PARTICIPANTS_SHOWN && (
+        <Button variant="outline" className="mt-2 w-full" onClick={() => setAll(true)}>
+          {t('courses.admin.showAllParticipants', { count: rows.length })}
+          <ChevronDown className="size-4" aria-hidden />
+        </Button>
+      )}
+      {assigning && assignTo && <AssignDialog tenantId={tenantId} courseId={courseId} version={assignTo} onClose={() => setAssigning(false)} />}
     </section>
   );
 }

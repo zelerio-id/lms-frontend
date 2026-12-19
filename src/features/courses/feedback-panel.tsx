@@ -17,7 +17,7 @@ export function FeedbackPanel({ tenantId, courseId }: { tenantId: string; course
   const [all, setAll] = useState(false);
   const data = feedback.data;
   return (
-    <section className="my-8">
+    <section className="mt-6">
       <h3 className="mb-2 text-lg font-semibold">{t('courses.admin.feedback.heading')}</h3>
       <ErrorBox error={feedback.error} />
       {data && data.count === 0 && <p className="text-muted-foreground text-sm">{t('courses.admin.feedback.none')}</p>}

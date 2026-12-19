@@ -3,12 +3,15 @@ import { t } from '@/i18n';
 import { formatDay, todayInJakarta } from '@/lib/credentials';
 
 /** A section heading: heavy rule, the title, and the count in a solid block. */
-export function SectionTitle({ title, count }: { title: ReactNode; count?: number }) {
+export function SectionTitle({ title, count, action }: { title: ReactNode; count?: number; action?: ReactNode }) {
   return (
-    <h3 className="border-foreground mb-2 flex items-center gap-3 border-b-2 pb-2 text-xl font-semibold">
-      {title}
-      {count !== undefined && <span className="bg-foreground text-background px-2.5 py-0.5 text-base font-medium tabular-nums">{count}</span>}
-    </h3>
+    <div className="border-foreground mb-2 flex flex-wrap items-center justify-between gap-2 border-b-2 pb-2">
+      <h3 className="flex items-center gap-3 text-xl font-semibold">
+        {title}
+        {count !== undefined && <span className="bg-foreground text-background px-2.5 py-0.5 text-base font-medium tabular-nums">{count}</span>}
+      </h3>
+      {action}
+    </div>
   );
 }
 

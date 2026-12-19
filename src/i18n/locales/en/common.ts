@@ -15,7 +15,7 @@ export const common: Messages<typeof idCommon> = {
     ASSESSOR: 'Assessor',
   },
   api: { failed: 'Request failed ({{status}}).', signedOut: 'Not signed in.' },
-  actions: { viewDetail: 'View details', viewDetailFor: 'View details of {{name}}', cancel: 'Cancel', save: 'Save', saving: 'Saving…', edit: 'Edit', add: 'Add', all: 'All', register: 'Register', menu: 'Actions', menuFor: 'Actions for {{name}}', back: 'Back', close: 'Close', copy: 'Copy', deactivate: 'Deactivate', reactivate: 'Reactivate', activate: 'Activate' },
+  actions: { viewDetail: 'View details', viewDetailFor: 'View details of {{name}}', cancel: 'Cancel', save: 'Save', saving: 'Saving…', edit: 'Edit', add: 'Add', all: 'All', register: 'Register', menu: 'Actions', menuFor: 'Actions for {{name}}', back: 'Back', next: 'Next', close: 'Close', copy: 'Copy', deactivate: 'Deactivate', reactivate: 'Reactivate', activate: 'Activate' },
   status: { active: 'Active', inactive: 'Inactive' },
   validation: { nameMin: 'Name must be at least 2 characters.', nameMax: 'Name must be at most 120 characters.' },
   fields: { organisation: 'Organisation', site: 'Site', position: 'Position', name: 'Name', status: 'Status', period: 'Period', workerId: 'Worker ID', credential: 'Credential', worker: 'Worker' },

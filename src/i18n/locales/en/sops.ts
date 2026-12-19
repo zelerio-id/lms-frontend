@@ -2,6 +2,8 @@ import type { Messages } from '../types';
 import type { sops as idSops } from '../id/sops';
 
 export const sops: Messages<typeof idSops> = {
+  steps: { document: 'Document', audience: 'Who must read it' },
+  audienceHint: 'Leave "all" if the SOP applies to every worker.',
   description: 'Workers in the target group read the PDF document and acknowledge it. A new version asks everyone to acknowledge again. The list of workers who are late is in "Needs action" and the daily email.',
   columns: { sop: 'SOP', target: 'Target', due: 'Due', acknowledged: 'Acknowledged' },
   new: 'New SOP',

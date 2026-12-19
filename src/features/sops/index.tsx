@@ -10,6 +10,7 @@ import { ChoiceSelect } from '@/components/choice-select';
 import { AttachmentUpload } from '@/components/attachment-upload';
 import { Deadline, SectionTitle } from '@/components/data-parts';
 import { ErrorBox } from '@/components/error-box';
+import { FormSteps, StepButtons } from '@/components/form-steps';
 import { ListDetail, PANEL_CLASS, StatusLine } from '@/components/list-detail';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Header } from '@/components/layout/header';
@@ -20,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { intlLocale } from '@/i18n';
+import { formatDay } from '@/lib/credentials';
 import { useTranslation } from 'react-i18next';
 
 
@@ -135,6 +137,8 @@ function SopPanel({ tenantId, sop }: { tenantId: string; sop: SopSummary }) {
   );
 }
 
+const SOP_STEPS = ['document', 'audience'] as const;
+
 function NewSop({ tenantId, onCreated }: { tenantId: string; onCreated: (id: string) => void }) {
   const { t } = useTranslation();
   const sites = useMasterData(tenantId, 'sites');
@@ -145,9 +149,12 @@ function NewSop({ tenantId, onCreated }: { tenantId: string; onCreated: (id: str
   const [file, setFile] = useState<Attachment | null>(null);
   const [form, setForm] = useState({ title: '', dueDate: '', siteId: '', positionId: '', organisationId: '', earns: '' });
 
+  const [step, setStep] = useState(0);
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!file) return;
+    if (step < SOP_STEPS.length - 1) return setStep(step + 1);
     create.mutate(
       {
         title: form.title,
@@ -163,6 +170,7 @@ function NewSop({ tenantId, onCreated }: { tenantId: string; onCreated: (id: str
           onCreated(created.id);
           toast.success(t('sops.created'));
           setFile(null);
+          setStep(0);
           setForm({ title: '', dueDate: '', siteId: '', positionId: '', organisationId: '', earns: '' });
         },
       },
@@ -170,40 +178,51 @@ function NewSop({ tenantId, onCreated }: { tenantId: string; onCreated: (id: str
   };
 
   return (
-    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-      <div className="grid gap-1">
-        <Label htmlFor="sop-title">{t('sops.title')}</Label>
-        <Input id="sop-title" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-      </div>
-      <div className="grid gap-1">
-        <Label htmlFor="sop-due">{t('sops.dueDate')}</Label>
-        <Input id="sop-due" type="date" required value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} />
-      </div>
-      <div className="grid gap-1">
-        <Label htmlFor="sop-site">{t('common.fields.site')}</Label>
-        <ChoiceSelect id="sop-site" value={form.siteId} onChange={(siteId) => setForm({ ...form, siteId })} emptyLabel={t('sops.allSites')} options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
-      </div>
-      <div className="grid gap-1">
-        <Label htmlFor="sop-position">{t('common.fields.position')}</Label>
-        <ChoiceSelect id="sop-position" value={form.positionId} onChange={(positionId) => setForm({ ...form, positionId })} emptyLabel={t('sops.allPositions')} options={(positions.data ?? []).filter((p) => p.active).map((p) => ({ value: p.id, label: p.name }))} />
-      </div>
-      <div className="grid gap-1">
-        <Label htmlFor="sop-org">{t('sops.organisation')}</Label>
-        <ChoiceSelect id="sop-org" value={form.organisationId} onChange={(organisationId) => setForm({ ...form, organisationId })} emptyLabel={t('sops.allOrganisations')} options={(organisations.data ?? []).filter((o) => o.active).map((o) => ({ value: o.id, label: o.name }))} />
-      </div>
-      <div className={CREDENTIALS_ENABLED ? 'grid gap-1' : 'hidden'}>
-        <Label htmlFor="sop-earns">{t('sops.earnsOptional')}</Label>
-        <ChoiceSelect id="sop-earns" value={form.earns} onChange={(earns) => setForm({ ...form, earns })} emptyLabel={t('sops.none2')} options={(types.data ?? []).filter((type) => type.active && !type.earnedByCourse && !type.earnedBySop).map((type) => ({ value: type.id, label: type.name }))} />
-      </div>
-      <div className="sm:col-span-2">
+    <form onSubmit={submit} className="grid gap-4">
+      <FormSteps labels={SOP_STEPS.map((key) => t(`sops.steps.${key}`))} current={step} />
+      {/* Hidden rather than removed, so the uploaded file stays. */}
+      <div className={step === 0 ? 'grid gap-3' : 'hidden'}>
+        <div className="grid gap-1">
+          <Label htmlFor="sop-title">{t('sops.title')}</Label>
+          <Input id="sop-title" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+        </div>
+        <div className="grid gap-1">
+          <Label htmlFor="sop-due">{t('sops.dueDate')}</Label>
+          <Input id="sop-due" type="date" required value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} />
+        </div>
         <AttachmentUpload tenantId={tenantId} value={file} onChange={setFile} label={t('sops.pdfDocument')} />
       </div>
-      <div className="sm:col-span-2">
-        <ErrorBox error={create.error} />
-        <Button type="submit" disabled={create.isPending || !file}>
-          {t('sops.publish')}
-        </Button>
-      </div>
+      {step === 1 && (
+        <>
+          <p className="text-muted-foreground text-sm">{t('sops.audienceHint')}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-1">
+            <Label htmlFor="sop-site">{t('common.fields.site')}</Label>
+            <ChoiceSelect id="sop-site" value={form.siteId} onChange={(siteId) => setForm({ ...form, siteId })} emptyLabel={t('sops.allSites')} options={(sites.data ?? []).filter((s) => s.active).map((s) => ({ value: s.id, label: s.name }))} />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="sop-position">{t('common.fields.position')}</Label>
+            <ChoiceSelect id="sop-position" value={form.positionId} onChange={(positionId) => setForm({ ...form, positionId })} emptyLabel={t('sops.allPositions')} options={(positions.data ?? []).filter((p) => p.active).map((p) => ({ value: p.id, label: p.name }))} />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="sop-org">{t('sops.organisation')}</Label>
+            <ChoiceSelect id="sop-org" value={form.organisationId} onChange={(organisationId) => setForm({ ...form, organisationId })} emptyLabel={t('sops.allOrganisations')} options={(organisations.data ?? []).filter((o) => o.active).map((o) => ({ value: o.id, label: o.name }))} />
+          </div>
+          <div className={CREDENTIALS_ENABLED ? 'grid gap-1' : 'hidden'}>
+            <Label htmlFor="sop-earns">{t('sops.earnsOptional')}</Label>
+            <ChoiceSelect id="sop-earns" value={form.earns} onChange={(earns) => setForm({ ...form, earns })} emptyLabel={t('sops.none2')} options={(types.data ?? []).filter((type) => type.active && !type.earnedByCourse && !type.earnedBySop).map((type) => ({ value: type.id, label: type.name }))} />
+          </div>
+          </div>
+          <p className="bg-muted p-3">
+            <span className="font-medium break-words">{form.title}</span>
+            <span className="text-muted-foreground block text-sm">
+              {t('sops.dueDate')}: {form.dueDate && formatDay(form.dueDate)} · {file?.name}
+            </span>
+          </p>
+          <ErrorBox error={create.error} />
+        </>
+      )}
+      <StepButtons step={step} count={SOP_STEPS.length} onBack={() => setStep(step - 1)} submitLabel={t('sops.publish')} disabled={!file || create.isPending} />
     </form>
   );
 }

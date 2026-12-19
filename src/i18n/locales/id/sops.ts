@@ -1,4 +1,6 @@
 export const sops = {
+  steps: { document: 'Dokumen', audience: 'Siapa yang wajib' },
+  audienceHint: 'Biarkan "semua" kalau SOP berlaku untuk setiap pekerja.',
   description: 'Pekerja dalam sasaran membaca dokumen PDF dan mengakuinya. Versi baru meminta pengakuan ulang dari semua orang. Daftar pekerja yang terlambat ada di "Perlu tindakan" dan email harian.',
   columns: { sop: 'SOP', target: 'Sasaran', due: 'Batas', acknowledged: 'Sudah mengakui' },
   none: 'Belum ada SOP.',

@@ -1,6 +1,6 @@
-import { Tag } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Setting, SETTING_ACTION } from './setting';
 import { useTranslation } from 'react-i18next';
 import { useSetCourseInfo, type CourseDetail } from '@/api/courses';
 import { ErrorBox } from '@/components/error-box';
@@ -25,22 +25,27 @@ export function CourseInfo({ tenantId, course, canManage }: { tenantId: string; 
   ].filter(Boolean);
   if (parts.length === 0 && !canManage) return null;
   return (
-    <section className="mb-6 flex flex-wrap items-center gap-3 border-2 p-3">
-      <Tag className="text-muted-foreground size-5 shrink-0" aria-hidden />
-      <p className="min-w-0 flex-1">{parts.length > 0 ? parts.join(' · ') : t('courses.admin.info.none')}</p>
-      {canManage && (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setForm({ code: course.code ?? '', hours: course.hours === null ? '' : String(course.hours), category: course.category ?? '', track: course.track ?? '' });
-            save.reset();
-            setOpen(true);
-          }}
-        >
-          {t('courses.admin.info.edit')}
-        </Button>
-      )}
+    <>
+      <Setting
+        label={t('courses.admin.info.title')}
+        action={
+          canManage && (
+            <Button
+              variant="link"
+              className={SETTING_ACTION}
+              onClick={() => {
+                setForm({ code: course.code ?? '', hours: course.hours === null ? '' : String(course.hours), category: course.category ?? '', track: course.track ?? '' });
+                save.reset();
+                setOpen(true);
+              }}
+            >
+              {t('courses.admin.info.edit')}
+            </Button>
+          )
+        }
+      >
+        {parts.length > 0 ? parts.join(' · ') : t('courses.admin.info.none')}
+      </Setting>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <form
@@ -84,6 +89,6 @@ export function CourseInfo({ tenantId, course, canManage }: { tenantId: string; 
           </form>
         </DialogContent>
       </Dialog>
-    </section>
+    </>
   );
 }

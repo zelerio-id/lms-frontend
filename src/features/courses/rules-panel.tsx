@@ -28,11 +28,7 @@ export function RulesPanel({ tenantId, course }: { tenantId: string; course: Cou
   const change = (index: number, patch: Partial<Target>) => setTargets((cur) => cur.map((target, i) => (i === index ? { ...target, ...patch } : target)));
 
   return (
-    <section className="mt-6 grid gap-4 border-2 p-4">
-      <div>
-        <h2 className="text-base font-semibold">{t('courses.admin.rules.title')}</h2>
-        <p className="text-muted-foreground text-sm">{t('courses.admin.rules.allVersions')}</p>
-      </div>
+    <section className="grid gap-4 border-2 p-4">
       <fieldset className="grid gap-1">
         <legend className="mb-1 text-sm font-medium">{t('courses.admin.rules.mustFirst')}</legend>
         {others.length === 0 && <p className="text-muted-foreground text-sm">{t('courses.admin.rules.noOther')}</p>}

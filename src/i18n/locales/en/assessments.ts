@@ -12,6 +12,10 @@ export const assessments: Messages<typeof idAssessments> = {
   criticalSuffix: ' (critical)',
   criticalBadge: 'Critical',
   sign: {
+    steps: { worker: 'Worker', checklist: 'Checklist', signatures: 'Signatures' },
+    allPassed: 'Every item passed',
+    failedCount_one: '{{count}} item not passed',
+    failedCount_other: '{{count}} items not passed',
     passedToast: 'Passed. Credential recorded.',
     failedToast: 'Not passed. See the items that need to be redone.',
     notAuthorised: 'You are not authorised to assess yet. Ask the tenant admin to add you.',
