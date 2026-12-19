@@ -184,7 +184,14 @@ export function PersonDetail({ tenantId, personId }: { tenantId: string; personI
             </div>
             {CREDENTIALS_ENABLED && <PersonCompliance tenantId={tenantId} personId={personId} />}
             {CREDENTIALS_ENABLED && <CardSection tenantId={tenantId} personId={personId} canManage={canManage} />}
-            {canManage && <WorkerLoginSection tenantId={tenantId} personId={personId} workerId={data.workerId} />}
+            {canManage && (
+              <WorkerLoginSection
+                tenantId={tenantId}
+                personId={personId}
+                workerId={data.workerId}
+                placed={data.engagements.some((row) => row.status !== 'ENDED')}
+              />
+            )}
             {CREDENTIALS_ENABLED && <CredentialsSection tenantId={tenantId} personId={personId} canManage={canManage} canHold={canHoldCredentials(user, tenantId)} />}
             {canManage && (
               <PersonDialog tenantId={tenantId} person={data} open={editing} onClose={() => setEditing(false)} />

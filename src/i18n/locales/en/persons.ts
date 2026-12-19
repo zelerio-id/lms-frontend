@@ -95,6 +95,7 @@ export const persons: Messages<typeof idPersons> = {
     neverLogin: 'Has never signed in',
     lockedUntil: 'Locked until {{time}}',
     noPin: 'This worker has no PIN to sign in with yet.',
+    notPlaced: 'This worker cannot sign in because they have no active placement. Add a placement first.',
     reset: 'Reset PIN',
     issue: 'Issue PIN',
     unlock: 'Unlock',

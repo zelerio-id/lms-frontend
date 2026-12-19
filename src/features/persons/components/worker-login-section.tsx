@@ -1,4 +1,4 @@
-import { Copy, KeyRound } from 'lucide-react';
+import { Copy, KeyRound, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useTenant } from '@/api/tenants';
@@ -13,7 +13,18 @@ import { Trans, useTranslation } from 'react-i18next';
 const timeFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** A worker's own sign-in: the admins who keep the Person issue a PIN, reset it and unlock the login. */
-export function WorkerLoginSection({ tenantId, personId, workerId }: { tenantId: string; personId: string; workerId: string }) {
+export function WorkerLoginSection({
+  tenantId,
+  personId,
+  workerId,
+  placed,
+}: {
+  tenantId: string;
+  personId: string;
+  workerId: string;
+  /** False when no placement is current or upcoming: the server then refuses the sign-in. */
+  placed: boolean;
+}) {
   const { t } = useTranslation();
   const state = useWorkerLogin(tenantId, personId, true);
   const tenant = useTenant(tenantId);
@@ -22,6 +33,13 @@ export function WorkerLoginSection({ tenantId, personId, workerId }: { tenantId:
   const [issued, setIssued] = useState<IssuedPin | null>(null);
   const data = state.data;
   const link = tenant.data ? `${window.location.origin}/w/${tenant.data.slug}` : null;
+
+  const notPlaced = !placed && (
+    <p role="status" className="border-destructive flex items-start gap-2 border-2 p-3 text-left text-sm">
+      <TriangleAlert className="text-destructive mt-0.5 size-4 shrink-0" aria-hidden />
+      {t('persons.login.notPlaced')}
+    </p>
+  );
 
   return (
     <section className="mb-8">
@@ -32,6 +50,7 @@ export function WorkerLoginSection({ tenantId, personId, workerId }: { tenantId:
       <ErrorBox error={state.error ?? issue.error ?? unlock.error} />
       {data && (
         <div className="border-2 p-3">
+          {notPlaced && <div className="mb-3">{notPlaced}</div>}
           {data.exists ? (
             <div className="flex flex-wrap items-center gap-2">
               {data.locked ? <Badge variant="destructive">{t('persons.login.locked')}</Badge> : <Badge variant="outline">{t('persons.login.active')}</Badge>}
@@ -78,6 +97,7 @@ export function WorkerLoginSection({ tenantId, personId, workerId }: { tenantId:
               {issued?.reset && t('persons.login.oldSessionEnded')}
             </DialogDescription>
           </DialogHeader>
+          {notPlaced}
           {issued && (
             <div className="grid justify-items-center gap-3">
               <p className="border-2 px-6 py-3 font-mono text-3xl tracking-[0.4em]" aria-label={t('persons.login.pin')}>

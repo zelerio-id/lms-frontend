@@ -92,6 +92,7 @@ export const persons = {
     neverLogin: 'Belum pernah masuk',
     lockedUntil: 'Terkunci sampai {{time}}',
     noPin: 'Pekerja ini belum punya PIN untuk masuk.',
+    notPlaced: 'Pekerja ini belum bisa masuk karena tidak punya penempatan aktif. Tambahkan penempatan dulu.',
     reset: 'Atur ulang PIN',
     issue: 'Terbitkan PIN',
     unlock: 'Buka kunci',
