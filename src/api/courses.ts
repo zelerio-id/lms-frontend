@@ -138,6 +138,8 @@ export interface EnrolmentRow {
   assignedAt: string;
   lessonsDone: number;
   lessonsTotal: number;
+  /** A classroom attendee: the class completes it, not the lessons. */
+  classroom: boolean;
   completedOn: string | null;
   preScore: number | null;
   /** The best submitted post-test. */

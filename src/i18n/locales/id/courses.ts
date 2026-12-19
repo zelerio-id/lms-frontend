@@ -82,7 +82,6 @@ export const courses = {
     },
     cover: {
       title: 'Gambar training',
-      hint: 'Tampil di kartu training aplikasi pekerja. JPEG, PNG, atau WebP, paling baik rasio 2:1.',
       add: 'Unggah gambar',
       change: 'Ganti gambar',
       remove: 'Hapus gambar',
@@ -107,6 +106,7 @@ export const courses = {
       some_other: '{{done}} dari {{count}} pekerja sudah selesai',
       overdue_other: '{{count}} pekerja lewat batas waktu',
     },
+    classroomRow: 'Di kelas',
     showAllParticipants_other: 'Lihat selengkapnya ({{count}} peserta)',
     manageQuiz: 'Kelola kuis',
     viewQuiz: 'Lihat kuis',
@@ -142,7 +142,7 @@ export const courses = {
     alreadyAssigned: ', {{count}} sudah punya',
     assign: 'Tugaskan',
     due: { set: 'Harus selesai paling lambat {{date}}', none: 'Belum ada batas waktu selesai', passed: 'Batas waktu sudah lewat. Yang belum selesai masuk Perlu tindakan.', add: 'Atur batas waktu', change: 'Ubah', title: 'Batas waktu selesai', hint: 'Berlaku untuk semua peserta training ini. Pekerja tetap bisa menyelesaikan training setelah tanggal ini lewat.', label: 'Paling lambat', remove: 'Hapus batas waktu', saved: 'Batas waktu disimpan.', removed: 'Batas waktu dihapus.' },
-    enrolmentColumns: { pre: 'Pre-test', post: 'Post-test', effectiveness: 'Efektivitas', progress: 'Kemajuan', done: 'Selesai' },
+    enrolmentColumns: { pre: 'Pre', post: 'Post', scores: 'Nilai', effectiveness: 'Efektivitas', progress: 'Kemajuan', done: 'Selesai' },
     rules: {
       title: 'Aturan peserta',
       manage: 'Atur',

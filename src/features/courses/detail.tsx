@@ -92,12 +92,16 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
                 published={published !== undefined}
                 headline={published && <Progress tenantId={tenantId} courseId={courseId} dueOn={course.data.dueOn} />}
                 edit={
-                  canManage &&
-                  latest?.status === 'PUBLISHED' && (
-                    <Button size="sm" variant="outline" disabled={start.isPending} onClick={() => start.mutate()}>
-                      <Pencil className="size-4" aria-hidden />
-                      {t('courses.admin.edit')}
-                    </Button>
+                  canManage && (
+                    <>
+                      <Duplicate tenantId={tenantId} courseId={courseId} title={(published ?? version.data).title} />
+                      {latest?.status === 'PUBLISHED' && (
+                        <Button size="sm" variant="outline" disabled={start.isPending} onClick={() => start.mutate()}>
+                          <Pencil className="size-4" aria-hidden />
+                          {t('courses.admin.edit')}
+                        </Button>
+                      )}
+                    </>
                   )
                 }
                 settings={
@@ -108,8 +112,7 @@ export function CourseDetail({ tenantId, courseId }: { tenantId: string; courseI
                     {COMPETENCIES_ENABLED && <CourseInfo tenantId={tenantId} course={course.data} canManage={canManage} />}
                     {canManage && (
                       <div className="flex flex-wrap items-center gap-2 py-3">
-                        <Duplicate tenantId={tenantId} courseId={courseId} title={(published ?? version.data).title} />
-                        <Button size="sm" variant="ghost" disabled={setActive.isPending} onClick={() => setActive.mutate(!course.data.active)}>
+                        <Button size="sm" variant="ghost" className="px-0" disabled={setActive.isPending} onClick={() => setActive.mutate(!course.data.active)}>
                           {course.data.active ? t('courses.admin.deactivateCourse') : t('courses.admin.activateCourse')}
                         </Button>
                         {!published && <DeleteCourse tenantId={tenantId} courseId={courseId} title={latest?.title ?? ''} />}
@@ -328,11 +331,7 @@ function Cover({ tenantId, courseId, url, canManage }: { tenantId: string; cours
         )
       }
     >
-      {url ? (
-        <img src={url} alt="" className="mt-1 aspect-[856/540] w-48 border object-cover" />
-      ) : (
-        <p className="text-muted-foreground text-sm">{t('courses.admin.cover.hint')}</p>
-      )}
+      {url && <img src={url} alt="" className="mt-1 aspect-[856/540] w-48 border object-cover" />}
       <ErrorBox error={upload.error ?? save.error} />
     </Setting>
   );
@@ -703,39 +702,39 @@ function Enrolments({
               <TableHead>{t('common.fields.name')}</TableHead>
               <TableHead>{t('courses.admin.enrolmentColumns.progress')}</TableHead>
               <TableHead>{t('courses.admin.enrolmentColumns.done')}</TableHead>
-              {scored && (
-                <>
-                  <TableHead className="text-right">{t('courses.admin.enrolmentColumns.pre')}</TableHead>
-                  <TableHead className="text-right">{t('courses.admin.enrolmentColumns.post')}</TableHead>
-                  <TableHead className="text-right">{t('courses.admin.enrolmentColumns.effectiveness')}</TableHead>
-                </>
-              )}
+              {scored && <TableHead>{t('courses.admin.enrolmentColumns.scores')}</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={scored ? 6 : 3} className="text-muted-foreground text-center">
+                <TableCell colSpan={scored ? 4 : 3} className="text-muted-foreground text-center">
                   {list.isLoading ? t('courses.admin.loading') : t('courses.admin.noParticipants')}
                 </TableCell>
               </TableRow>
             ) : (
               (all ? rows : rows.slice(0, PARTICIPANTS_SHOWN)).map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell>
+                  <TableCell className="whitespace-normal">
                     {row.person.name}
                     <span className="text-muted-foreground block text-sm">
                       <span className="font-mono">{row.person.workerId}</span> · {row.organisation.name}
                     </span>
                   </TableCell>
-                  <TableCell>{progressText(row.lessonsDone, row.lessonsTotal)}</TableCell>
-                  <TableCell>{row.completedOn ? formatDay(row.completedOn) : '-'}</TableCell>
+                  <TableCell>
+                    {row.classroom ? <Badge variant="secondary">{t('courses.admin.classroomRow')}</Badge> : progressText(row.lessonsDone, row.lessonsTotal)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">{row.completedOn ? formatDay(row.completedOn) : '-'}</TableCell>
                   {scored && (
-                    <>
-                      <TableCell className="text-right tabular-nums">{row.preScore ?? '–'}</TableCell>
-                      <TableCell className="text-right tabular-nums">{row.postScore ?? '–'}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap tabular-nums">{effectivenessText(row.effectiveness)}</TableCell>
-                    </>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      <span className="block">{t('courses.admin.enrolmentColumns.pre')} {row.preScore ?? '–'}</span>
+                      <span className="block">{t('courses.admin.enrolmentColumns.post')} {row.postScore ?? '–'}</span>
+                      {row.effectiveness !== null && (
+                        <span className="text-muted-foreground block text-sm">
+                          {t('courses.admin.enrolmentColumns.effectiveness')} {effectivenessText(row.effectiveness)}
+                        </span>
+                      )}
+                    </TableCell>
                   )}
                 </TableRow>
               ))

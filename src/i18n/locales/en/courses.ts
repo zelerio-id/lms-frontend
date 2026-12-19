@@ -89,7 +89,6 @@ export const courses: Messages<typeof idCourses> = {
     },
     cover: {
       title: 'Training picture',
-      hint: 'Shown on the training card in the worker app. JPEG, PNG or WebP, ideally in 2:1 proportions.',
       add: 'Upload picture',
       change: 'Change picture',
       remove: 'Remove picture',
@@ -117,6 +116,7 @@ export const courses: Messages<typeof idCourses> = {
       overdue_one: '{{count}} worker is past the deadline',
       overdue_other: '{{count}} workers are past the deadline',
     },
+    classroomRow: 'In class',
     showAllParticipants_one: 'Show all ({{count}} participant)',
     showAllParticipants_other: 'Show all ({{count}} participants)',
     manageQuiz: 'Manage quiz',
@@ -157,7 +157,7 @@ export const courses: Messages<typeof idCourses> = {
     alreadyAssigned: ', {{count}} already had it',
     assign: 'Assign',
     due: { set: 'To be finished by {{date}}', none: 'No deadline yet', passed: 'The deadline has passed. Workers who have not finished are listed in Needs action.', add: 'Set a deadline', change: 'Change', title: 'Deadline', hint: 'Applies to everyone on this training. Workers can still finish the training after this date.', label: 'Finish by', remove: 'Remove deadline', saved: 'Deadline saved.', removed: 'Deadline removed.' },
-    enrolmentColumns: { pre: 'Pre-test', post: 'Post-test', effectiveness: 'Effectiveness', progress: 'Progress', done: 'Finished' },
+    enrolmentColumns: { pre: 'Pre', post: 'Post', scores: 'Scores', effectiveness: 'Effectiveness', progress: 'Progress', done: 'Finished' },
     rules: {
       title: 'Participant rules',
       manage: 'Set up',
